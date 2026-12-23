@@ -640,7 +640,7 @@ export type WorldEvent =
    * `source` 'zone': a ground zone damage tick (`zoneId`); 'ally': an ally's melee hit on a mob (`allyId`); omitted for
    * ordinary hits.
    */
-  | { type: 'hit'; targetId: number; pos: Vec2; amount: number; isCrit: boolean; source?: 'zone' | 'ally'; zoneId?: number; allyId?: number }
+  | { type: 'hit'; targetId: number; pos: Vec2; amount: number; isCrit: boolean; actionId?: string; source?: 'zone' | 'ally'; zoneId?: number; allyId?: number }
   /**
    * A dead mob (`mobId`, at `pos`) rose as ally `allyId` of def `defId` (raiseAllies) for `duration` seconds with
    * `life` life. An 'allyExpire' with reason 'cap' for the oldest ally comes right before it when the cap was full.

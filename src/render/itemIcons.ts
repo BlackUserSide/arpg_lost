@@ -23,22 +23,23 @@ function accentOf(base: BaseDef): string {
   return '#c9c2b4';
 }
 
-export function itemIcon(scene: Phaser.Scene, base: BaseDef, rarity: Rarity): string {
-  const key = `item:${base.id}:${rarity}`;
+export function itemIcon(scene: Phaser.Scene, base: BaseDef, rarity: Rarity, preview = false): string {
+  const key = `item:${base.id}:${rarity}:${preview}`;
   if (scene.textures.exists(key)) return key;
-  const s = ITEM_ICON_SIZE;
+  const s = preview ? ITEM_ICON_SIZE * 3 : ITEM_ICON_SIZE;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = s;
   const ctx = canvas.getContext('2d')!;
   const tint = UI.rarity[rarity];
   const bg = ctx.createRadialGradient(s / 2, s * 0.45, 4, s / 2, s / 2, s * 0.72);
   bg.addColorStop(0, withAlpha(tint, rarity === 'normal' ? 0.12 : 0.32));
-  bg.addColorStop(1, '#0b090d');
+  bg.addColorStop(1, 'rgba(9,18,23,0)');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, s, s);
 
   ctx.save();
   ctx.translate(s / 2, s / 2);
+  ctx.scale(s / ITEM_ICON_SIZE, s / ITEM_ICON_SIZE);
   const accent = accentOf(base);
   ctx.strokeStyle = accent;
   ctx.fillStyle = accent;
@@ -46,10 +47,10 @@ export function itemIcon(scene: Phaser.Scene, base: BaseDef, rarity: Rarity): st
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = 'rgba(0,0,0,0.9)';
-  ctx.shadowBlur = 4;
+  ctx.shadowBlur = 2;
   drawGlyph(ctx, glyphOf(base));
   ctx.restore();
-  if (rarity === 'unique' || rarity === 'legendary') drawUniqueFrame(ctx, s, tint);
+  if (!preview && (rarity === 'unique' || rarity === 'legendary')) drawUniqueFrame(ctx, s, tint);
 
   scene.textures.addCanvas(key, canvas);
   return key;
@@ -115,78 +116,107 @@ export function legendaryGlow(scene: Phaser.Scene, x: number, y: number, size: n
   return glow;
 }
 
+/** Reuse the item silhouettes for empty sockets, without the rarity wash. */
+export function slotIcon(scene: Phaser.Scene, glyph: Glyph): string {
+  const key = 'socket:' + glyph;
+  if (scene.textures.exists(key)) return key;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = ITEM_ICON_SIZE;
+  const ctx = canvas.getContext('2d')!;
+  ctx.translate(32, 32);
+  ctx.fillStyle = '#edc68b';
+  drawGlyph(ctx, glyph);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = '#cd9e67';
+  ctx.resetTransform();
+  ctx.fillRect(0, 0, ITEM_ICON_SIZE, ITEM_ICON_SIZE);
+  scene.textures.addCanvas(key, canvas);
+  return key;
+}
+
 function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph): void {
-  const path = (points: Array<[number, number]>, close = true): void => {
-    ctx.beginPath();
-    points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    if (close) ctx.closePath();
+  const metal = String(ctx.fillStyle);
+  const dark = '#18262e', steel = '#637c89', edge = '#fff2cd', brass = '#d49b4d';
+  const paint = (d: string, color: string, rim = false): void => {
+    const shape = new Path2D(d);
+    if (rim) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#050e15';
+      ctx.stroke(shape);
+    }
+    ctx.fillStyle = color;
+    ctx.fill(shape);
   };
   switch (glyph) {
     case 'sword':
-      path([[-16, 16], [12, -12]], false);
-      ctx.lineWidth = 6;
-      ctx.stroke();
-      ctx.lineWidth = 4;
-      path([[-6, 4], [-14, -4]], false);
-      ctx.stroke();
-      path([[-17, 17], [-11, 11]], false);
-      ctx.stroke();
-      path([[12, -12], [17, -17]], false);
-      ctx.stroke();
+      ctx.rotate(0.74);
+      paint('M0 -31L6 -19V10H-6V-19Z', metal, true);
+      paint('M0 -29L5 -18V8H0Z', steel);
+      paint('M-6 -19L0 -31L-4 -17V6H-6Z', edge);
+      paint('M-3 10H3V27H-3Z', '#99532d', true);
+      paint('M-15 5L0 9L15 5L12 13H-12ZM0 22L5 27L0 31L-5 27Z', brass, true);
+      paint('M-4 9L0 5L4 9L0 13Z', edge);
       break;
     case 'crossbow':
-      ctx.beginPath();
-      ctx.arc(0, 14, 20, -Math.PI * 0.85, -Math.PI * 0.15);
-      ctx.stroke();
-      path([[0, -10], [0, 20]], false);
-      ctx.stroke();
-      path([[-6, -4], [0, -12], [6, -4]], false);
-      ctx.stroke();
+      ctx.rotate(0.55);
+      paint('M-24 4L0 15L24 4L0 18Z', metal);
+      paint('M-5 -12H5L3 25H-4Z', '#bd7642', true);
+      paint('M-26 7Q-18 -22 0 -13Q18 -22 26 7Q12 -9 0 -5Q-12 -9 -26 7', steel, true);
+      paint('M-6 -17L0 -27L6 -17H2V8H-2V-17Z', edge);
+      paint('M-6 8H6V12H-6Z', brass);
       break;
     case 'wand':
-      path([[-14, 16], [8, -8]], false);
-      ctx.lineWidth = 5;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(11, -11, 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.rotate(0.68);
+      paint('M-4 -7H4L2 29H-2Z', brass, true);
+      paint('M-14 -22L0 -7L14 -22L9 -6L0 0L-9 -6Z', edge, true);
+      paint('M0 -30L9 -18L0 -9L-9 -18Z', metal, true);
+      paint('M0 -30L-9 -18L0 -15Z', '#eedfff');
       break;
     case 'helmet':
-      ctx.beginPath();
-      ctx.arc(0, 4, 16, Math.PI, 0);
-      ctx.lineTo(16, 14);
-      ctx.lineTo(-16, 14);
-      ctx.closePath();
-      ctx.stroke();
-      path([[-10, 6], [10, 6]], false);
-      ctx.stroke();
+      paint('M-20 15V-3Q-18 -23 0 -23Q20 -22 20 -3V15L6 23H-6Z', metal, true);
+      paint('M0 -22Q20 -19 20 -1V15L6 23H0Z', steel);
+      paint('M-18 -5L0 -1L18 -5L15 4L0 8L-15 4Z', dark);
+      paint('M-4 -24H4L2 18H-2Z', brass);
+      paint('M-14 7L-7 10V19L-14 15ZM14 7L7 10V19L14 15Z', dark);
       break;
     case 'armour':
-      path([[-14, -16], [-6, -16], [0, -10], [6, -16], [14, -16], [18, -4], [12, -2], [12, 18], [-12, 18], [-12, -2], [-18, -4]]);
-      ctx.stroke();
+      paint('M-23 -15L-9 -23Q0 -10 9 -23L23 -15L14 2L16 21L0 25L-16 21L-14 2Z', metal, true);
+      paint('M0 -14L16 -21L12 3L14 20L0 24Z', steel);
+      paint('M-26 -7L-21 -20L-9 -23L-15 -6L-22 -2ZM26 -7L21 -20L9 -23L15 -6L22 -2Z', metal, true);
+      paint('M-14 1L0 9L14 1L13 8L0 14L-13 8ZM-15 14L0 19L15 14V19L0 24L-15 19Z', dark);
+      paint('M0 -10L5 -3L0 5L-5 -3ZM-16 12L0 16L16 12V16L0 20L-16 16Z', brass);
       break;
     case 'gloves':
-      path([[-10, 18], [-10, -2], [-14, -10], [-10, -12], [-6, -4], [-6, -16], [-2, -16], [-2, -6], [2, -18], [6, -18], [6, -6], [10, -14], [14, -12], [12, 18]]);
-      ctx.stroke();
+      ctx.rotate(0.35);
+      paint('M-12 9L-24 -8L-19 -12L-12 -6V-21H-6V-10H-4V-25H2V-10H4V-22H10V-9H12V-17H18V0L11 10Z', metal, true);
+      paint('M-12 0L1 -5L15 -1L11 9H-9Z', steel);
+      paint('M-13 7H13L16 23H-16Z', metal, true);
+      paint('M-15 15H15V20H-15Z', brass);
       break;
     case 'boots':
-      path([[-10, -18], [4, -18], [4, 6], [16, 10], [16, 18], [-10, 18]]);
-      ctx.stroke();
+      ctx.rotate(-0.17);
+      paint('M-17 -23H6L2 3L11 11L22 14V22H-16Z', steel, true);
+      paint('M-16 -19H-3L-7 6L-15 12ZM3 7L11 11L6 17H-6Z', metal);
+      paint('M-20 -24H9V-16H-20ZM-16 0L4 -5V1L-16 6ZM-17 17H23V22H-17Z', brass, true);
       break;
     case 'ring':
       ctx.beginPath();
-      ctx.arc(0, 4, 13, 0, Math.PI * 2);
+      ctx.arc(0, 5, 15, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = brass;
       ctx.stroke();
-      path([[-5, -12], [0, -18], [5, -12], [0, -7]]);
-      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+      paint('M0 -25L12 -14L0 -3L-12 -14Z', metal, true);
+      paint('M0 -21L8 -14L0 -7L-8 -14Z', '#39b7a4');
+      paint('M0 -21V-14H-8Z', edge);
       break;
     case 'amulet':
-      ctx.beginPath();
-      ctx.moveTo(-14, -18);
-      ctx.quadraticCurveTo(0, 0, 14, -18);
-      ctx.stroke();
-      path([[0, -2], [9, 8], [0, 20], [-9, 8]]);
-      ctx.fill();
+      paint('M-23 -23Q0 12 23 -23Q0 20 -23 -23', brass);
+      paint('M0 -7L15 8L0 26L-15 8Z', metal, true);
+      paint('M0 -2L10 8L0 21L-10 8Z', '#93394a');
+      paint('M0 -2V9H-10Z', '#ff9885');
       break;
   }
 }

@@ -1,4 +1,4 @@
-"""Barrow miniatures. Pass warrior, archer, minion or shieldbearer after the render mode."""
+"""Barrow miniatures. Pass the role after the render mode."""
 import sys
 from pathlib import Path
 from math import sin, cos, pi, tau, radians
@@ -16,12 +16,19 @@ name,height={
     'archer': ('BarrowHunter',58),
     'minion': ('BarrowWretch',52),
     'shieldbearer': ('BarrowBulwark',66),
+    'bone_thrower': ('BarrowSlinger',56),
+    'gravedigger': ('BarrowSexton',58),
+    'cultist': ('BarrowAcolyte',62),
+    'necromancer': ('BarrowSovereign',108),
 }[role]
 root.name=name
 guard=role=='warrior'
 hunter=role=='archer'
 runner=role=='minion'
 heavy=role=='shieldbearer'
+special=role in ('bone_thrower','gravedigger','cultist','necromancer')
+if special:
+    import coven
 bone=material('Weathered ivory',(.528,.363,.211),.045,.58)
 ivory=material('Worn edges',(.719,.541,.335),.035,.535)
 joint=material('Cavity',(.106,.045,.019),.03,.75)
@@ -60,7 +67,11 @@ def cut(obj,tool):
 
 
 # Deep asymmetric eye sockets and paired nasal cavities
-group('Skull',(0,-.278 if runner else -.119,3.181),(6 if runner else 1,3,8))
+skull=group('Skull',(0,-.278 if runner else -.119,3.181),(6 if runner else 1,3,8))
+if special:
+    coven.face(role,skull)
+    if role in ('cultist','necromancer'):
+        flame,hot=coven.soul,coven.spark
 cranium=plate('Cranium',[
     (-.465,0,-.31,.315,.303),(-.352,0,-.156,.42,.471),(-.24,0,-.041,.59,.577),
     (-.123,0,0,.632,.614),(.064,0,.021,.669,.653),(.206,0,.035,.691,.674),
@@ -150,13 +161,15 @@ plate('Pelvis',[(1.113,0,.036,.247,.21),(1.423,0,0,.495,.29)],bone,n=14)
 def hem(a,t):
     w=.522+.253*t+.029*cos(8*a)*t
     return (w*sin(a),.026*t-w*.75*cos(a),1.495-t*(.59+.157*cos(7*a)+.061*sin(15*a)))
-for j in range(7):
+for j in range(0 if role in ('cultist','necromancer') else 7):
     if runner and j in (1,5):
         continue
     a=(j-3)*tau/7
     rings=[[hem(k,t) for k in points(a-.425,a+.425,16)] for t in points(0,1,6)]
     faces=[(k,k+1,k+18,k+17) for row in range(6) for k in range(row*17,row*17+16)]
     dyed=indigo if heavy else claret
+    if special:
+        dyed=coven.fabric[role]
     obj=smooth(mesh('Shroud',sum(rings,[]),faces,dyed if j%2 and not runner else hide))
     obj.modifiers.new('Frayed hem','SOLIDIFY').thickness=.024
 plate('Belt',[(1.368,0,0,.58,.418),(1.54,0,0,.546,.397)],hide)
@@ -170,6 +183,8 @@ polygon('Inset',[(0,1.386),(.081,1.466),(0,1.552),(-.081,1.466)],-.467,.018,rust
 for s in (-1,1):
     knee=(s*.453,-.167-s*.129,.835)
     ankle=(s*.497,.061-s*.227,.195)
+    if role in ('cultist','necromancer'):
+        knee=(s*.356,-.108,.835)
     if heavy:
         knee=(s*.539,-.194-s*.196,.835)
         ankle=(s*.601,.067-s*.337,.195)
@@ -212,18 +227,24 @@ for s in (-1,1):
     elif heavy:
         elbow=(s*1.025,-.104,1.814)
         wrist=(-1.244,-.703,1.622) if s<0 else (.757,-.792,1.495)
+    elif special:
+        elbow,wrist,rotation,open_hand=coven.pose(role,s)
     limb((s*.609,0,2.342),elbow,.133,'Upper arm')
+    if role in ('cultist','necromancer'):
+        coven.sleeve(role)
     length=limb(elbow,wrist,.119,'Forearm',True)
     if not runner:
         plate('Cuff',[(-length+.043,0,0,.155,.149),(-.203,0,0,.192,.165)],hide)
         for z,r in [(-length+.054,.159),(-.203,.19)]:
             cord(oval(z,0,0,r,r*.928),.023,brass,loop=True)
-    if heavy:
+    if special:
+        group('Hand',wrist,rotation)
+    elif heavy:
         group('Grasp',wrist,(-9,69,-9) if s<0 else (0,-90,0))
     else:
         group('Hand',wrist,(17 if runner else 0,0,-23 if hunter else 0))
     bead((0,0,0),.128)
-    if runner or (guard and s>0):
+    if runner or (guard and s>0) or (special and open_hand):
         for i in range(4):
             x=(i-1.5)*.092
             cord([(x*.35,0,0),(x,-.134,.015),(1.25*x,-.241,.096),(1.21*x,-.342,.021),(1.15*x,-.366,-.047,.54)],.037,bone)
@@ -235,7 +256,9 @@ for s in (-1,1):
             cord([(x,0,.023),(x,-.099,-.018),(x,-.132,-.122),(x,-.024,-.161)],.039,ivory)
         cord([(-s*.075,0,.073),(-s*.15,-.081,.097),(-s*.08,-.163,.038)],.052,bone)
 
-if heavy:
+if special:
+    coven.equip(role,skull,bone,ivory,steel,rust)
+elif heavy:
     equip(bone,ivory,steel,rust)
 elif guard:
     group('Sallet',(0,-.103,3.174),(1,3,8))
@@ -316,7 +339,9 @@ else:
             cord([(x+.061*sin(a)*(i%2),-.846+.054*sin(a)*(1-i%2),z+.093*cos(a))
                   for a in points(0,tau,16)[:-1]],.022,bronze,loop=True)
 
-if heavy:
+if special:
+    render(name+'.blend',**coven.studio[role],pixel_height=height,resolution=960,samples=14)
+elif heavy:
     render(name+'.blend',4.46,height,offset=.12,center=2.17,scale=5.26,flank_x=.19,
            resolution=1080,samples=18)
 else:

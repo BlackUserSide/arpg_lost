@@ -39,6 +39,8 @@ import { environmentAt } from './environment';
 import type { EnvironmentLook } from '../data/environments';
 import { RunHud } from './runHud';
 import { formatCountdown, formatElapsed } from './runText';
+import { HeroFx } from './heroFx';
+import { StrikeFx } from './strikeFx';
 import { SkillFx } from './skillFx';
 import { SupportFx } from './supportFx';
 import { supportIcon, tierColor, tierColorNum } from './supportIcons';
@@ -75,7 +77,7 @@ import { isPhone, safeInsets, touchControlsOn } from './touchMode';
 import { deliveryReach, dragFraction, firstUsableSkill, idleAim, isAimed, isDistanceAimed, manualAim, onScreen, tapAim, type AimTarget } from './touchAim';
 
 // A map run (docs/design/maps.md) on screen: combat rooms one after another, then the boss room with its altar.
-// Flare floor tiles, characters baked from KayKit 3D models (tools/sprite-baker). Core (core/run) owns every rule:
+// Dark Miniature scenery and actors (tools/dark-miniature). Core (core/run) owns every rule:
 // this scene sends the player's input into stepRun and draws the state it returns.
 
 const DT = 1 / 60;
@@ -134,9 +136,6 @@ const MIN_HEADER_WIDTH = 150;
 
 /** Visual-only colors per action / damage flavour. */
 const AREA_COLORS: Record<string, number> = { cleave: 0xff9a3c, fireball: 0xff6a1a, explosive_trap: 0xff8a2a, frost_nova: 0x8fd3ff };
-const PROJECTILE_COLORS: Record<string, number> = { ranger_bolt: 0xe8e2cf, volley: 0xe8e2cf, wand_bolt: 0xb58cff, fireball: 0xff7a1a };
-/** Fireball (projectile and explosion) converted to cold (Heart of Winter): icy instead of fire. */
-const COLD_PROJECTILE_COLOR = 0xa8e4ff;
 const COLD_AREA_COLOR = 0x8fd3ff;
 /** Legendary drop on the chest screen: screen flash colour (RGB) and duration, burst size. */
 const LEGENDARY_FLASH: readonly [number, number, number] = [255, 95, 210];
@@ -389,6 +388,8 @@ export class RunScene extends Phaser.Scene {
   private warnedSets = new Set<string>();
   private textPool: Phaser.GameObjects.Text[] = [];
   private combatFx!: CombatFx;
+  private strikeFx!: StrikeFx;
+  private heroFx!: HeroFx;
   /** Level-3 skill effect visuals (ground zones, decoy ghost, split / whirl / slam bursts). */
   private skillFx!: SkillFx;
   /** Boss / mob ability visuals (wind-up telegraphs, grave circles, nova, roar, crumbling minions). */
@@ -486,9 +487,10 @@ export class RunScene extends Phaser.Scene {
   preload(): void {
     getApp(this).platform.loadingStart();
     const character = findCharacter(getApp(this).profile, this.characterId);
-    // Only the floor of this map's zone (the other zone's tiles are not downloaded until it is played).
-    const floor = environmentAt(this.resolveMapLevel(character)).floor;
-    if (!this.textures.exists(floor.texture)) this.load.spritesheet(floor.texture, floor.path, { frameWidth: 192, frameHeight: 96 });
+    const { sheet } = environmentAt(this.resolveMapLevel(character)).masonry;
+    if (!this.textures.exists(sheet)) {
+      this.load.spritesheet(sheet, `assets/zones/${sheet}.webp`, { frameWidth: 400, frameHeight: 400 });
+    }
     // Only what this map can show before the boss; the boss's sheets load in the background later (loadBossSprites).
     const allies = character ? heroMechanics(character, passiveTree, itemsData).flatMap((m) => (m.kind === 'raiseAllies' ? [m.mobId] : [])) : [];
     this.spriteSets = runSpriteSets(this.content, mapsData.rules, this.resolveMapLevel(character), this.heroSet(), allies);
@@ -634,6 +636,8 @@ export class RunScene extends Phaser.Scene {
     this.fxAllyStop = this.add.graphics().setDepth(HERO_STOP_DEPTH - 2);
     this.enemyTime = 0;
     this.combatFx = new CombatFx(this);
+    this.strikeFx = new StrikeFx(this);
+    this.heroFx = new HeroFx(this, this.strikeFx);
     this.skillFx = new SkillFx(this);
     this.bossFx = new BossFx(this);
     this.eliteFx = new EliteFx(this);
@@ -763,6 +767,8 @@ export class RunScene extends Phaser.Scene {
     for (const view of this.allies.values()) view.actor.sprite.destroy();
     this.allies.clear();
     this.allyFx.clear();
+    this.strikeFx.clear();
+    this.heroFx.clear();
     for (const corpse of this.corpses) corpse.actor.sprite.destroy();
     this.corpses = [];
     this.areas = [];
@@ -789,7 +795,7 @@ export class RunScene extends Phaser.Scene {
   private layoutUi(): void {
     const { width, height } = this.scale;
     const compact = width < 820 || height < 520;
-    const phone = densityOf(width, height, compact) === 'phone';
+    const phone = densityOf(width, height, compact) === 'phone' || width < 960;
     const margin = phone ? 8 : compact ? 12 : 22;
     // Touch layout keeps out of the notch / home indicator (zero inside the portal iframe).
     const insets = this.touch ? safeInsets(this.game.canvas) : undefined;
@@ -822,8 +828,8 @@ export class RunScene extends Phaser.Scene {
     const crowded = hasHero && width - 2 * reserved < MIN_HEADER_WIDTH;
     const headerTop = (insets?.top ?? 0) + (crowded ? buttonY + h / 2 + 2 : 0);
     // Under the buttons the centre column only keeps clear of the touch layout's orbs in the top left.
-    const sideReserved = crowded ? (this.touch ? this.hud.touchOrbsRight() + 8 : 0) : reserved;
-    this.runHud.layout(width, height, sideReserved, this.touch ? this.hud.touchClusterTop() : undefined, headerTop);
+    const sideReserved = !hasHero ? (insets?.right ?? 0) : crowded ? (this.touch ? this.hud.touchOrbsRight() + 8 : 0) : reserved;
+    this.runHud.layout(width, height, sideReserved, this.touch ? this.hud.touchClusterTop() : undefined, headerTop, this.hud.usesBars ? (insets?.left ?? 0) : undefined);
     if (!hasHero) return;
     // Key names only with the keyboard layout.
     const keyCaptions = !compact && !this.touch;
@@ -1548,6 +1554,7 @@ export class RunScene extends Phaser.Scene {
         // Consume the buffered press so a tap fires the skill once.
         const slot = this.world.player.actions.skills.findIndex((s) => s.id === event.actionId);
         if (slot >= 0) this.skillBuffer[slot] = 0;
+        if (event.actionId === 'battle_cry') this.heroFx.battleCry(toScreen(this.world.player.pos));
         this.hero.facing = event.facing;
         this.playOneShot(this.hero, ACTION_ANIMS[event.actionId] ?? 'attack');
         break;
@@ -1589,8 +1596,14 @@ export class RunScene extends Phaser.Scene {
               : event.trigger === 'originBlast'
                 ? RIFT_AREA_COLOR
                 : this.convertsToCold(event.actionId) ? COLD_AREA_COLOR : (AREA_COLORS[event.actionId] ?? 0xdde4ff);
-          this.areas.push({ ...event, color, ttl: AREA_TTL });
           const s = toScreen(event.origin);
+          if (!event.trigger && (event.actionId === 'warrior_strike' || event.actionId === 'cleave')) {
+            this.strikeFx.cut(s.x, s.y, event.radius, Math.atan2(event.facing.y, event.facing.x), event.angleDeg);
+          } else if (!event.trigger && (event.actionId === 'fireball' || event.actionId === 'frost_nova' || event.actionId === 'explosive_trap')) {
+            this.strikeFx.blast(s.x, s.y, event.radius, event.actionId === 'frost_nova' || this.convertsToCold(event.actionId));
+          } else {
+            this.areas.push({ ...event, color, ttl: AREA_TTL });
+          }
           if (event.chain) this.combatFx.chainBurst(s.x, s.y, event.radius);
           if (event.trigger === 'burst') {
             // A use that hits everything round the hero (Ancestral Horn: Battle Cry stuns): a gold shockwave.
@@ -1649,8 +1662,7 @@ export class RunScene extends Phaser.Scene {
         this.addDotTally(event.targetId, event.pos, event.amount, event.status === 'bleed');
         break;
       case 'teleport':
-        this.areas.push({ origin: event.from, facing: vec(1, 0), radius: 40, angleDeg: 360, color: 0xb58cff, ttl: AREA_TTL * 2 });
-        this.areas.push({ origin: event.to, facing: vec(1, 0), radius: 40, angleDeg: 360, color: 0xb58cff, ttl: AREA_TTL * 2 });
+        this.heroFx.teleport(toScreen(event.from), toScreen(event.to));
         break;
       case 'mobAttack': {
         const actor = this.mobs.get(event.id);
@@ -1675,6 +1687,12 @@ export class RunScene extends Phaser.Scene {
           break;
         }
         const actor = event.targetId === PLAYER_ID ? this.hero : this.mobs.get(event.targetId);
+        if (event.actionId && event.amount > 0 && actor) {
+          const at = toScreen(event.pos);
+          const from = toScreen(this.world.player.pos);
+          this.strikeFx.hit(at.x, at.y - BODY_PX * actor.scale * 0.49,
+            Math.atan2(at.y - from.y, at.x - from.x), event.isCrit, event.actionId, this.convertsToCold(event.actionId));
+        }
         // Hit reaction only interrupts idle/run, never an attack or skill.
         // A frozen mob holds its pose.
         // A casting mob keeps its wind-up pose.
@@ -1747,6 +1765,8 @@ export class RunScene extends Phaser.Scene {
             if (shot) shot.elapsed = -Math.random() * CRUMBLE_STAGGER;
             actor.sprite.setTint(CRUMBLE_TINT).setTintMode(Phaser.TintModes.MULTIPLY);
             this.bossFx.crumble(actor.sprite.x, actor.sprite.y);
+          } else {
+            this.strikeFx.release(actor.sprite.x, actor.sprite.y, actor.scale, actor.frozen, actor.set);
           }
           this.corpses.push({ actor, id: event.id, ttl: crumbles ? CRUMBLE_CORPSE_TIME : actor.rank === 'boss' ? CORPSE_TIME * 3 : CORPSE_TIME });
           this.mobs.delete(event.id);
@@ -2300,12 +2320,6 @@ export class RunScene extends Phaser.Scene {
     }
     for (const trap of this.world.traps) {
       const p = toScreen(trap.pos);
-      const armed = trap.armTimer <= 0;
-      const pulse = armed ? 0.6 + 0.4 * Math.sin(this.world.time * 10) : 0.4;
-      // Trigger zone (radius locked on the trap when thrown); a world circle of radius r is a 2r x r ellipse on screen.
-      g.lineStyle(1, armed ? 0xff7a3a : 0x888888, armed ? 0.25 + 0.3 * pulse : 0.25).strokeEllipse(p.x, p.y, trap.triggerRadius * 2, trap.triggerRadius);
-      g.fillStyle(armed ? 0xff5a1a : 0x777777, pulse).fillEllipse(p.x, p.y, 22, 11);
-      g.lineStyle(1, 0x000000, 0.8).strokeEllipse(p.x, p.y, 22, 11);
       if (trap.chainTimer !== null) this.combatFx.drawTrapFuse(top, p.x, p.y, this.world.time, dt);
     }
 
@@ -2377,6 +2391,9 @@ export class RunScene extends Phaser.Scene {
         this.supportFx.drawKnockbackTrail(enemyTop, actor.sprite.x, actor.sprite.y, ahead.x - here.x, ahead.y - here.y);
       }
     }
+    this.strikeFx.draw(g, top, dt);
+    this.heroFx.draw(g, top, this.hero.sprite, player, dt, this.world.time);
+    for (const trap of this.world.traps) this.heroFx.trap(g, trap, this.world.time);
     this.combatFx.drawBursts(g, top, dt);
     this.skillFx.drawBursts(g, top, dt);
     this.bossFx.drawBursts(g, top, dt);
@@ -2396,8 +2413,6 @@ export class RunScene extends Phaser.Scene {
       const tail = toScreen(vec(pos.x - p.dir.x * 18, pos.y - p.dir.y * 18));
       // Mob shots sit under the time-stop tint (and freeze with it); the hero's stay above in full colour.
       const pt = p.owner === 'mob' ? enemyTop : top;
-      const color =
-        p.owner === 'mob' ? MOB_PROJECTILE_COLOR : p.action?.damageConversion?.to === 'cold' ? COLD_PROJECTILE_COLOR : (PROJECTILE_COLORS[p.sourceId] ?? 0xffffff);
       g.fillStyle(0x000000, 0.35).fillEllipse(s.x, s.y, p.radius * 2, p.radius);
       const mobBasic = p.owner === 'mob' && p.abilityId === undefined;
       const thrownBone = p.owner === 'mob' && (p.abilityId !== undefined ? THROWN_BONE_ABILITIES.has(p.abilityId) : THROWN_BONE_MOBS.has(p.sourceId));
@@ -2416,16 +2431,18 @@ export class RunScene extends Phaser.Scene {
         this.bossFx.drawDarkBolt(pt, s.x, s.y - PROJECTILE_HEIGHT, tail.x, tail.y - PROJECTILE_HEIGHT, p.radius);
       } else if (mobBasic && EARTH_CLOD_MOBS.has(p.sourceId)) {
         this.bossFx.drawEarthClod(pt, s.x, s.y - PROJECTILE_HEIGHT, tail.x, tail.y - PROJECTILE_HEIGHT, p.radius);
-      } else if (p.explodeRadius > 0) {
-        // Exploding projectiles (fireball and its split children) leave a short fading glow behind.
-        pt.fillStyle(color, 0.22).fillCircle(tail.x, tail.y - PROJECTILE_HEIGHT, p.radius * 1.3);
-        pt.fillStyle(color, 0.35).fillCircle(s.x, s.y - PROJECTILE_HEIGHT, p.radius * 2.2);
-        pt.fillStyle(color, 1).fillCircle(s.x, s.y - PROJECTILE_HEIGHT, p.radius * 1.2);
-      } else {
-        // Far Shot: the bolt glows brighter as its distance bonus builds up.
+      } else if (p.owner === 'player') {
         const glow = p.action ? farShotGlow(player.mechanics, p.action.tags, p.travelled) : 0;
         if (glow > 0) pt.lineStyle(3 + 5 * glow, FAR_SHOT_GLOW, 0.15 + 0.45 * glow).lineBetween(tail.x, tail.y - PROJECTILE_HEIGHT, s.x, s.y - PROJECTILE_HEIGHT);
-        pt.lineStyle(3, color, 1).lineBetween(tail.x, tail.y - PROJECTILE_HEIGHT, s.x, s.y - PROJECTILE_HEIGHT);
+        this.strikeFx.shot(pt, s.x, s.y - PROJECTILE_HEIGHT, s.x - tail.x, s.y - tail.y,
+          p.radius, p.sourceId, p.action?.damageConversion?.to === 'cold', this.world.time);
+      } else if (p.explodeRadius > 0) {
+        // Exploding enemy projectiles leave a short fading glow behind.
+        pt.fillStyle(MOB_PROJECTILE_COLOR, 0.22).fillCircle(tail.x, tail.y - PROJECTILE_HEIGHT, p.radius * 1.3);
+        pt.fillStyle(MOB_PROJECTILE_COLOR, 0.35).fillCircle(s.x, s.y - PROJECTILE_HEIGHT, p.radius * 2.2);
+        pt.fillStyle(MOB_PROJECTILE_COLOR, 1).fillCircle(s.x, s.y - PROJECTILE_HEIGHT, p.radius * 1.2);
+      } else {
+        pt.lineStyle(3, MOB_PROJECTILE_COLOR, 1).lineBetween(tail.x, tail.y - PROJECTILE_HEIGHT, s.x, s.y - PROJECTILE_HEIGHT);
       }
     }
   }

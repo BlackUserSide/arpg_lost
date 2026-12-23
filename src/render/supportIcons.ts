@@ -199,7 +199,7 @@ export function supportIcon(scene: Phaser.Scene, def: Pick<SupportDef, 'id' | 'g
   };
   ctx.save();
   ctx.shadowColor = colors.light;
-  ctx.shadowBlur = 6 + tier * 2;
+  ctx.shadowBlur = 3;
   gem(r);
   const body = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, 2, cx, cy, r * 1.1);
   body.addColorStop(0, colors.light);
@@ -212,7 +212,24 @@ export function supportIcon(scene: Phaser.Scene, def: Pick<SupportDef, 'id' | 'g
   ctx.lineWidth = 2;
   ctx.strokeStyle = accent;
   ctx.stroke();
-  gem(r - 4);
+  // Cut facets catch a single light from the upper left. Keep the glyph table clear.
+  const point = (i: number, radius: number): [number, number] => {
+    const angle = (i + 0.5) * Math.PI / 4;
+    return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+  };
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath();
+    ctx.moveTo(...point(i, r - 1));
+    ctx.lineTo(...point(i + 1, r - 1));
+    ctx.lineTo(...point(i + 1, r - 8));
+    ctx.lineTo(...point(i, r - 8));
+    ctx.closePath();
+    ctx.fillStyle = i === 4 ? '#fff6dd' : i === 1 || i === 7 ? colors.deep : colors.light;
+    ctx.globalAlpha = i === 4 ? 0.85 : i % 2 ? 0.45 : 0.72;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  gem(r - 8);
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.6)';
   ctx.stroke();
@@ -224,8 +241,8 @@ export function supportIcon(scene: Phaser.Scene, def: Pick<SupportDef, 'id' | 'g
   ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowColor = colors.light;
-  ctx.shadowBlur = 8;
+  ctx.shadowColor = '#080d14';
+  ctx.shadowBlur = 3;
   (GLYPHS[def.id] ?? ((c: CanvasRenderingContext2D) => star(c, 5, 12, 5)))(ctx);
   ctx.restore();
 

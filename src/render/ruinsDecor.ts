@@ -9,7 +9,7 @@ import { canvasTexture, css, decorRandom, fitTiles, prefersReducedMotion, string
 // Decoration of an open-air environment (the temple ruins, docs/design/maps.md «Зони»): sand and dunes with
 // half-buried fragments beyond the room, sand drifting over the floor's edges, small props on the floor, sun rays with
 // dust motes. Purely visual: nothing here collides or is known to core. Everything is drawn once per room from
-// procedural canvas textures (built once per environment); only the dust motes move. Placement is seeded by the room
+// baked props and procedural textures; only the dust motes move. Placement is seeded by the room
 // template id, so a room looks the same on every visit.
 
 /** Below the floor (-100000): the ground beyond the room, its dunes and fragments. */
@@ -43,8 +43,12 @@ const RAY_ANGLE = -0.45;
 const RAY_SCALE_X = 1.6;
 const RAY_SCALE_Y = 2.2;
 
-const FRAGMENTS = ['drum', 'toppled', 'block', 'capital'] as const;
-const PROPS = ['rubble', 'rubble', 'rubble', 'bush', 'bush', 'flowers', 'flowers', 'urn', 'urnBroken'] as const;
+// Frames 8–11 of temple.webp.
+const RUBBLE = 8;
+const ALOE = 9;
+const URN = 10;
+const GRASS = 11;
+const PROPS = [RUBBLE, RUBBLE, ALOE, ALOE, URN, GRASS] as const;
 
 interface Mote {
   readonly image: Phaser.GameObjects.Image;
@@ -55,50 +59,6 @@ interface Mote {
   readonly phase: number;
   readonly alpha: number;
   along: number;
-}
-
-/** Stone colours of an iso block face. */
-function isoBlock(ctx: CanvasRenderingContext2D, cx: number, base: number, rx: number, ry: number, h: number, top: string, left: string, right: string): void {
-  ctx.fillStyle = left;
-  ctx.beginPath();
-  ctx.moveTo(cx - rx, base - h);
-  ctx.lineTo(cx, base - h + ry);
-  ctx.lineTo(cx, base + ry);
-  ctx.lineTo(cx - rx, base);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = right;
-  ctx.beginPath();
-  ctx.moveTo(cx + rx, base - h);
-  ctx.lineTo(cx, base - h + ry);
-  ctx.lineTo(cx, base + ry);
-  ctx.lineTo(cx + rx, base);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = top;
-  ctx.beginPath();
-  ctx.moveTo(cx, base - h - ry);
-  ctx.lineTo(cx + rx, base - h);
-  ctx.lineTo(cx, base - h + ry);
-  ctx.lineTo(cx - rx, base - h);
-  ctx.closePath();
-  ctx.fill();
-}
-
-/** A soft mound of sand over an object's foot (it looks half buried). */
-function sandMound(ctx: CanvasRenderingContext2D, look: OutsideLook, x: number, y: number, rx: number, ry: number): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(1, ry / rx);
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-  g.addColorStop(0, css(look.sandLight, 1));
-  g.addColorStop(0.55, css(look.sand, 0.95));
-  g.addColorStop(1, css(look.sand, 0));
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, rx, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
 }
 
 export class RuinsDecor {
@@ -176,24 +136,26 @@ export class RuinsDecor {
           .setDepth(DUNE_DEPTH + s.y * DEPTH_PER_PX),
       );
     }
-    const scatter = (count: number, key: (i: number) => string, scaleMin: number, scaleRange: number): void => {
+    const scatter = (count: number, frame: (i: number) => number, scaleMin: number, scaleRange: number): void => {
       for (let i = 0, tries = 0; i < count && tries < count * 20; tries++) {
         const p = band();
         if (!clearOfRoom(p)) continue;
         i++;
         const s = toScreen(p);
+        const scale = scaleMin + rand() * scaleRange;
         this.objects.push(
-          this.scene.add
-            .image(s.x, s.y, key(i))
-            .setOrigin(0.5, 0.8)
-            .setScale(scaleMin + rand() * scaleRange)
+          this.scene.add.image(s.x, s.y + 3, softDotTexture(this.scene)).setTint(look.sandShadow)
+            .setScale(scale * 2.6, scale * 1.3).setAlpha(0.69).setDepth(FRAGMENT_DEPTH - 0.1),
+          this.scene.add.image(s.x, s.y, env.masonry.sheet, frame(i))
+            .setOrigin(0.5, 220 / 320)
+            .setScale(scale).setTint(0xc7b6a0)
             .setFlipX(rand() < 0.5)
             .setDepth(FRAGMENT_DEPTH + s.y * DEPTH_PER_PX),
         );
       }
     };
-    scatter(look.fragments, (i) => this.fragmentTexture(env, look, FRAGMENTS[i % FRAGMENTS.length]!), 0.85, 0.45);
-    scatter(look.bushes, () => this.dryBushTexture(env, look), 0.7, 0.6);
+    scatter(look.fragments, (i) => i % 3 === 0 ? ALOE : RUBBLE, 0.44, 0.31);
+    scatter(look.bushes, () => GRASS, 0.44, 0.42);
   }
 
   /** Sand drifting in over the floor along every edge (under the walls, which hide the drifts' upper halves). */
@@ -231,10 +193,11 @@ export class RuinsDecor {
       const kind = PROPS[Math.floor(rand() * PROPS.length)]!;
       const s = toScreen(p);
       this.objects.push(
-        this.scene.add
-          .image(s.x, s.y, this.propTexture(env, look, kind))
-          .setOrigin(0.5, 0.85)
-          .setScale(0.85 + rand() * 0.3)
+        this.scene.add.image(s.x + 3, s.y + 1, softDotTexture(this.scene)).setTint(env.masonry.shadow)
+          .setScale(0.98, 0.46).setAlpha(0.67).setDepth(PROP_DEPTH - 0.1),
+        this.scene.add.image(s.x, s.y, env.masonry.sheet, kind)
+          .setOrigin(0.5, 220 / 320)
+          .setScale(0.43 + rand() * 0.22)
           .setFlipX(rand() < 0.5)
           .setDepth(PROP_DEPTH + s.y * DEPTH_PER_PX),
       );
@@ -305,12 +268,12 @@ export class RuinsDecor {
         });
       }
       // Wind ripples: short shallow arcs in loose rows (wrapped, so the sheet tiles without seams).
-      for (let k = 0; k < 70; k++) {
+      for (let k = 0; k < 42; k++) {
         const x = rand() * SAND_W;
         const y = rand() * SAND_H;
         const len = 30 + rand() * 90;
         const bow = 2 + rand() * 4;
-        const alpha = 0.12 + rand() * 0.16;
+        const alpha = 0.05 + rand() * 0.08;
         wrapped((dx, dy) => {
           const x0 = x + dx - len / 2;
           const x1 = x + dx + len / 2;
@@ -415,246 +378,6 @@ export class RuinsDecor {
     });
   }
 
-  /** Half-buried ruin fragments: a standing column drum, a toppled column, a wall block, a fallen capital. */
-  private fragmentTexture(env: EnvironmentLook, look: OutsideLook, kind: (typeof FRAGMENTS)[number]): string {
-    const [lit, mid, dark] = look.stone.map((c) => css(c)) as [string, string, string];
-    const crack = css(look.stone[2], 0.6);
-    if (kind === 'drum') {
-      return canvasTexture(this.scene, `ruins:frag:drum:${env.id}`, 80, 80, (ctx) => {
-        const cx = 40;
-        const base = 64;
-        const rx = 24;
-        const ry = 12;
-        const hgt = 30;
-        const g = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
-        g.addColorStop(0, dark);
-        g.addColorStop(0.35, lit);
-        g.addColorStop(1, dark);
-        ctx.fillStyle = g;
-        ctx.fillRect(cx - rx, base - hgt, rx * 2, hgt);
-        ctx.beginPath();
-        ctx.ellipse(cx, base, rx, ry, 0, 0, Math.PI);
-        ctx.fill();
-        ctx.fillStyle = mid;
-        ctx.beginPath();
-        ctx.ellipse(cx, base - hgt, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-        ctx.lineWidth = 1.5;
-        for (const f of [-0.55, -0.15, 0.25, 0.65]) {
-          ctx.beginPath();
-          ctx.moveTo(cx + f * rx, base - hgt + ry * 0.9);
-          ctx.lineTo(cx + f * rx, base);
-          ctx.stroke();
-        }
-        sandMound(ctx, look, cx + 4, base + 6, 38, 14);
-      });
-    }
-    if (kind === 'toppled') {
-      return canvasTexture(this.scene, `ruins:frag:toppled:${env.id}`, 170, 90, (ctx) => {
-        ctx.save();
-        ctx.translate(85, 52);
-        ctx.rotate(Math.atan2(0.5, 1));
-        const len = 120;
-        const r = 15;
-        const g = ctx.createLinearGradient(0, -r, 0, r);
-        g.addColorStop(0, lit);
-        g.addColorStop(0.45, mid);
-        g.addColorStop(1, dark);
-        ctx.fillStyle = g;
-        ctx.fillRect(-len / 2, -r, len, r * 2);
-        ctx.strokeStyle = 'rgba(0,0,0,0.16)';
-        ctx.lineWidth = 1.5;
-        for (const f of [-0.5, 0, 0.5]) {
-          ctx.beginPath();
-          ctx.moveTo(-len / 2 + 6, f * r);
-          ctx.lineTo(len / 2 - 4, f * r);
-          ctx.stroke();
-        }
-        // Broken end (jagged) on the left, round cut end on the right.
-        ctx.fillStyle = mid;
-        ctx.beginPath();
-        ctx.ellipse(len / 2, 0, 7, r, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = dark;
-        ctx.beginPath();
-        ctx.ellipse(len / 2, 0, 4, r * 0.6, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = dark;
-        ctx.beginPath();
-        ctx.moveTo(-len / 2, -r);
-        ctx.lineTo(-len / 2 - 6, -r * 0.4);
-        ctx.lineTo(-len / 2 + 3, 0);
-        ctx.lineTo(-len / 2 - 4, r * 0.5);
-        ctx.lineTo(-len / 2, r);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-        sandMound(ctx, look, 70, 70, 56, 14);
-        sandMound(ctx, look, 120, 66, 30, 10);
-      });
-    }
-    if (kind === 'block') {
-      return canvasTexture(this.scene, `ruins:frag:block:${env.id}`, 90, 80, (ctx) => {
-        isoBlock(ctx, 45, 58, 30, 15, 26, lit, mid, dark);
-        ctx.strokeStyle = crack;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(15, 45);
-        ctx.lineTo(45, 60);
-        ctx.moveTo(45, 47);
-        ctx.lineTo(75, 32);
-        ctx.moveTo(30, 40);
-        ctx.lineTo(30, 52);
-        ctx.stroke();
-        isoBlock(ctx, 24, 70, 12, 6, 8, lit, mid, dark);
-        sandMound(ctx, look, 50, 72, 42, 13);
-      });
-    }
-    return canvasTexture(this.scene, `ruins:frag:capital:${env.id}`, 80, 60, (ctx) => {
-      isoBlock(ctx, 40, 40, 30, 15, 9, lit, mid, dark);
-      ctx.fillStyle = mid;
-      for (const x of [16, 64]) {
-        ctx.beginPath();
-        ctx.arc(x, 37, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = dark;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(x, 37, 3, 0, Math.PI * 1.6);
-        ctx.stroke();
-      }
-      sandMound(ctx, look, 44, 50, 36, 10);
-    });
-  }
-
-  /** A dry desert bush: thin twigs fanning out of the sand. */
-  private dryBushTexture(env: EnvironmentLook, look: OutsideLook): string {
-    return canvasTexture(this.scene, `ruins:drybush:${env.id}`, 60, 44, (ctx) => {
-      const rand = decorRandom(0x3c6ef372);
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 16; i++) {
-        const a = -Math.PI / 2 + (rand() - 0.5) * 2.4;
-        const len = 10 + rand() * 18;
-        const x0 = 30 + (rand() - 0.5) * 8;
-        const y0 = 36;
-        ctx.strokeStyle = css(look.dryBush[i % look.dryBush.length] ?? 0x8a6a3a, 0.95);
-        ctx.lineWidth = 1 + rand() * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(x0 + Math.cos(a) * len * 0.5 + (rand() - 0.5) * 6, y0 + Math.sin(a) * len * 0.5, x0 + Math.cos(a) * len, y0 + Math.sin(a) * len * 0.75);
-        ctx.stroke();
-      }
-      sandMound(ctx, look, 30, 38, 16, 5);
-    });
-  }
-
-  /** Floor props: rubble, a green bush, a flowering bush, an urn and a broken urn. */
-  private propTexture(env: EnvironmentLook, look: DecorLook, kind: (typeof PROPS)[number]): string {
-    const stone = env.walls;
-    const [tLit, tMid, tDark] = look.terracotta.map((c) => css(c)) as [string, string, string];
-    if (kind === 'rubble') {
-      return canvasTexture(this.scene, `ruins:prop:rubble:${env.id}`, 60, 36, (ctx) => {
-        const rand = decorRandom(0x1b873593);
-        for (let i = 0; i < 6; i++) {
-          const s = 4 + rand() * 6;
-          isoBlock(ctx, 12 + rand() * 36, 22 + rand() * 8, s, s / 2, s * 0.6, css(stone.top), css(stone.bottom), css(stone.shadow, 0.9));
-        }
-      });
-    }
-    if (kind === 'bush' || kind === 'flowers') {
-      return canvasTexture(this.scene, `ruins:prop:${kind}:${env.id}`, 50, 40, (ctx) => {
-        const rand = decorRandom(kind === 'bush' ? 0x7f4a7c15 : 0x2545f491);
-        ctx.fillStyle = 'rgba(40,28,10,0.25)';
-        ctx.beginPath();
-        ctx.ellipse(25, 33, 18, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 22; i++) {
-          const color = look.bush[i % look.bush.length] ?? 0x5f7f30;
-          ctx.fillStyle = css(color);
-          ctx.beginPath();
-          ctx.arc(25 + (rand() - 0.5) * 28, 24 - rand() * 14 + i * 0.25, 3 + rand() * 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        if (kind === 'flowers') {
-          for (let i = 0; i < 9; i++) {
-            ctx.fillStyle = css(look.flowers[Math.floor(rand() * look.flowers.length)] ?? 0xf2d34a);
-            ctx.beginPath();
-            ctx.arc(25 + (rand() - 0.5) * 26, 14 + rand() * 14, 1.8 + rand() * 1.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      });
-    }
-    if (kind === 'urn') {
-      return canvasTexture(this.scene, `ruins:prop:urn:${env.id}`, 34, 48, (ctx) => {
-        ctx.fillStyle = 'rgba(40,28,10,0.25)';
-        ctx.beginPath();
-        ctx.ellipse(18, 43, 13, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        const g = ctx.createLinearGradient(5, 0, 29, 0);
-        g.addColorStop(0, tMid);
-        g.addColorStop(0.35, tLit);
-        g.addColorStop(1, tDark);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.moveTo(13, 12);
-        ctx.bezierCurveTo(2, 18, 3, 36, 12, 42);
-        ctx.lineTo(22, 42);
-        ctx.bezierCurveTo(31, 36, 32, 18, 21, 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillRect(13, 5, 8, 8);
-        ctx.fillStyle = tLit;
-        ctx.beginPath();
-        ctx.ellipse(17, 5, 6, 2.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = tDark;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(10, 14, 4, Math.PI * 0.5, Math.PI * 1.4);
-        ctx.arc(24, 14, 4, Math.PI * 1.6, Math.PI * 0.5);
-        ctx.stroke();
-        // Painted band (gold accent).
-        ctx.strokeStyle = 'rgba(217,168,56,0.85)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(6, 25);
-        ctx.quadraticCurveTo(17, 29, 28, 25);
-        ctx.stroke();
-      });
-    }
-    return canvasTexture(this.scene, `ruins:prop:urnBroken:${env.id}`, 48, 30, (ctx) => {
-      ctx.fillStyle = 'rgba(40,28,10,0.22)';
-      ctx.beginPath();
-      ctx.ellipse(24, 24, 18, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Lower half of an urn lying on its side, open to the left, shards around.
-      ctx.fillStyle = tMid;
-      ctx.beginPath();
-      ctx.ellipse(26, 17, 12, 8, 0.2, -Math.PI / 2, Math.PI / 2);
-      ctx.lineTo(16, 23);
-      ctx.lineTo(18, 13);
-      ctx.lineTo(14, 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = tDark;
-      ctx.beginPath();
-      ctx.ellipse(17, 16, 3, 6, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = tLit;
-      for (const [x, y] of [[6, 22], [40, 24], [10, 26]] as const) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 5, y - 2);
-        ctx.lineTo(x + 3, y + 2);
-        ctx.closePath();
-        ctx.fill();
-      }
-    });
-  }
-
-  /** White sun shaft: bright along its middle, fading to the sides and towards its lower end. */
   private rayTexture(env: EnvironmentLook): string {
     return canvasTexture(this.scene, `ruins:ray:${env.id}`, RAY_W, RAY_H, (ctx) => {
       const across = ctx.createLinearGradient(0, 0, RAY_W, 0);

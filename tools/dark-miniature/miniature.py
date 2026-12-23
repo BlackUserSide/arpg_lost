@@ -151,7 +151,7 @@ def ring(x,y,z,r,width,mat):
     cord([(x+r*cos(i*tau/48),y,z+r*sin(i*tau/48)) for i in range(48)],width,mat,'Filigree',True)
 
 
-def render(filename, hero_height, pixel_height, offset=.25, center=2.24, scale=5.29, flank_x=0, resolution=1200, samples=24):
+def render(filename, hero_height, pixel_height, offset=.25, center=2.24, scale=5.29, flank_x=0, resolution=1200, samples=24, crop=112, foot=82):
     global parent
     # Studio
     parent=None
@@ -220,7 +220,7 @@ def render(filename, hero_height, pixel_height, offset=.25, center=2.24, scale=5
         ground.hide_render=True
         scene.render.film_transparent=True
         scene.cycles.samples=8
-        # Crop a 112x112 patch from the game's 192px frame. Foot origin y=136.
+        # Keep the same foot anchor as the preview sheet after cropping.
         px=pixel_height/(hero_height*cos(pi/6))
         for i in range(8):
-            shot('idle-'+str(i),-90-i*45,30,448,448,112/px,(0,0,26/px/cos(pi/6)))
+            shot('idle-'+str(i),-90-i*45,30,crop*4,crop*4,crop/px,(0,0,(foot-crop/2)/px/cos(pi/6)))

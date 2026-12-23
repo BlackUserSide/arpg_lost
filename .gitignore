@@ -3,4 +3,11 @@ node_modules/
 dist/
 *.log
 .DS_Store
-art_src/
+art_src/*
+!art_src/Barrow*.blend
+!art_src/EclipseGuard.blend
+!art_src/Moonweaver.blend
+!art_src/ThornWarden.blend
+!art_src/rigged/
+art_src/rigged/*
+!art_src/rigged/*.blend

@@ -1,5 +1,6 @@
 {
   "frameSize": 192,
+  "sitScale": 3,
   "originY": 136,
   "layouts": {
     "necromancer": {

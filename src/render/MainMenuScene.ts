@@ -202,15 +202,33 @@ export class MainMenuScene extends Phaser.Scene {
     const listX = portrait ? width / 2 : width - listW / 2 - s.edge;
     const sceneW = portrait ? width : width - listW - s.edge * 2;
 
-    this.backdrop.layout(sceneW * 0.55, height * (portrait ? 0.7 : compact ? 0.6 : 0.62), width, height);
+    const welcome = !selected && !portrait && width >= 560 && height >= 300;
+
     this.backdrop.setHero(selected ? CLASS_LOOKS.find((l) => l.classId === selected.classId)?.sprite : undefined);
 
-    const title = heading(this, s.titleX, s.titleY, 'ARPG Lost', s.title);
+    // Select the texture first so its actual aspect ratio determines the crop.
+    const fireY = welcome ? 0.68 : portrait ? 0.7 : density === 'phone' ? 0.54 : 0.56;
+    this.backdrop.layout(welcome ? width * 0.794 : sceneW * 0.68, height * fireY, width, height);
+    if (selected && !portrait) {
+      const rail = this.add.graphics();
+      const start = sceneW + s.edge / 2;
+      rail.fillStyle(UI.bg, 0.86).fillRect(start, 0, width - start, height);
+      rail.lineStyle(1, UI.gold, 0.48).lineBetween(start, 0, start, height);
+      rail.lineStyle(1, UI.gold, 0.14).lineBetween(start + 4, 0, start + 4, height);
+      this.root.add(rail);
+    }
+
+    const cx = width * 0.207;
+    const cy = height * 0.47;
+    const scale = Math.min(width / 1280, height / 640, 1.4);
+    const title = welcome
+      ? heading(this, cx, cy - 56 * scale, 'ARPG LOST', Math.round(69 * scale)).setOrigin(0.5).setColor(UI.text).setLetterSpacing(2)
+      : heading(this, s.titleX, s.titleY, 'ARPG Lost', s.title).setColor(UI.text);
     this.root.add(title);
     this.buildAccountWidget(width, compact, portrait ? PORTRAIT_ACCOUNT_Y : undefined);
     const listTop = portrait ? PORTRAIT_LIST_TOP : s.listTop;
     // Portrait: the play button group keeps the bottom of the screen.
-    const listBottom = this.buildCharacterList(listX, listW, listTop, portrait ? height - PORTRAIT_PLAY_ROOM : height - s.edge, compact);
+    const listBottom = welcome ? this.buildWelcome(cx, cy, scale) : this.buildCharacterList(listX, listW, listTop, portrait ? height - PORTRAIT_PLAY_ROOM : height - s.edge, compact);
 
     const playY = height - s.playFromBottom;
     if (selected) {
@@ -234,15 +252,15 @@ export class MainMenuScene extends Phaser.Scene {
         const playX = rowLeft + sideW + gap + playW / 2;
         this.addPlayButton(selected, playX, playY, playW, playH, compact);
         if (multiMap) this.addMapsButton(playX + playW / 2 + mapsGap + mapsW / 2, playY, mapsW, playH);
-        this.root.add(makeButton(this, rowLeft + sideW / 2, playY, sideW, sideH, t('menu.inventory'), openInventory));
+        this.addBuildButton(rowLeft + sideW / 2, playY, sideW, sideH, 'inventory', openInventory);
         const talentsX = playX + playW / 2 + mapsGap + mapsW + gap + sideW / 2;
-        this.root.add(makeButton(this, talentsX, playY, sideW, sideH, t('menu.talents'), () => this.openTree(selected.id)));
-        this.root.add(makeButton(this, talentsX + sideW / 2 + gap + modW / 2, playY, modW, sideH, t('menu.supports'), () => this.openSupports(selected.id)));
+        this.addBuildButton(talentsX, playY, sideW, sideH, 'talents', () => this.openTree(selected.id));
+        this.addBuildButton(talentsX + sideW / 2 + gap + modW / 2, playY, modW, sideH, 'supports', () => this.openSupports(selected.id));
         nameY = playY - s.nameAbove;
         groupX = playX + (mapsGap + mapsW) / 2;
       } else {
         // Too narrow: the three build screens in a row above the play button and the map selector.
-        const w3 = Math.min(modW, (room - gap * 2) / 3);
+        const w3 = Math.min(compact ? 136 : modW, (room - gap * 2) / 3);
         const left = Math.max(8, sceneW / 2 - (w3 * 3 + gap * 2) / 2);
         groupX = left + (w3 * 3 + gap * 2) / 2;
         const bigW = Math.min(playW + 40, room - mapsGap - mapsW);
@@ -250,12 +268,20 @@ export class MainMenuScene extends Phaser.Scene {
         const sideY = playY - playH / 2 - gap - sideH / 2;
         this.addPlayButton(selected, playX, playY, bigW, playH, compact);
         if (multiMap) this.addMapsButton(playX + bigW / 2 + mapsGap + mapsW / 2, playY, mapsW, playH);
-        this.root.add(makeButton(this, left + w3 / 2, sideY, w3, sideH, t('menu.inventory'), openInventory));
-        this.root.add(makeButton(this, left + w3 * 1.5 + gap, sideY, w3, sideH, t('menu.talents'), () => this.openTree(selected.id)));
-        this.root.add(makeButton(this, left + w3 * 2.5 + gap * 2, sideY, w3, sideH, t('menu.supports'), () => this.openSupports(selected.id)));
-        nameY = sideY - sideH / 2 - 12;
+        this.addBuildButton(left + w3 / 2, sideY, w3, sideH, 'inventory', openInventory);
+        this.addBuildButton(left + w3 * 1.5 + gap, sideY, w3, sideH, 'talents', () => this.openTree(selected.id));
+        this.addBuildButton(left + w3 * 2.5 + gap * 2, sideY, w3, sideH, 'supports', () => this.openSupports(selected.id));
+        nameY = sideY - sideH / 2 - (compact ? 14 : 21);
       }
-      this.root.add(label(this, groupX, nameY, selected.name, s.nameSize, UI.goldBrightText, true).setOrigin(0.5));
+      const name = fitText(label(this, groupX, nameY, selected.name, s.nameSize, UI.goldBrightText, true).setOrigin(0.5), room - 60);
+      name.setStroke('#160c06', 2);
+      const half = Math.max(compact ? 46 : 68, name.width / 2 + 18);
+      const band = this.add.graphics().setPosition(groupX, nameY);
+      const h = compact ? 11 : 15;
+      band.fillStyle(0x140b07, 0.91).fillRoundedRect(-half, -h, 2 * half, h * 2, h);
+      band.lineStyle(1, UI.gold, 0.9).strokeRoundedRect(-half, -h, 2 * half, h * 2, h);
+      for (const sign of [-1, 1]) band.fillStyle(UI.gold).fillTriangle(sign * half, -3, sign * (half + 12), 0, sign * half, 3);
+      this.root.add([band, name]);
       // Unspent passive points: a call to action above the hero's name.
       const { points, specPoints } = unspentPoints(passiveTree, selected);
       const banner = new PointsBanner(this, () => this.openTree(selected.id), { depth: 5, pinned: false, parent: this.root, maxWidth: room });
@@ -263,15 +289,24 @@ export class MainMenuScene extends Phaser.Scene {
       banner.setPoints(points, specPoints);
     } else {
       this.mapsOpen = false;
-      this.root.add(label(this, sceneW / 2, playY, t('menu.noHero'), UI.size.heading, UI.muted).setOrigin(0.5));
+      if (!welcome) this.root.add(label(this, sceneW / 2, playY, t('menu.noHero'), UI.size.heading, UI.muted).setOrigin(0.5));
     }
-    if (!compact) this.buildRecords(32, 92);
-    this.buildLoginHint(sceneW, compact, portrait ? listBottom + 8 : undefined);
+    let hintTop: number | undefined;
+    if (!welcome && !portrait) {
+      const recordsH = compact ? 128 : 174;
+      if (listBottom + 14 + recordsH <= height - s.edge) {
+        this.buildRecords(listX, listBottom + 14, listW, recordsH);
+      } else if (!compact) {
+        this.buildRecords(s.edge + listW / 2, 88, listW, recordsH);
+        hintTop = 88 + recordsH + 10;
+      }
+    }
+    this.buildLoginHint(sceneW, compact, portrait || welcome ? listBottom + 8 : hintTop);
     // Phones in landscape: the play row reaches the bottom left corner, so the version goes under the title.
-    if (density === 'phone' && !portrait) this.buildVersionLabel(title.x, title.y + title.height, 0);
+    if (density === 'phone' && !portrait && !welcome) this.buildVersionLabel(title.x, title.y + title.height, 0);
     else this.buildVersionLabel(12, height - 8, 1);
-    const switcherLeft = title.x + title.width + (compact ? 12 : 20);
-    const rowY = title.y + title.height / 2;
+    const switcherLeft = welcome ? width - (compact ? 240 : 290) - s.switcherW - s.fullscreen : title.x + title.width + (compact ? 12 : 20);
+    const rowY = welcome ? s.accountY : title.y + title.height / 2;
     const rowGap = s.titleRowGap;
     // Full screen toggle and (QA mode) the QA button right of the language switcher; built before it, so the
     // language list draws over them.
@@ -284,9 +319,9 @@ export class MainMenuScene extends Phaser.Scene {
     }
     if (__QA_MODE__ && this.app.settings.qa === true) {
       // Narrow portrait phones: no room left in the title row, the QA button goes left of the account line below it.
-      const fits = rowLeft + s.qaW <= width - (compact ? 8 : 16);
+      const fits = !welcome && rowLeft + s.qaW <= width - (compact ? 8 : 16);
       if (fits) this.buildQaButton(rowLeft, rowY);
-      else this.buildQaButton(title.x, portrait ? PORTRAIT_ACCOUNT_Y : rowY + (compact ? 42 : 48));
+      else this.buildQaButton(welcome ? 12 : title.x, portrait ? PORTRAIT_ACCOUNT_Y : rowY + (compact ? 42 : 48));
     }
     // Last, so its list draws over everything else.
     this.buildLanguageSwitcher(switcherLeft, rowY, compact);
@@ -369,6 +404,32 @@ export class MainMenuScene extends Phaser.Scene {
         this.build();
       },
     });
+  }
+
+  private addBuildButton(x: number, y: number, w: number, h: number, kind: 'inventory' | 'talents' | 'supports', press: () => void): void {
+    const button = makeButton(this, x, y, w, h, t(`menu.${kind}`), press);
+    const caption = button.list[1] as Phaser.GameObjects.Text;
+    const size = h >= 42 ? 22 : 16;
+    // Keep long translations legible when the button can only fit the caption.
+    if (caption.width + size + 22 <= w) {
+      caption.setX((size + 6) / 2);
+      const g = this.add.graphics().setPosition(-caption.width / 2 - 3, 0).setScale(size / 22);
+      g.lineStyle(2, UI.gold).fillStyle(0x6d3821);
+      if (kind === 'inventory') {
+        g.strokeRoundedRect(-4, -10, 8, 6, 2);
+        g.fillRoundedRect(-9, -6, 18, 15, 3).strokeRoundedRect(-9, -6, 18, 15, 3);
+        g.lineBetween(-9, 0, 9, 0).fillStyle(0xffe4a4).fillRect(-2, -2, 4, 5);
+      } else if (kind === 'talents') {
+        g.lineBetween(0, -7, 0, 1).lineBetween(0, 1, -7, 7).lineBetween(0, 1, 7, 7);
+        for (const [px, py] of [[0, -7], [-7, 7], [7, 7]] as const) g.fillCircle(px, py, 3).strokeCircle(px, py, 3);
+      } else {
+        g.fillTriangle(0, -10, -8, 0, 8, 0).fillTriangle(0, 10, -8, 0, 8, 0);
+        g.lineBetween(0, -10, -8, 0).lineBetween(-8, 0, 0, 10).lineBetween(0, 10, 8, 0).lineBetween(8, 0, 0, -10);
+        g.fillStyle(0xffe4a4).fillTriangle(0, -8, 0, 2, -6, 0);
+      }
+      button.add(g);
+    }
+    this.root.add(button);
   }
 
   /** "Enter the dungeon" with the map it leads to (the hero's highest unlocked map) on a second line. */
@@ -519,7 +580,7 @@ export class MainMenuScene extends Phaser.Scene {
     const y = top ?? this.sizes.accountY;
     this.root.add(makeAvatar(this, right - size / 2, y, size, user ? AVATAR_KEY : undefined, name));
     const nameText = label(this, right - size - 14, y - (user ? 10 : compact ? 16 : 18), name, compact ? UI.size.small : UI.size.body, UI.text, true).setOrigin(1, 0);
-    this.root.add(nameText);
+    this.root.add(fitText(nameText, compact ? 152 : 200));
     if (!user && platform.isLoginAvailable()) {
       // Offered, never forced and never the main call to action (CrazyGames rules).
       const link = makeButton(this, 0, 0, 10, 24, t('menu.loginCrazyGames'), () => void this.login(), 'link');
@@ -527,6 +588,30 @@ export class MainMenuScene extends Phaser.Scene {
       link.setPosition(right - size - 14 - linkText.width / 2, y + (compact ? 12 : 14));
       this.root.add(link);
     }
+  }
+
+  private buildWelcome(x: number, y: number, scale: number): number {
+    const w = Math.max(208, 364 * scale);
+    const h = Math.max(44, 66 * scale);
+    const mark = this.add.graphics().setPosition(x, y - 147 * scale).setScale(scale);
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      const x = Math.cos(a), y = Math.sin(a);
+      const r = i % 3 === 0 ? 40 : 29;
+      mark.fillStyle(UI.gold).fillTriangle(18 * x - 4 * y, 18 * y + 4 * x, 18 * x + 4 * y, 18 * y - 4 * x, r * x, r * y);
+    }
+    mark.lineStyle(2, UI.gold).strokeCircle(0, 0, 18);
+    mark.lineStyle(1, UI.gold).strokeCircle(0, 0, 13);
+    mark.fillStyle(0xffe4a4).fillTriangle(0, -10, -6, 0, 6, 0);
+    mark.fillStyle(0xbf7629).fillTriangle(0, 10, -6, 0, 6, 0);
+    mark.lineStyle(1, UI.gold, 0.65).lineBetween(-182, 147, 182, 147);
+    this.root.add(mark);
+    const row = y + 52 * scale;
+    this.root.add(heading(this, x - w / 2, row, t('menu.characters'), Math.max(18, 26 * scale)).setOrigin(0, 0.5).setColor(UI.text));
+    this.root.add(label(this, x + w / 2, row, '0 / ' + profileRules.maxCharacters, Math.max(14, 19 * scale), UI.muted, true).setOrigin(1, 0.5));
+    const top = row + Math.max(20, 34 * scale);
+    this.root.add(makeButton(this, x, top + h / 2, w, h, '+   ' + t('menu.createHero'), () => this.scene.start('create-character'), 'primary'));
+    return top + h;
   }
 
   /** The character list panel from `top`; returns its bottom edge. */
@@ -573,11 +658,11 @@ export class MainMenuScene extends Phaser.Scene {
     );
     const left = x - w / 2;
     if (look) {
-      // Portrait: front-facing idle frame, cropped by the row height.
+      // Keep the helmet and weapon inside the card.
       const portrait = this.add
         .sprite(left + h * 0.5, y + h / 2 - 6, textureKey(look.sprite, 'idle'), spriteFrame(look.sprite, 'idle', 6, 0))
         .setOrigin(0.5, ORIGIN_Y)
-        .setScale((h - 10) / 66);
+        .setScale((h - 10) / 78);
       portrait.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
       this.root.add(portrait);
     }
@@ -600,7 +685,7 @@ export class MainMenuScene extends Phaser.Scene {
     }
   }
 
-  private buildRecords(x: number, y: number): void {
+  private buildRecords(x: number, y: number, w: number, h: number): void {
     const r = this.app.profile.records;
     const time = r.bestClearTime === null ? '—' : `${Math.floor(r.bestClearTime / 60)}:${String(Math.floor(r.bestClearTime % 60)).padStart(2, '0')}`;
     const lines: Array<[string, string]> = [
@@ -609,12 +694,17 @@ export class MainMenuScene extends Phaser.Scene {
       [t('records.fastestClear'), time],
       [t('records.mostKills'), String(r.mostKillsInRun)],
     ];
-    // Values line up after the longest label (label lengths differ a lot between languages).
-    const names = lines.map(([name], i) => label(this, x, y + i * 22, name, UI.size.small, UI.muted));
-    const valueX = x + Math.max(150, ...names.map((n) => n.width + 16));
-    names.forEach((n, i) => {
-      this.root.add(n);
-      this.root.add(label(this, valueX, y + i * 22, lines[i]?.[1] ?? '', UI.size.small, UI.text, true));
+    const small = h < 150;
+    const inset = small ? 13 : 22;
+    const lineH = small ? 21 : 27;
+    const start = y + (small ? 43 : 62);
+    this.root.add(makeFrame(this, x, y + h / 2, w, h, 'panel'));
+    this.root.add(heading(this, x, y + (small ? 18 : 25), t('records.title'), this.sizes.listTitle).setOrigin(0.5));
+    lines.forEach(([name, value], i) => {
+      const cy = start + i * lineH;
+      const number = label(this, x + w / 2 - inset, cy, value, small ? 14 : 16, UI.goldBrightText, true).setOrigin(1, 0.5);
+      const caption = label(this, x - w / 2 + inset, cy, name, small ? 14 : 16, UI.muted).setOrigin(0, 0.5);
+      this.root.add([fitText(caption, w - inset * 2 - number.width - 8, lineH), number]);
     });
   }
 
@@ -625,8 +715,7 @@ export class MainMenuScene extends Phaser.Scene {
     app.loginHint = 'shown';
     const w = Math.min(460, sceneW - 24);
     const h = compact ? 52 : 60;
-    // Desktop: below the records block in the top left (four rows from y 92), so it never covers them.
-    const y = top !== undefined ? top + h / 2 : compact ? 82 : 92 + 4 * 22 + 46;
+    const y = top !== undefined ? top + h / 2 : compact ? 82 : 124;
     const x = sceneW / 2;
     const panel = makeFrame(this, x, y, w, h, 'panel');
     const text = label(this, x - w / 2 + 18, y, t('menu.loginHint'), UI.size.small, UI.text).setOrigin(0, 0.5);

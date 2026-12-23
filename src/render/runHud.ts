@@ -7,14 +7,14 @@ import { t } from '../i18n';
 import { mobName } from './contentText';
 import { formatCountdown, runInfoLine, urgentFrom } from './runText';
 import { touchControlsOn } from './touchMode';
-import { densityOf, fitText, label, makeButton, pinToScreen, UI } from './ui';
+import { frameTexture, densityOf, fitText, label, makeButton, pinToScreen, UI } from './ui';
 
 // Map run HUD (docs/design/maps.md): the countdown (always visible, flashes on time warnings), the line under it
 // (map, room, wave / door / altar), the boss life bar, and the "awaken the altar" action button (tap or F).
 // Render-only: reads core run state every frame, sends nothing but the button press.
 
 const DEPTH = 10005;
-const TIMER_COLOR = '#f3d58a';
+const TIMER_COLOR = UI.goldBrightText;
 const URGENT_COLOR = '#ff6a4a';
 const FLASH_TIME = 1.2;
 const BOSS_FILL = 0xc0281e;
@@ -28,6 +28,8 @@ const PHASE_MARK_PASSED = 0x6a5a3a;
 const BOSS_IMMUNE = [0x7a4ac8, 0xb08aff] as const;
 
 export class RunHud {
+  private readonly sun: Phaser.GameObjects.Graphics;
+  private readonly strip: Phaser.GameObjects.Image;
   private readonly timer: Phaser.GameObjects.Text;
   private readonly info: Phaser.GameObjects.Text;
   private readonly bossBar: Phaser.GameObjects.Graphics;
@@ -59,12 +61,14 @@ export class RunHud {
     /** Mob defs: the boss bar marks the boss's phase thresholds (MobDef.abilities.phases). */
     private readonly content: Content,
   ) {
+    this.strip = pinToScreen(scene.add.image(0, 0, '__WHITE'), DEPTH - 1);
+    this.sun = pinToScreen(scene.add.graphics(), DEPTH);
     this.timer = pinToScreen(
-      scene.add.text(0, 0, '', { fontFamily: UI.headingFont, fontStyle: 'bold', fontSize: '40px', color: TIMER_COLOR, stroke: '#000', strokeThickness: 6 }).setOrigin(0.5),
+      scene.add.text(0, 0, '', { fontFamily: UI.bodyFont, fontStyle: 'bold', fontSize: '40px', color: TIMER_COLOR, stroke: '#000', strokeThickness: 2 }).setOrigin(0.5),
       DEPTH,
     );
     this.info = pinToScreen(label(scene, 0, 0, '', UI.size.small, UI.text, true).setOrigin(0.5, 0), DEPTH);
-    this.info.setStroke('#000', 4);
+    this.info.setStroke('#000', 2);
     this.bossBar = pinToScreen(scene.add.graphics(), DEPTH);
     this.bossName = pinToScreen(label(scene, 0, 0, '', 12, UI.text, true).setOrigin(0.5), DEPTH + 1);
     this.bossName.setStroke('#000', 3);
@@ -77,7 +81,7 @@ export class RunHud {
    * above it); absent in the desktop layout. `top`: px the HUD starts below the screen top (safe area, or under the
    * corner buttons on narrow screens).
    */
-  layout(width: number, height: number, rightReserved: number, touchClusterTop?: number, top = 0): void {
+  layout(width: number, height: number, rightReserved: number, touchClusterTop?: number, top = 0, barLeft?: number): void {
     this.width = width;
     this.height = height;
     this.touchClusterTop = touchClusterTop;
@@ -92,10 +96,35 @@ export class RunHud {
     this.infoMaxW = Math.max(160, 2 * (width - rightReserved - width / 2) - 24);
     const infoY = margin + (phone ? 27 : compact ? 34 : 48);
     this.info.setFontSize(compact ? 13 : UI.size.small).setPosition(width / 2, infoY);
+    const right = width - rightReserved - 10;
+    const left = barLeft === undefined ? 10 : barLeft + (compact ? 231 : 275);
+    const stripW = Math.min(410, right - left);
+    const horizontal = stripW >= 250 && (barLeft !== undefined || touchClusterTop === undefined);
+    this.strip.setVisible(horizontal);
+    this.sun.clear();
+    if (horizontal) {
+      const cx = Phaser.Math.Clamp(width / 2, left + stripW / 2, right - stripW / 2);
+      const cy = top + (compact ? 30 : 36);
+      const x = cx - stripW / 2;
+      this.strip.setTexture(frameTexture(this.scene, stripW, 42, 'secondary')).setPosition(cx, cy);
+      const short = stripW < 340;
+      this.timer.setFontSize(compact ? 21 : 24).setPosition(x + (short ? 39 : 71), cy);
+      const infoLeft = short ? 78 : 112;
+      this.infoMaxW = stripW - infoLeft - 13;
+      this.info.setPosition(x + infoLeft + this.infoMaxW / 2, cy - (compact ? 10 : 11));
+      this.sun.setPosition(x + 23, cy).setVisible(!short).lineStyle(1, UI.gold).strokeCircle(0, 0, 7);
+      this.sun.fillStyle(UI.gold).fillCircle(0, 0, 4);
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        const r = i % 3 === 0 ? 15 : 11;
+        this.sun.lineBetween(8 * Math.cos(a), 8 * Math.sin(a), r * Math.cos(a), r * Math.sin(a));
+      }
+      this.sun.lineBetween(83, -11, 83, 11);
+    }
     this.shownRoom = -1;
     const barW = Math.min(compact ? 300 : 460, this.infoMaxW);
     const barH = compact ? 14 : 18;
-    this.bossRect = { x: width / 2 - barW / 2, y: infoY + (phone ? 18 : compact ? 22 : 26), w: barW, h: barH };
+    this.bossRect = { x: width / 2 - barW / 2, y: horizontal ? top + (compact ? 57 : 65) : infoY + (phone ? 18 : compact ? 22 : 26), w: barW, h: barH };
     this.bossName.setPosition(width / 2, this.bossRect.y + barH / 2).setFontSize(compact ? 11 : 12);
     this.placeAwaken();
   }
@@ -133,7 +162,7 @@ export class RunHud {
       this.shownRoom = run.room;
       this.shownPhase = run.phase;
       this.shownWaves = run.wavesSpawned;
-      this.info.setText(runInfoLine(run)).setFontSize(this.compact ? 13 : UI.size.small);
+      this.info.setText(runInfoLine(run)).setFontSize(this.compact ? 14 : 16);
       fitText(this.info, this.infoMaxW);
     }
     this.drawBossBar(run, dt);

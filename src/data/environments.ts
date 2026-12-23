@@ -15,57 +15,16 @@ export interface SlabLook {
   /** Gold inlay of the rare ornamented slab (one tile in `goldEvery`). */
   readonly gold: number;
   readonly goldEvery: number;
-  /** Wash over the ground tiles under the slabs (e.g. sun-dried grass). */
-  readonly groundTint?: { readonly color: number; readonly alpha: number };
-}
-
-export interface FloorLook {
-  /** Texture key and path of the floor tile sheet (192 × 96 frames), loaded with the zone. */
-  readonly texture: string;
-  readonly path: string;
-  /** Frames of plain tiles and of detailed tiles (one tile in `detailEvery` is detailed). */
-  readonly plain: readonly number[];
-  readonly detail: readonly number[];
-  readonly detailEvery: number;
-  /** Present: the tiles are only the ground under procedural slabs. */
-  readonly slabs?: SlabLook;
-}
-
-export interface WallLook {
-  readonly top: number;
-  readonly bottom: number;
   readonly mortar: number;
-  readonly mortarAlpha: number;
-  readonly coping: number;
-  /** Colour the left (turned away) wall and ledge are shaded towards. */
-  readonly shadow: number;
+}
+
+export interface MasonryLook {
+  readonly sheet: string;
+  readonly fire: number;
   readonly ledge: number;
-  readonly ledgeEdge: number;
-  /** Ruins: a broken, uneven top, cracks and ivy. */
-  readonly ruined?: { readonly crack: number; readonly ivy: readonly number[] };
-}
-
-export interface PillarLook {
-  readonly plinth: string;
-  /** Shaft gradient, left to right. */
-  readonly shaft: readonly [string, string, string, string];
-  readonly capital: string;
-  readonly capitalInner: string;
-  /** Shadow on the ground. */
+  readonly edge: number;
   readonly shadow: number;
-  readonly shadowAlpha: number;
-  /** Ruins: some columns are broken off (deterministic per position); a gold band on the whole ones. */
-  readonly broken?: { readonly band: string };
-}
-
-export interface DoorLook {
-  /** Arch stone gradient, left to right. */
-  readonly stone: readonly [string, string, string, string];
-  readonly passage: string;
-  readonly bars: string;
-  readonly keystone: string;
-  readonly keystoneOpen: string;
-  readonly threshold: string;
+  readonly broken: boolean;
 }
 
 export interface AltarLook {
@@ -100,9 +59,6 @@ export interface OutsideLook {
   readonly sand: number;
   readonly sandLight: number;
   readonly sandShadow: number;
-  /** Stone of the fragments: lit, mid, shadow. */
-  readonly stone: readonly [number, number, number];
-  readonly dryBush: readonly number[];
   readonly dunes: number;
   readonly fragments: number;
   readonly bushes: number;
@@ -116,10 +72,6 @@ export interface DecorLook {
   readonly density: number;
   /** World units props keep from the entry, exit, altar, boss spawn and spawn points (and around obstacles). */
   readonly clearance: number;
-  readonly bush: readonly number[];
-  readonly flowers: readonly number[];
-  /** Urns: lit, mid, shadow. */
-  readonly terracotta: readonly [number, number, number];
   /** Slanted sun rays over the room, with dust motes drifting in them (no motes with prefers-reduced-motion). */
   readonly rays: { readonly count: number; readonly color: number; readonly alpha: number; readonly motes: number };
 }
@@ -159,8 +111,6 @@ export interface CryptDecorLook {
   readonly flats: number;
   /** World units props and lights keep from the entry, exit, altar, boss spawn and spawn points. */
   readonly clearance: number;
-  readonly bone: number;
-  readonly boneShade: number;
   readonly cloth: readonly number[];
   readonly rust: readonly number[];
   readonly web: number;
@@ -175,10 +125,8 @@ export interface CryptDecorLook {
 
 export interface EnvironmentLook {
   readonly id: string;
-  readonly floor: FloorLook;
-  readonly walls: WallLook;
-  readonly pillars: PillarLook;
-  readonly door: DoorLook;
+  readonly floor: SlabLook;
+  readonly masonry: MasonryLook;
   readonly altar: AltarLook;
   readonly light: LightLook;
   readonly outside?: OutsideLook;
@@ -187,41 +135,16 @@ export interface EnvironmentLook {
   readonly crypt?: CryptDecorLook;
 }
 
-/** The dark dungeon: the look every map had before zones (Flare dungeon tiles, deep darkness around the hero). */
+/** Cold slate and ghost fire in the lower halls. */
 const crypt: EnvironmentLook = {
   id: 'crypt',
   floor: {
-    texture: 'floor',
-    path: 'assets/test/floor.png',
-    plain: [0, 1, 2, 3, 20, 21, 22, 23],
-    detail: [16, 17, 18, 19, 24, 25, 26, 27, 28, 29, 30, 31],
-    detailEvery: 5,
+    stones: [0x535467, 0x484c5c, 0x4b505d, 0x595a67, 0x505260],
+    highlight: 0x9599a7, shade: 0x26232f, crack: 0x191723, mortar: 0x191724,
+    grass: [], gold: 0x8e9185, goldEvery: 73,
   },
-  walls: {
-    top: 0x3a3340,
-    bottom: 0x17141b,
-    mortar: 0x0c0a0e,
-    mortarAlpha: 0.7,
-    coping: 0x6a6070,
-    shadow: 0x000000,
-    ledge: 0x1d1920,
-    ledgeEdge: 0x4a4250,
-  },
-  pillars: {
-    plinth: '#1a171d',
-    shaft: ['#2c2732', '#6d6372', '#4b4352', '#1a161e'],
-    capital: '#857a8a',
-    capitalInner: '#5d5462',
-    shadow: 0x000000,
-    shadowAlpha: 0.35,
-  },
-  door: {
-    stone: ['#2a252e', '#6a6070', '#4a4250', '#1e1a22'],
-    passage: '#0b090d',
-    bars: '#6b6470',
-    keystone: '#857a8a',
-    keystoneOpen: '#f3d58a',
-    threshold: '#3a3440',
+  masonry: {
+    sheet: 'crypt', fire: 0x49ffcc, ledge: 0x252437, edge: 0x646579, shadow: 0x0d0b1b, broken: false,
   },
   altar: {
     steps: [
@@ -232,7 +155,7 @@ const crypt: EnvironmentLook = {
     runes: 'rgba(200,170,255,0.55)',
     spent: 0x4a4450,
   },
-  light: { background: 0x07070a, darkness: 0.92, darknessColor: 0x000000, glowBlend: 'add' },
+  light: { background: 0x07070a, darkness: 0.78, darknessColor: 0x070719, glowBlend: 'add' },
   // Designer decision 2026-10-27 (maps.md «Зони»): the crypt comes alive too — bedrock and chasms outside, bones,
   // candles, braziers, cobwebs, fog and ghost wisps inside. Cold violet abyss glow matches the altar palette.
   bedrock: {
@@ -250,8 +173,6 @@ const crypt: EnvironmentLook = {
     density: 12,
     flats: 7,
     clearance: 110,
-    bone: 0xcfc4ab,
-    boneShade: 0x8e8270,
     // Faded, dusty cloth (never red: on the floor it would read as blood, PEGI 12).
     cloth: [0x4f4560, 0x2e2838, 0x6e6280],
     rust: [0x7a4a2a, 0x5e5a58, 0x8c5a32],
@@ -267,75 +188,31 @@ const crypt: EnvironmentLook = {
 /**
  * Sunlit temple ruins (designer decision 2026-10-27): light weathered sandstone, grass between the slabs, gold
  * accents, daylight — only a soft warm vignette instead of the darkness, so the game starts in the light.
- * Ground: Flare grassland tiles (assets/LICENSES.md); slabs, walls, columns, door and altar are drawn procedurally.
  */
 const temple: EnvironmentLook = {
   id: 'temple',
   floor: {
-    texture: 'floor:temple',
-    path: 'assets/zones/temple_grass.png',
-    plain: [0, 1, 2, 3, 4, 5, 6, 7],
-    detail: [],
-    detailEvery: 0,
-    slabs: {
-      stones: [0xdccfb0, 0xd4c5a2, 0xcdbd98, 0xe2d6ba, 0xc8b690],
-      highlight: 0xfbf6e8,
-      shade: 0x86704c,
-      crack: 0x8a7656,
-      // Sun-dried tufts: the grass of a place half swallowed by the desert.
-      grass: [0x8a9440, 0xa3a452, 0x748236, 0xb3ab60],
-      gold: 0xd9a838,
-      goldEvery: 67,
-      groundTint: { color: 0xc9a865, alpha: 0.28 },
-    },
+    stones: [0xb79b77, 0xa99072, 0xb39b80, 0xc3a681, 0xaa9177],
+    highlight: 0xffe0ac, shade: 0x564437, crack: 0x493936, mortar: 0x4d4033,
+    grass: [0x536632, 0x727831, 0x515c27, 0x949048], gold: 0xe9bc66, goldEvery: 67,
+  },
+  masonry: {
+    sheet: 'temple', fire: 0xff8f26, ledge: 0x645041, edge: 0xd9b37d, shadow: 0x281c28, broken: true,
   },
   // Designer decision 2026-10-27 (maps.md «Зони»): sand and dunes beyond the ruins, small props inside the rooms.
   outside: {
-    sand: 0xd8b47a,
-    sandLight: 0xf0d6a2,
-    sandShadow: 0xae8752,
-    stone: [0xf1e8d2, 0xd3c4a2, 0x9c8a68],
-    dryBush: [0x8a6a3a, 0x9c7c46, 0x6e5530, 0x7d7a3e],
+    sand: 0x94724f,
+    sandLight: 0xcc9f68,
+    sandShadow: 0x533736,
     dunes: 24,
     fragments: 18,
-    bushes: 34,
+    bushes: 56,
     drifts: 5,
   },
   decor: {
-    density: 11,
+    density: 15,
     clearance: 120,
-    bush: [0x5f7f30, 0x76953c, 0x4c6a26],
-    flowers: [0xf2d34a, 0xf5f0e0, 0xe0703a, 0xc65a9a],
-    terracotta: [0xd9895a, 0xb8683e, 0x7e4326],
-    rays: { count: 3, color: 0xfff0c8, alpha: 0.1, motes: 10 },
-  },
-  walls: {
-    top: 0xe6dcc2,
-    bottom: 0xb9a888,
-    mortar: 0x9a8866,
-    mortarAlpha: 0.55,
-    coping: 0xf6efdc,
-    shadow: 0x5a4630,
-    ledge: 0xc9b996,
-    ledgeEdge: 0xf3ead2,
-    ruined: { crack: 0x7d6a4a, ivy: [0x4f7a2e, 0x6a9638, 0x3f6526] },
-  },
-  pillars: {
-    plinth: '#bfae8c',
-    shaft: ['#a8987a', '#f6efdc', '#ddd1b4', '#9c8b6c'],
-    capital: '#f8f2e2',
-    capitalInner: '#ddd0b2',
-    shadow: 0x4a3a20,
-    shadowAlpha: 0.3,
-    broken: { band: '#d9a838' },
-  },
-  door: {
-    stone: ['#a8987a', '#f3ead4', '#d8cbad', '#9a8a6c'],
-    passage: '#2e2416',
-    bars: '#b8862e',
-    keystone: '#d9a838',
-    keystoneOpen: '#ffe08a',
-    threshold: '#b3a283',
+    rays: { count: 3, color: 0xffdc98, alpha: 0.13, motes: 10 },
   },
   altar: {
     // Darker, warmer sandstone than the floor so the altar stands out of it; gold runes.
@@ -348,12 +225,12 @@ const temple: EnvironmentLook = {
     spent: 0x9a8f80,
   },
   light: {
-    background: 0xd8b47a,
-    darkness: 0.26,
-    darknessColor: 0x2a1a08,
+    background: 0x94724f,
+    darkness: 0.47,
+    darknessColor: 0x1d1525,
     glowBlend: 'normal',
     ringShadow: { color: 0x2a1c0a, alpha: 0.45 },
-    actorShadow: { color: 0x3a2810, alpha: 0.36 },
+    actorShadow: { color: 0x3a2810, alpha: 0.49 },
     textHalo: 'rgba(26,16,6,0.85)',
   },
 };

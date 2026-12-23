@@ -20,7 +20,7 @@ import { AlliesBadge } from './alliesHud';
 import { POTION_ROSE } from './potionFx';
 import { PotionSlot } from './potionHud';
 import { SoulsBadge } from './soulsHud';
-import { densityOf, frameTexture, label, makeFrame, UI, type Density } from './ui';
+import { actionFrameTexture, densityOf, frameTexture, label, makeFrame, UI, type Density } from './ui';
 import type { ButtonState } from './touchControls';
 import type { SafeInsets } from './touchMode';
 
@@ -178,6 +178,20 @@ function orbRingTexture(scene: Phaser.Scene, r: number): string {
     ctx.arc(c + Math.cos(a) * (r + 3), c + Math.sin(a) * (r + 3), 4, 0, Math.PI * 2);
     ctx.fill();
   }
+  // A dark lower edge and a reflected sliver of firelight on the glass.
+  const shade = ctx.createLinearGradient(0, c - r, 0, c + r);
+  shade.addColorStop(0, 'rgba(255,196,143,0.25)');
+  shade.addColorStop(0.5, 'rgba(0,0,0,0)');
+  shade.addColorStop(1, 'rgba(13,2,6,0.74)');
+  ctx.fillStyle = shade;
+  ctx.beginPath();
+  ctx.arc(c, c, r - 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,240,205,0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(c, c, r * 0.82, 3.65, 4.4);
+  ctx.stroke();
   // Glass highlight.
   const glass = ctx.createRadialGradient(c - r * 0.35, c - r * 0.45, 2, c - r * 0.35, c - r * 0.45, r * 0.6);
   glass.addColorStop(0, 'rgba(255,255,255,0.35)');
@@ -256,13 +270,15 @@ export class Hud {
     /** A tap / click on the potion slot (drink). */
     onPotionPress: () => void = () => undefined,
   ) {
+    this.dock = scene.add.image(0, 0, '__WHITE').setDepth(DEPTH - 1).setScrollFactor(0);
+    this.levelSeal = scene.add.graphics().setDepth(DEPTH).setScrollFactor(0);
     this.liquid = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH);
     this.shutters = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH + 2);
     this.xpBar = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH);
     this.skillLevelGfx = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH + 2);
     this.levelText = label(scene, 0, 0, '', 15, UI.goldBrightText, true).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH + 1);
     this.levelText.setStroke('#000', 4);
-    this.life = this.createOrb(0x6a0d0d, 0xd23a2a);
+    this.life = this.createOrb(0xaa1729, 0xff6954);
     this.resourceLook = RESOURCE_LOOKS[classDef.resource.id] ?? FALLBACK_LOOK;
     this.resource = this.createOrb(this.resourceLook.deep, this.resourceLook.bright);
     this.resourceName = label(scene, 0, 0, upper(resourceText(classDef.resource.id)), 12, this.resourceLook.text, true)
@@ -325,44 +341,65 @@ export class Hud {
     this.compact = compact;
     this.density = densityOf(width, height, compact);
     this.touch = touch !== undefined;
+    // Keep the compact bars only when the time strip fits alongside both corner controls.
+    this.bars = !!touch && width - touch.left - touch.right >= (this.density === 'phone' ? 600 : 820);
+    const dx = this.bars ? touch?.left ?? 0 : 0;
+    const dy = this.bars ? touch?.top ?? 0 : 0;
+    this.liquid.setPosition(dx, dy);
+    this.orbGlow.setPosition(dx, dy);
+    this.life.ring.setVisible(!this.bars);
+    this.resource.ring.setVisible(!this.bars);
+    this.dock.setVisible(!touch);
+    this.levelSeal.clear();
+    this.levelText.setOrigin(touch && !this.bars ? 1 : 0.5, 0.5);
+    this.resourceName.setVisible(!this.bars);
+    this.resourceNote.setText(t('hud.skillsCostLife').replaceAll('\n', this.bars ? ' ' : '\n'));
     for (const slot of this.slots) slot.key.setVisible(!touch);
     this.potion?.setKeyHint(!touch);
     if (touch) {
       this.layoutTouch(width, height, touch);
+      if (this.bars) this.placeBars(dx, dy);
       return;
     }
     this.buttons = [];
-    const r = compact ? 38 : 54;
-    const margin = compact ? 12 : 22;
-    this.placeOrb(this.life, margin + r + 6, height - margin - r - 6, r);
-    this.placeOrb(this.resource, width - margin - r - 6, height - margin - r - 6, r);
-    // Name just above the orb's metal ring.
-    this.resourceName.setPosition(this.resource.x, this.resource.y - r - (compact ? 8 : 10)).setFontSize(compact ? 11 : 12);
-
-    const size = compact ? 48 : 60;
-    const gap = compact ? 6 : 10;
-    const total = this.slots.length * size + (this.slots.length - 1) * gap;
+    const margin = compact ? 17 : 19;
+    // Reserve the same space on either end of the skill row for both vessels.
+    const count = this.slots.length + (this.potion ? 1 : 0);
+    const gap = compact ? 5 : 10;
+    const size = Math.max(24, Math.min(compact ? 50 : 60, Math.floor((width - 144 + gap) / count) - gap));
+    const potionSpace = this.potion ? size + gap : 0;
+    const total = this.slots.length * (size + gap) - gap + potionSpace;
+    const r = Phaser.Math.Clamp(Math.floor((width - total - 44) / 4), 16, compact ? 35 : 48);
+    const offset = total / 2 + r + 12;
+    const cy = height - (compact ? 52 : 65);
+    this.placeOrb(this.life, width / 2 - offset, cy, r);
+    this.placeOrb(this.resource, width / 2 + offset, cy, r);
+    this.resourceName.setPosition(this.resource.x, cy - r - 11).setFontSize(compact ? 12 : 14);
     // Strip under the frames for the skill level row (pips + skill XP bar), clear of the key caption.
     // The potion slot uses the same row for its charge pips.
     const levelStrip = this.skillLevels || this.potion ? (compact ? 10 : 13) : 0;
     this.slots.forEach((slot, i) => {
-      this.placeSlot(slot, width / 2 - total / 2 + size / 2 + i * (size + gap), height - margin - levelStrip - size / 2, size);
+      this.placeSlot(slot, width / 2 - total / 2 + potionSpace + size / 2 + i * (size + gap), height - margin - levelStrip - size / 2, size);
     });
-    // Potion slot left of the skill bar, a wider gap apart (it is not a skill).
+    // Include the flask in the centred row.
     const firstSlot = this.slots[0];
-    if (this.potion && firstSlot) this.potion.layout(firstSlot.x - size - gap * 2, firstSlot.y, size, compact);
+    if (this.potion && firstSlot) this.potion.layout(firstSlot.x - size - gap, firstSlot.y, size, compact);
     this.resourceNote.setPosition(this.resource.x, this.resource.y);
     // Souls pill above the resource name (its caption on top), clear of the skill bar on narrow phones.
     const soulsBottom = this.resourceName.y - this.resourceName.height - (compact ? 6 : 8);
     this.souls.layout(this.resource.x, soulsBottom, compact);
     this.badgeSpot = { x: this.resource.x, bottom: soulsBottom, gap: compact ? 2 : 4, maxRight: width - 4 };
     this.badgeMask = -1;
-    // XP bar spans the skill bar, just above it; level number to its left.
-    const barH = compact ? 6 : 8;
-    this.xpRect = { x: width / 2 - total / 2, y: height - margin - levelStrip - size - (compact ? 10 : 14) - barH, w: total, h: barH };
-    this.levelText.setPosition(this.xpRect.x - 8, this.xpRect.y + barH / 2).setFontSize(compact ? 13 : 15);
-    // Buffs above the XP bar, from the first slot's left edge.
-    if (firstSlot) this.buffAnchor = { x: firstSlot.x - firstSlot.size / 2 + BUFF_SIZE / 2, y: firstSlot.y - firstSlot.size / 2 - BUFF_SIZE / 2 - 28 };
+    const dockH = size + levelStrip + margin + 8;
+    const sealY = height - dockH - 5;
+    this.dock.setTexture(frameTexture(this.scene, total + 38, dockH, 'panel')).setPosition(width / 2, height - dockH / 2 - 5);
+    this.xpRect = { x: width / 2 - total / 2, y: height - 12, w: total, h: 4 };
+    const seal = this.levelSeal;
+    seal.fillStyle(UI.bg).fillCircle(width / 2, sealY, 16);
+    seal.lineStyle(2, UI.gold).strokeCircle(width / 2, sealY, 16);
+    this.levelText.setPosition(width / 2, sealY).setFontSize(16);
+    // Buffs above the dock, from the first slot's left edge.
+    if (firstSlot) this.buffAnchor = { x: firstSlot.x - firstSlot.size / 2 + BUFF_SIZE / 2, y: sealY - BUFF_SIZE / 2 - 20 };
   }
 
   /**
@@ -398,6 +435,7 @@ export class Hud {
     const xpRight = Math.max(xpLeft + (phone ? 90 : 110), this.resource.x + r + 4);
     this.xpRect = { x: xpLeft, y: this.resource.y + r + (phone ? 10 : compact ? 12 : 16), w: xpRight - xpLeft, h: barH };
     this.levelText.setPosition(this.xpRect.x - 8, this.xpRect.y + barH / 2).setFontSize(compact ? 13 : 15);
+    if (this.bars) this.xpRect = { x: insets.left + 14, y: insets.top + 68, w: this.barWidth + 46, h: 3 };
     this.buffAnchor = { x: left + BUFF_SIZE / 2, y: this.xpRect.y + barH + 10 + BUFF_SIZE / 2 };
     // Badges under the buff row (its timer caption included).
     this.badgeTop = this.buffAnchor.y + BUFF_SIZE / 2 + 22;
@@ -443,6 +481,7 @@ export class Hud {
 
   /** Touch layout: right edge of the orbs in the top left (screen px). */
   touchOrbsRight(): number {
+    if (this.bars) return this.resource.text.x + this.barWidth / 2 + 10;
     return Math.max(this.life.x + this.life.r, this.resource.x + this.resource.r) + 6;
   }
 
@@ -457,10 +496,49 @@ export class Hud {
     this.applySlotState(slot);
   }
 
+  private bars = false;
+  private readonly dock: Phaser.GameObjects.Image;
+  private readonly levelSeal: Phaser.GameObjects.Graphics;
+
+  get usesBars(): boolean {
+    return this.bars;
+  }
+
+  private get barWidth(): number {
+    return this.compact ? 158 : 202;
+  }
+
+  private placeBars(dx: number, dy: number): void {
+    const x = dx + 57 + this.barWidth / 2;
+    this.life.text.setPosition(x, dy + 25).setFontSize(17);
+    this.resource.text.setPosition(x, dy + 48).setFontSize(14).setColor(this.resourceLook.text);
+    this.resourceNote.setPosition(x, dy + 48);
+    this.levelText.setPosition(dx + 36, dy + 36).setFontSize(20).setColor(UI.text);
+  }
+
+  private drawBars(g: Phaser.GameObjects.Graphics, life: number, resource: number, shield: number, blue: boolean): void {
+    const w = this.barWidth;
+    const look = this.resourceLook;
+    g.fillStyle(0x170e0c).fillRect(36, 10, w + 27, 52);
+    g.lineStyle(1, UI.gold).strokeRect(36, 10, w + 27, 52);
+    g.fillStyle(0x471925).fillRect(57, 14, w, 22);
+    g.fillStyle(blue ? SHIELD_DEEP : 0xb22434).fillRect(57, 14, w * life, 22);
+    g.fillStyle(blue ? SHIELD_BRIGHT : 0xf45b55).fillRect(57, 14, w * life, 3);
+    g.fillStyle(0x9fd8ff).fillRect(57, 33, w * shield, 4);
+    g.fillStyle(look.deep, 0.28).fillRect(57, 39, w, 19);
+    g.fillStyle(look.deep).fillRect(57, 39, w * resource, 19);
+    g.fillStyle(look.bright).fillRect(57, 39, w * resource, 2);
+    if (this.resourceGlow > 0) g.fillStyle(look.bright, 0.25 * this.resourceGlow / GAIN_GLOW).fillRect(57, 39, w, 19);
+    g.fillStyle(UI.bg).fillCircle(36, 36, 26);
+    g.lineStyle(2, UI.gold).strokeCircle(36, 36, 26);
+    g.lineStyle(1, 0x845433).strokeCircle(36, 36, 22);
+    g.fillStyle(0xffe4a4).fillTriangle(32, 15, 36, 4, 40, 15);
+  }
+
   private applySlotState(slot: Slot): void {
     const k = slot.state === 'idle' ? 1 : PRESSED_SCALE;
     const variant = slot.state === 'cancel' ? 'danger' : slot.state === 'pressed' ? 'secondaryHover' : 'secondary';
-    slot.frame.setTexture(frameTexture(this.scene, slot.size, slot.size, variant)).setScale(k);
+    slot.frame.setTexture(actionFrameTexture(this.scene, slot.size, variant)).setScale(k);
     slot.icon.setDisplaySize((slot.size - 10) * k, (slot.size - 10) * k);
   }
 
@@ -470,9 +548,9 @@ export class Hud {
     slot.x = x;
     slot.y = y;
     slot.frame.setPosition(x, y);
-    slot.icon.setPosition(x, y);
+    slot.icon.setPosition(x, this.touch ? y : y - 6);
     this.applySlotState(slot);
-    slot.key.setPosition(x, y + size / 2 - 2);
+    slot.key.setPosition(x, y + size / 2 - 9).setFontSize(14).setColor(UI.text);
     slot.cdText.setPosition(x, y).setFontSize(size > 70 ? 22 : 18);
     slot.costText.setPosition(x - size / 2 + 4, y - size / 2 + 3);
     // Charge badge on the frame's top-right corner (key caption is bottom-centre, life cost top-left).
@@ -493,7 +571,10 @@ export class Hud {
     const g = this.liquid.clear();
     // Crystal Shell leaves 1 life: energy shield is the real pool, so it fills the life orb.
     const shieldIsPool = lifeRecoveryPool(p.mechanics) === 'energyShield' && maxShield > 0;
-    if (shieldIsPool) this.drawOrb(g, this.life, p.energyShield / maxShield, SHIELD_DEEP, SHIELD_BRIGHT);
+    if (this.bars) {
+      const shield = maxShield > 0 ? p.energyShield / maxShield : 0;
+      this.drawBars(g, shieldIsPool ? shield : p.life / Math.max(1, maxLife), p.resource / Math.max(1, maxResource), shieldIsPool ? 0 : shield, shieldIsPool);
+    } else if (shieldIsPool) this.drawOrb(g, this.life, p.energyShield / maxShield, SHIELD_DEEP, SHIELD_BRIGHT);
     else this.drawOrb(g, this.life, maxLife > 0 ? p.life / maxLife : 0);
     // Blood Magic: no resource at all; the orb greys out and says skills cost life.
     const noResource = maxResource <= 0;
@@ -503,13 +584,13 @@ export class Hud {
     if (p.resource - this.lastResource > regenAllowance) this.resourceGlow = GAIN_GLOW;
     this.lastResource = p.resource;
     this.resourceGlow = Math.max(0, this.resourceGlow - dt);
-    if (noResource) g.fillStyle(0x1a1719, 1).fillCircle(this.resource.x, this.resource.y, this.resource.r);
-    else this.drawResourceOrb(g, p.resource / maxResource);
+    if (!this.bars && noResource) g.fillStyle(0x1a1719, 1).fillCircle(this.resource.x, this.resource.y, this.resource.r);
+    else if (!this.bars) this.drawResourceOrb(g, p.resource / maxResource);
     this.resource.ring.setAlpha(noResource ? 0.45 : 1);
     this.resource.text.setVisible(!noResource);
     this.resourceName.setAlpha(noResource ? 0.4 : 1);
     this.resourceNote.setVisible(noResource);
-    if (!shieldIsPool && maxShield > 0 && p.energyShield > 0) {
+    if (!this.bars && !shieldIsPool && maxShield > 0 && p.energyShield > 0) {
       // Energy shield: a pale arc hugging the life orb.
       g.lineStyle(5, 0x9fd8ff, 0.95);
       g.beginPath();
@@ -519,15 +600,27 @@ export class Hud {
     // Potion heal running: a rose glow throbbing round the life orb.
     this.potionGlow = Phaser.Math.Clamp(this.potionGlow + (p.potion.heals.length > 0 ? dt : -dt) / POTION_GLOW_FADE, 0, 1);
     const og = this.orbGlow.clear();
-    if (this.potionGlow > 0) {
+    if (this.bars && this.potionGlow > 0) og.lineStyle(2, POTION_ROSE, this.potionGlow).strokeRect(57, 14, this.barWidth, 22);
+    else if (this.potionGlow > 0) {
       const pulse = 0.7 + 0.3 * Math.sin(this.time * 9);
       const a = this.potionGlow * pulse;
       og.fillStyle(POTION_ROSE, 0.2 * a).fillCircle(this.life.x, this.life.y, this.life.r);
       og.lineStyle(4, 0xffb0c0, 0.85 * a).strokeCircle(this.life.x, this.life.y, this.life.r - 3);
       og.lineStyle(3, POTION_ROSE, 0.75 * a).strokeCircle(this.life.x, this.life.y, this.life.r + 9 + 2 * pulse);
     }
-    this.life.text.setText(shieldIsPool ? `${Math.ceil(p.energyShield)}` : `${Math.ceil(p.life)}`);
-    this.resource.text.setText(`${Math.floor(p.resource)}`);
+    const pool = shieldIsPool ? p.energyShield : p.life;
+    const maxPool = shieldIsPool ? maxShield : maxLife;
+    // Use the effective pool so a one-life shield build does not constantly warn.
+    if (maxPool > 0 && pool <= maxPool * 0.25) {
+      const { width, height } = this.scene.scale;
+      for (let i = 0; i < 6; i++) {
+        const inset = 2 + i * 4;
+        og.lineStyle(4, 0xd92722, 0.52 * (1 - i / 6) ** 2)
+          .strokeRect(inset - og.x, inset - og.y, width - 2 * inset, height - 2 * inset);
+      }
+    }
+    this.life.text.setText(String(Math.ceil(pool)) + (this.bars ? ' / ' + Math.ceil(maxPool) : ''));
+    this.resource.text.setText(`${this.bars ? this.resourceName.text + '  ' : ''}${Math.floor(p.resource)}`);
 
     if (this.actionsFor !== p.actions) {
       // Effective skills (cooldowns etc. after passives) are resolved by core; slot order = class order.
@@ -558,13 +651,13 @@ export class Hud {
       const cd = info.recharge;
       const blocked = multi ? info.charges <= 0 : cd > 0.05;
       const unaffordable = !canAfford(p, slot.action);
-      slot.icon.setAlpha(blocked || unaffordable ? 0.45 : 1);
-      if (unaffordable) slot.icon.setTint(slot.lifeCost ? 0xb86a6a : this.resourceLook.unaffordable);
+      slot.icon.setAlpha(blocked ? 0.55 : 1);
+      if (unaffordable) slot.icon.setTint(slot.lifeCost ? 0xe69c9c : 0xc1d2dd);
       else slot.icon.clearTint();
       if (slot.state === 'cancel') slot.icon.setTint(CANCEL_TINT);
       if (slot.state !== 'idle') {
         const half = (slot.size * PRESSED_SCALE) / 2;
-        s.lineStyle(3, slot.state === 'cancel' ? CANCEL_RIM : PRESSED_RIM, 0.95).strokeRect(slot.x - half + 3, slot.y - half + 3, half * 2 - 6, half * 2 - 6);
+        s.lineStyle(3, slot.state === 'cancel' ? CANCEL_RIM : PRESSED_RIM, 0.95).strokeCircle(slot.x, slot.y, half - 2);
       }
       const shown = multi ? info.charges : -1;
       if (shown !== slot.shownCharges) {
@@ -580,6 +673,9 @@ export class Hud {
         s.fillStyle(0x000000, blocked ? 0.6 : 0.28);
         s.slice(slot.x, slot.y, (slot.size - 10) / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false);
         s.fillPath();
+        s.lineStyle(2, UI.gold, 0.95).beginPath();
+        s.arc(slot.x, slot.y, slot.size / 2 - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        s.strokePath();
         // Countdown only while blocked; with charges left a big number would read as "not ready".
         slot.cdText.setText(blocked ? (cd >= 1 ? String(Math.ceil(cd)) : cd.toFixed(1)) : '');
       } else {
@@ -678,15 +774,15 @@ export class Hud {
       }
       // XP to the next level; at max level the bar stays full in gold.
       const bx = firstPip + pipsW + pip + 4;
-      const bw = slot.x + half - bx;
+      const bw = Math.max(0, slot.x + half - bx);
       const by = rowY - barH / 2;
       g.fillStyle(0x000000, 0.8).fillRect(bx - 1, by - 1, bw + 2, barH + 2);
       g.fillStyle(PIP_OFF, 1).fillRect(bx, by, bw, barH);
       g.fillStyle(atMax ? PIP_ON : SKILL_XP, 1).fillRect(bx, by, atMax ? bw : bw * slot.xpFrac, barH);
       if (glow > 0) {
         // Soft golden ring around the frame, fading out.
-        g.lineStyle(3, 0xffe08a, 0.9 * glow).strokeRoundedRect(slot.x - half - 3, slot.y - half - 3, slot.size + 6, slot.size + 6, 6);
-        g.fillStyle(0xfff2c0, 0.22 * glow).fillRect(slot.x - half + 4, slot.y - half + 4, slot.size - 8, slot.size - 8);
+        g.lineStyle(3, 0xffe08a, 0.9 * glow).strokeCircle(slot.x, slot.y, half + 3);
+        g.fillStyle(0xfff2c0, 0.22 * glow).fillCircle(slot.x, slot.y, half - 4);
       }
     }
   }
@@ -719,9 +815,9 @@ export class Hud {
     this.levelPulse = Math.max(0, this.levelPulse - dt / 1.2);
     const g = this.xpBar.clear();
     g.fillStyle(0x000000, 0.7).fillRect(x - 2, y - 2, w + 4, h + 4);
-    g.lineStyle(1, 0x9a6a22, 1).strokeRect(x - 2, y - 2, w + 4, h + 4);
+    g.lineStyle(1, 0x92613a, 1).strokeRect(x - 2, y - 2, w + 4, h + 4);
     g.fillStyle(0x1a1408, 1).fillRect(x, y, w, h);
-    g.fillStyle(0xc89a3a, 1).fillRect(x, y, w * frac, h);
+    g.fillStyle(0xde852d, 1).fillRect(x, y, w * frac, h);
     g.fillStyle(0xf3d58a, 0.6).fillRect(x, y, w * frac, Math.max(1, h / 3));
     // Quarter ticks.
     g.fillStyle(0x000000, 0.5);
@@ -762,7 +858,7 @@ export class Hud {
     orb.y = y;
     orb.r = r;
     orb.ring.setTexture(orbRingTexture(this.scene, r)).setPosition(x, y);
-    orb.text.setPosition(x, y + r * 0.15).setFontSize(r > 45 ? 18 : 14);
+    orb.text.setPosition(x, y).setFontSize(r > 45 ? 21 : 14);
   }
 
   /**

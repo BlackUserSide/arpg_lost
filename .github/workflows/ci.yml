@@ -125,7 +125,7 @@ jobs:
         env:
           BETA_CODE: ''
           QA_MODE: '0'
-        run: npm run build
+        run: npm run build -- --mode crazygames
       - name: Zip dist/ contents (index.html at the ZIP root)
         run: |
           zip_name="arpg-lost-${GITHUB_REF_NAME}.zip"

@@ -4,7 +4,8 @@ import {join} from 'node:path';
 
 const dir = process.argv[2];
 const hero = process.argv[3] ?? 'knight';
-const sets = ['knight', 'mage', 'ranger', 'skeleton_warrior', 'skeleton_archer', 'skeleton_minion', 'shieldbearer'];
+const sets = ['knight', 'mage', 'ranger', 'skeleton_warrior', 'skeleton_archer', 'skeleton_minion',
+  'shieldbearer', 'bone_thrower', 'gravedigger', 'cultist', 'necromancer'];
 if (!sets.includes(hero)) throw Error('Unknown comparison set: ' + hero);
 const atlasPath = 'public/assets/sprites/' + hero + '_idle';
 const file = name => join(dir, name + '.png');
@@ -13,7 +14,10 @@ const sprites = JSON.parse(await readFile('src/render/sprites.json', 'utf8'));
 const stride = sprites.characters[hero].idle.frames;
 const frames = [];
 const comparison = [];
-const size = 112;
+const {frameSize, originY} = sprites.layouts?.[hero] ?? sprites;
+const [size, foot] = hero === 'necromancer' ? [192, 136] : [112, 82];
+const x0 = (frameSize - size) / 2;
+const y0 = originY - foot;
 const canvas = (width, height, background) => sharp({create: {width, height, channels: 4, background}});
 
 // Use the same four-neighbour outline as the sprite baker after downsampling.
@@ -34,19 +38,18 @@ for (let i = 0; i < 8; i++) {
     }
   }
   const input = await sharp(outlined, {raw: {width: size, height: size, channels: 4}}).png().toBuffer();
-  // Anchor at (96,136) in a full 192px frame.
-  frames.push({input, left: 40, top: 192 * i + 54});
+  frames.push({input, left: x0, top: frameSize * i + y0});
   const {frame, spriteSourceSize: offset} = atlas.frames[i * stride];
   const current = await sharp(atlasPath + '.png')
     .extract({left: frame.x, top: frame.y, width: frame.w, height: frame.h}).png().toBuffer();
   const left = 16 + i * size;
-  comparison.push({input: current, left: left + offset.x - 40, top: 14 + offset.y - 54});
-  comparison.push({input, left, top: 126}, {input, left, top: 238});
+  comparison.push({input: current, left: left + offset.x - x0, top: 14 + offset.y - y0});
+  comparison.push({input, left, top: 14 + size}, {input, left, top: 14 + size * 2});
 }
-await canvas(192, 1536, '#00000000').composite(frames).png().toFile(file('idle-sheet'));
+await canvas(frameSize, frameSize * 8, '#00000000').composite(frames).png().toFile(file('idle-sheet'));
 const width = size * 8 + 32;
-const strip = await canvas(width, 128, '#292832').png().toBuffer();
-await canvas(width, 360, '#dec59e').composite([{input: strip, left: 0, top: 232}, ...comparison])
+const strip = await canvas(width, size + 16, '#292832').png().toBuffer();
+await canvas(width, size * 3 + 24, '#dec59e').composite([{input: strip, left: 0, top: size * 2 + 8}, ...comparison])
   .png().toFile(file('compare'));
 
 const views = [];

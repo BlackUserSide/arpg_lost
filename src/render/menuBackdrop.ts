@@ -1,85 +1,36 @@
 import * as Phaser from 'phaser';
-import { vec } from '../core/math';
 import { softDotTexture, sparkTexture } from './fxTextures';
-import { toScreen } from './iso';
-import { ORIGIN_Y, SPRITE_SETS, spriteFrame, textureKey } from './sprites';
+import { ORIGIN_Y, SIT_SCALE, SPRITE_SETS, spriteFrame, textureKey } from './sprites';
 
-// Animated menu background: a hero resting by a campfire on a patch of dungeon floor, lit by
-// flickering firelight, embers rising into darkness. Render-only, no game logic.
-
-const FLOOR_TILE = 68;
-const FLOOR_RADIUS = 5;
-const PLAIN_FLOORS = [0, 1, 2, 3, 20, 21, 22, 23];
-/** Hero seat relative to the fire, screen px (west of the fire, facing it). */
-const HERO_DX = -115;
-const HERO_DY = 8;
-const HERO_SCALE = 1.9;
-/** Direction row facing the fire (east, see render/iso directionRow). */
 const HERO_ROW = 4;
+const INTRO = 'wayfinder-intro';
+const CAMP = 'wayfinder-camp';
 
 export function preloadBackdrop(scene: Phaser.Scene): void {
-  if (!scene.textures.exists('floor')) scene.load.spritesheet('floor', 'assets/test/floor.png', { frameWidth: 192, frameHeight: 96 });
-}
-
-/** Full-screen radial darkness: transparent around the fire, black at the edges. */
-function vignetteTexture(scene: Phaser.Scene, w: number, h: number, cx: number, cy: number): string {
-  const key = `fx:vignette:${Math.round(w)}x${Math.round(h)}:${Math.round(cx)}:${Math.round(cy)}`;
-  if (scene.textures.exists(key)) return key;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(w));
-  canvas.height = Math.max(1, Math.round(h));
-  const ctx = canvas.getContext('2d')!;
-  const r = Math.max(w, h) * 0.75;
-  const g = ctx.createRadialGradient(cx, cy, 40, cx, cy, r);
-  g.addColorStop(0, 'rgba(10,9,12,0)');
-  g.addColorStop(0.35, 'rgba(10,9,12,0.55)');
-  g.addColorStop(0.7, 'rgba(10,9,12,0.95)');
-  g.addColorStop(1, 'rgba(10,9,12,1)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  scene.textures.addCanvas(key, canvas);
-  return key;
+  if (!scene.textures.exists(INTRO)) scene.load.image(INTRO, 'assets/wayfinder-intro.webp');
+  if (!scene.textures.exists(CAMP)) scene.load.image(CAMP, 'assets/wayfinder.webp');
 }
 
 export class MenuBackdrop {
-  private readonly root: Phaser.GameObjects.Container;
-  private readonly floor: Phaser.GameObjects.Image[] = [];
-  private readonly logs: Phaser.GameObjects.Graphics;
+  private readonly camp: Phaser.GameObjects.Image;
+  private readonly shade: Phaser.GameObjects.Graphics;
+  private readonly shadow: Phaser.GameObjects.Ellipse;
   private readonly glow: Phaser.GameObjects.Image;
   private readonly flames: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly embers: Phaser.GameObjects.Particles.ParticleEmitter;
   private hero: Phaser.GameObjects.Sprite | undefined;
   private heroSet = '';
   private heroAnim = 'idle';
-  private vignette: Phaser.GameObjects.Image | undefined;
+  private heroScale = 1;
   private time = 0;
   private fireX = 0;
   private fireY = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.root = scene.add.container(0, 0).setDepth(-100);
-    for (let j = -FLOOR_RADIUS; j <= FLOOR_RADIUS; j++) {
-      for (let i = -FLOOR_RADIUS; i <= FLOOR_RADIUS; i++) {
-        if (Math.hypot(i, j) > FLOOR_RADIUS + 0.3) continue;
-        const hash = Math.abs((i * 73856093) ^ (j * 19349663));
-        const tile = scene.add.image(0, 0, 'floor', PLAIN_FLOORS[hash % PLAIN_FLOORS.length]).setScale(0.5);
-        tile.setData('ij', [i, j]);
-        // Firelight falloff baked into the tile tint.
-        const light = Math.max(0.15, 1 - Math.hypot(i, j) / (FLOOR_RADIUS + 0.5));
-        const r = Math.round(255 * light);
-        const gb = Math.round(200 * light * light);
-        tile.setTint(Phaser.Display.Color.GetColor(r, Math.round(gb * 0.9), Math.round(gb * 0.6)));
-        this.floor.push(tile);
-      }
-    }
-    // Back-to-front so tile edges overlap correctly.
-    this.floor.sort((a, b) => sumIJ(a) - sumIJ(b));
-    this.root.add(this.floor);
-
-    this.glow = scene.add.image(0, 0, softDotTexture(scene)).setTint(0xff7a2a).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5);
-    this.logs = scene.add.graphics();
-    this.root.add([this.glow, this.logs]);
-
+    this.camp = scene.add.image(0, 0, CAMP).setOrigin(0.794, 0.68).setDepth(-100);
+    this.shadow = scene.add.ellipse(0, 0, 42, 13, 0x241308, 0.46).setDepth(-47);
+    this.shade = scene.add.graphics().setDepth(-90);
+    this.glow = scene.add.image(0, 0, softDotTexture(scene)).setTint(0xff7a2a).setBlendMode(Phaser.BlendModes.ADD).setDepth(-60);
     this.flames = scene.add.particles(0, 0, softDotTexture(scene), {
       x: { min: -12, max: 12 },
       speedY: { min: -70, max: -120 },
@@ -110,22 +61,34 @@ export class MenuBackdrop {
   layout(x: number, y: number, width: number, height: number): void {
     this.fireX = x;
     this.fireY = y;
-    for (const tile of this.floor) {
-      const [i, j] = tile.getData('ij') as [number, number];
-      const p = toScreen(vec(i * FLOOR_TILE, j * FLOOR_TILE));
-      tile.setPosition(x + p.x, y + p.y);
+    const scale = Math.max(y / (this.camp.height * 0.68), (height - y) / (this.camp.height * 0.32), x / (this.camp.width * 0.794));
+    this.camp.setPosition(x, y).setScale(scale);
+    // Fade the cropped edge into the roster column. Keep the campfire anchored on resize.
+    const edge = x + this.camp.displayWidth * 0.206;
+    this.shade.clear();
+    this.shade.fillGradientStyle(0x100b09, 0x100b09, 0x100b09, 0x100b09, 0.7, 0.7, 0, 0);
+    this.shade.fillRect(0, 0, width, 98);
+    if (edge < width) {
+      const fade = this.camp.displayWidth * 0.13;
+      this.shade.fillGradientStyle(0x120e0e, 0x120e0e, 0x120e0e, 0x120e0e, 0, 1, 0, 1);
+      this.shade.fillRect(edge - fade, 0, fade, height);
     }
-    this.glow.setPosition(x, y - 10);
-    this.flames.setPosition(x, y - 6);
-    this.embers.setPosition(x, y - 10);
-    this.drawLogs(x, y);
-    this.hero?.setPosition(x + HERO_DX, y + HERO_DY);
-    this.vignette?.destroy();
-    this.vignette = this.scene.add.image(0, 0, vignetteTexture(this.scene, width, height, x, y - 20)).setOrigin(0).setDepth(-30);
+    this.heroScale = Math.min(2.5, Math.max(1, height / 320));
+    this.glow.setPosition(x, y - 16);
+    this.flames.setPosition(x, y - 8).setScale(this.heroScale * 0.35);
+    this.embers.setPosition(x, y - 12);
+    this.shadow.setPosition(x - 74 * this.heroScale, y + 23 * this.heroScale).setScale(this.heroScale);
+    this.hero?.setPosition(x - 78 * this.heroScale, y + 21 * this.heroScale).setScale(this.displayScale);
+  }
+
+  private get displayScale(): number {
+    return this.heroScale / (this.heroAnim === 'sit' ? SIT_SCALE : 1);
   }
 
   /** Shows a character sprite resting by the fire (or nothing). */
   setHero(set: string | undefined): void {
+    this.shadow.setVisible(!!set);
+    this.camp.setTexture(set ? CAMP : INTRO);
     if (set === this.heroSet) return;
     this.heroSet = set ?? '';
     this.hero?.destroy();
@@ -134,12 +97,12 @@ export class MenuBackdrop {
     // Sitting pose when baked for this set; standing idle otherwise. Both share the feet origin.
     this.heroAnim = SPRITE_SETS[set]?.sit ? 'sit' : 'idle';
     this.hero = this.scene.add
-      .sprite(this.fireX + HERO_DX, this.fireY + HERO_DY, textureKey(set, this.heroAnim), spriteFrame(set, this.heroAnim, HERO_ROW, 0))
+      .sprite(this.fireX - 78 * this.heroScale, this.fireY + 21 * this.heroScale, textureKey(set, this.heroAnim), spriteFrame(set, this.heroAnim, HERO_ROW, 0))
       .setOrigin(0.5, ORIGIN_Y)
-      .setScale(HERO_SCALE)
+      .setScale(this.displayScale)
       .setDepth(-45);
-    this.hero.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-    this.hero.setTint(0xffd2a0);
+    this.hero.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    this.hero.setTint(0xffdfb9, 0xfff1d5, 0xca9a83, 0xffcc8b);
     this.hero.setAlpha(0);
     this.scene.tweens.add({ targets: this.hero, alpha: 1, duration: 300 });
   }
@@ -147,27 +110,8 @@ export class MenuBackdrop {
   update(dt: number): void {
     this.time += dt;
     const flicker = 0.45 + 0.1 * Math.sin(this.time * 11) + 0.07 * Math.sin(this.time * 23.7) + 0.05 * Math.sin(this.time * 5.3);
-    this.glow.setAlpha(flicker).setScale(5 + flicker * 2);
+    this.glow.setAlpha(flicker * 0.45).setScale(4 + flicker * 2);
     // Hero faces the fire and breathes with the slow sitting loop.
     if (this.hero) this.hero.setFrame(spriteFrame(this.heroSet, this.heroAnim, HERO_ROW, this.time));
   }
-
-  private drawLogs(x: number, y: number): void {
-    const g = this.logs.clear();
-    g.fillStyle(0x000000, 0.5).fillEllipse(x, y + 4, 70, 26);
-    g.lineStyle(7, 0x3a2414, 1);
-    g.lineBetween(x - 22, y + 6, x + 18, y - 4);
-    g.lineBetween(x - 18, y - 4, x + 22, y + 6);
-    g.lineStyle(3, 0x6a4020, 1);
-    g.lineBetween(x - 22, y + 4, x + 18, y - 6);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      g.fillStyle(0x2a2a30, 1).fillEllipse(x + Math.cos(a) * 30, y + Math.sin(a) * 13, 12, 8);
-    }
-  }
-}
-
-function sumIJ(tile: Phaser.GameObjects.Image): number {
-  const [i, j] = tile.getData('ij') as [number, number];
-  return i + j;
 }

@@ -1,5 +1,5 @@
-// The only boundary between the game and the hosting portal. The CrazyGames SDK implementation
-// plugs in here later (M5); until then LocalPlatform emulates guest / logged-in flows.
+// The only boundary between the game and its host. The portal build uses
+// CrazyGamesPlatform, while LocalPlatform emulates guest and login flows for development.
 
 export interface PlatformUser {
   /** Stable id; link data by this, never by username. */

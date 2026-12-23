@@ -5,6 +5,7 @@ import { findCharacter, type CharacterRecord } from '../core/progression/profile
 import {
   salvageSupport,
   socketedSupports,
+  socketCandidates,
   socketSupport,
   supportInSlot,
   supportSalvageValue,
@@ -36,7 +37,7 @@ import {
   supportTitle,
   tierLabel,
 } from './supportText';
-import { confirmDialog, fadeIn, fitText, frameTexture, heading, label, makeButton, makeCard, makeFrame, UI, uiMetrics } from './ui';
+import { actionFrameTexture, confirmDialog, fadeIn, fitText, frameTexture, heading, label, makeButton, makeCard, makeFrame, UI, uiMetrics } from './ui';
 
 // Skill modifiers screen (docs/design/skill-modifiers.md): the hero's supports tab and the 3 class skills with their
 // slots. Select-then-act so it works by touch: tap a support, then a compatible slot (incompatible slots are
@@ -53,7 +54,7 @@ type Selection = { kind: 'support'; id: string } | { kind: 'skill'; id: string }
 
 /** Display order of the groups in the tab. */
 const GROUP_ORDER: Record<SupportDef['group'], number> = { melee: 0, projectile: 1, spell: 2, general: 3 };
-const EMBER = 0xff7a2a;
+const TARGET = 0xffd07a;
 const AFFIX_TEXT = '#8fb3ff';
 /** Shortest details panel under the grid (px); below this the details open over the grid. */
 const DETAILS_MIN_H = 190;
@@ -154,6 +155,7 @@ export class SupportsScene extends Phaser.Scene {
   private build(): void {
     // The target slots pulse forever: stop those tweens with the objects they animate.
     this.tweens.killAll();
+    this.hover = undefined;
     this.root?.destroy();
     this.details?.destroy();
     this.root = this.add.container(0, 0);
@@ -176,8 +178,9 @@ export class SupportsScene extends Phaser.Scene {
     const title = heading(this, m + 4, compact ? 6 : 12, t('supports.title'), phone ? metrics.screenTitle : compact ? 24 : 34);
     this.root.add(title);
     const shards = this.app.profile.currency[SALVAGE_CURRENCY] ?? 0;
-    this.root.add(label(this, title.x + title.width + 14, title.y + title.height - (phone ? 18 : compact ? 20 : 26), t('supports.header', { name: character.name, shards: shardsWord(shards) }), UI.size.small, UI.goldBrightText));
+    const summary = label(this, title.x + title.width + 14, title.y + title.height - (phone ? 18 : compact ? 20 : 26), t('supports.header', { name: character.name, shards: shardsWord(shards) }), UI.size.small, UI.goldBrightText);
     const backW = phone ? 84 : 110;
+    this.root.add(fitText(summary, width - m - backW - summary.x - 10, titleH - 4));
     this.root.add(makeButton(this, width - m - backW / 2, titleH / 2 + (compact ? 0 : 4), backW, phone ? metrics.headerButtonH : compact ? 36 : 42, t('common.back'), () => this.back()));
 
     const top = titleH + (compact ? 0 : 6);
@@ -191,14 +194,15 @@ export class SupportsScene extends Phaser.Scene {
     // Right: the tab grid, details under it (or over it when there is no room).
     const rightX = m + skillsW + gap;
     const rightW = width - m - rightX;
-    const cols = rightW >= 10 * 44 + 28 ? 10 : 6;
-    const cellGap = compact ? 4 : 6;
+    const cellGap = phone ? 2 : compact ? 4 : 6;
+    const gridPadding = phone ? 16 : 28;
+    const cols = rightW >= 468 ? 10 : rightW >= 350 ? 8 : 6;
     const rows = Math.ceil(data.rules.tabSize / cols);
     const headerH = compact ? 30 : 40;
     // As wide as the column allows, but the whole grid stays on screen (short landscape phones), with room under it
     // for the two-line hint when the details have to open over the grid.
     const gridHeight = (c: number): number => headerH + rows * (c + cellGap) - cellGap + 18;
-    let cell = Math.floor(Math.min(compact ? 48 : 60, (rightW - 28 - (cols - 1) * cellGap) / cols));
+    let cell = Math.floor(Math.min(compact ? 48 : 72, (rightW - gridPadding - (cols - 1) * cellGap) / cols));
     if (avail - gridHeight(cell) - gap < DETAILS_MIN_H) cell = Math.min(cell, Math.floor((avail - SHORT_HINT_H - headerH - 18 + cellGap) / rows - cellGap));
     const gridH = gridHeight(cell);
     this.buildTab(character, data, rightX, top, rightW, gridH, cols, cell, cellGap, headerH);
@@ -222,14 +226,14 @@ export class SupportsScene extends Phaser.Scene {
     const compact = this.compact;
     this.root.add(makeFrame(this, x + w / 2, y + h / 2, w, h, 'panel'));
     const headerH = compact ? 30 : 42;
-    this.root.add(heading(this, x + 14, y + 8, t('supports.skills'), compact ? 18 : 22));
+    this.root.add(heading(this, x + w / 2, y + headerH / 2, t('supports.skills'), compact ? 19 : 25).setOrigin(0.5));
     const resource = resourceText(classDef.resource.id);
     const { base, current, mechanics } = this.skillSets(character, classDef);
     const skills = classDef.skills;
     const rowGap = compact ? 6 : 10;
     const rowH = Math.floor((h - headerH - 12 - rowGap * (skills.length - 1)) / Math.max(1, skills.length));
     const slots = data.rules.slotsPerSkill;
-    const slotS = Math.floor(Math.min(compact ? 52 : 66, rowH - (compact ? 14 : 22), (w - 24) * 0.2));
+    const slotS = Math.floor(Math.min(compact ? 44 : 62, rowH - (compact ? 14 : 22), (w - 24) * 0.2));
     const slotGap = compact ? 6 : 10;
     const selected = this.selectedSupport(character);
 
@@ -241,16 +245,21 @@ export class SupportsScene extends Phaser.Scene {
       const card = makeCard(this, x + w / 2, cy, rowW, rowH, isSkillSelected, () => this.clickSkill(skill.id));
       card.on('pointerover', () => this.setHover({ kind: 'skill', id: skill.id })).on('pointerout', () => this.setHover(undefined));
       this.root.add(card);
-      const iconS = Math.min(rowH - 16, compact ? 40 : 52);
+      const spacious = !compact && rowH >= 160;
+      const iconS = Math.min(rowH - 16, compact ? 35 : 56);
+      const skillY = spacious ? rowY + 41 : cy;
+      const slotY = spacious ? rowY + rowH - 44 : cy;
       const left = x + 10 + 10;
-      this.root.add(this.add.image(left + iconS / 2, cy, skillIcon(this, skill.id)).setDisplaySize(iconS, iconS));
-      const textX = left + iconS + 10;
+      const iconX = left + iconS / 2 + (compact ? 0 : 5);
+      this.root.add(this.add.image(iconX, skillY, actionFrameTexture(this, iconS)));
+      this.root.add(this.add.image(iconX, skillY, skillIcon(this, skill.id)).setDisplaySize(iconS - 7, iconS - 7));
+      const textX = left + iconS + (compact ? 5 : 18);
       const slotsLeft = x + w - 10 - 10 - slots * slotS - (slots - 1) * slotGap;
-      const textW = slotsLeft - textX - 6;
+      const textW = (spacious ? x + w - 20 : slotsLeft) - textX - 6;
       // Text block (name, cost, socketed supports) stacked and centred in the row, so lines never overlap whatever
       // the language: a long name first drops to the small size (may wrap), then to one shrunk line if still too tall.
       const room = rowH - 10;
-      const name = label(this, textX, 0, skillName(skill.id), compact ? UI.size.body : UI.size.heading - 2, UI.text, true).setWordWrapWidth(textW);
+      const name = label(this, textX, 0, skillName(skill.id), compact ? UI.size.body : UI.size.heading, UI.goldBrightText, true).setWordWrapWidth(textW);
       if (name.height > (compact ? 24 : 28)) name.setFontSize(UI.size.small);
       // One long word cannot wrap (German compounds): shrink it so it never runs under the slots.
       if (name.width > textW) fitText(name.setWordWrapWidth(null), textW);
@@ -261,25 +270,36 @@ export class SupportsScene extends Phaser.Scene {
       // Socketed supports by name, when the row has room for a line.
       const names = Array.from({ length: slots }, (_, s) => supportInSlot(character, skill.id, s)).flatMap((item) => (item && data.supports[item.defId] ? [supportTitle(data.supports[item.defId]!, item.tier)] : []));
       let socketed: Phaser.GameObjects.Text | undefined =
-        names.length > 0 && rowH >= 96 ? label(this, textX, 0, names.join('  ·  '), UI.size.small, UI.goldText).setWordWrapWidth(textW) : undefined;
+        names.length > 0 && rowH >= 96 ? label(this, spacious ? left + 4 : textX, 0, names.join('  ·  '), UI.size.small, UI.goldText).setWordWrapWidth(spacious ? slotsLeft - left - 16 : textW) : undefined;
       const gapY = 2;
       const blockH = (): number => name.height + gapY + cost.height + (socketed ? gapY + 2 + socketed.height : 0);
-      if (socketed && blockH() > room) {
+      if (socketed && (spacious ? socketed.height > slotS : blockH() > room)) {
         socketed.destroy();
         socketed = undefined;
       }
       if (blockH() > room) fitText(name.setWordWrapWidth(null), textW);
-      let ty = cy - blockH() / 2;
+      let ty = skillY - (spacious ? name.height + gapY + cost.height : blockH()) / 2;
       name.setY(ty);
       ty += name.height + gapY;
       cost.setY(ty);
       ty += cost.height + gapY + 2;
-      socketed?.setY(ty);
+      if (spacious) {
+        const ruleY = slotY - slotS / 2 - 7;
+        this.root.add(this.add.rectangle(x + w / 2, ruleY, rowW - 30, 1, UI.gold, 0.4));
+        if (!socketed) {
+          const matches = socketCandidates(character, skill, data);
+          const valid = selected && matches.some(item => item.id === selected.id);
+          const hint = selected ? t(valid ? 'supports.accepts' : 'supports.rejects') : t('supports.matches', { count: matches.length });
+          this.root.add(label(this, left + 4, slotY, hint, 15, valid ? UI.goldBrightText : UI.muted, !!valid)
+            .setOrigin(0, 0.5).setWordWrapWidth(slotsLeft - left - 16));
+        }
+      }
+      socketed?.setY(spacious ? slotY - socketed.height / 2 : ty);
       this.root.add([name, cost, ...(socketed ? [socketed] : [])]);
 
       for (let s = 0; s < slots; s++) {
         const sx = slotsLeft + slotS / 2 + s * (slotS + slotGap);
-        this.buildSlot(character, classDef, data, skill, s, sx, cy, slotS, selected);
+        this.buildSlot(character, classDef, data, skill, s, sx, slotY, slotS, selected);
       }
     });
   }
@@ -323,14 +343,19 @@ export class SupportsScene extends Phaser.Scene {
       parts.push(card);
     }
     if (item && def) {
-      parts.push(this.add.image(x, y, supportIcon(this, def, item.tier)).setDisplaySize(size - 10, size - 10).setAlpha(disabled ? 0.35 : 1));
+      parts.push(this.add.image(x, y, supportIcon(this, def, item.tier)).setDisplaySize(size - 4, size - 4).setAlpha(disabled ? 0.35 : 1));
     } else {
-      parts.push(heading(this, x, y, '+', Math.round(size * 0.42)).setOrigin(0.5).setAlpha(disabled ? 0.2 : target ? 0.9 : 0.35));
+      const socket = this.add.graphics().setPosition(x, y);
+      socket.fillStyle(0x100b08, 0.9).fillCircle(0, 0, size * 0.33);
+      socket.lineStyle(1.5, target ? TARGET : 0xba8556).strokeCircle(0, 0, size * 0.31);
+      socket.lineStyle(2, target ? TARGET : 0xffda97);
+      socket.lineBetween(-size * 0.12, 0, size * 0.12, 0).lineBetween(0, -size * 0.12, 0, size * 0.12);
+      parts.push(socket.setAlpha(disabled ? 0.22 : target ? 1 : 0.65));
     }
     if (target) {
-      // Pulsing ember outline on every slot the picked support can go into.
-      const ring = this.add.rectangle(x, y, size + 4, size + 4).setStrokeStyle(2, EMBER, 1).setFillStyle(EMBER, 0.08);
-      this.tweens.add({ targets: ring, alpha: 0.35, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      // Pulsing amber outline on every slot the picked support can go into.
+      const ring = this.add.circle(x, y, size * 0.39, TARGET, 0.1).setStrokeStyle(2, TARGET);
+      this.tweens.add({ targets: ring, alpha: 0.64, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       parts.push(ring);
     }
     this.root.add(parts);
@@ -347,8 +372,8 @@ export class SupportsScene extends Phaser.Scene {
   private buildTab(character: CharacterRecord, data: SupportData, x: number, y: number, w: number, h: number, cols: number, cell: number, cellGap: number, headerH: number): void {
     this.root.add(makeFrame(this, x + w / 2, y + h / 2, w, h, 'panel'));
     const owned = this.owned(character, data);
-    this.root.add(heading(this, x + 14, y + 8, t('supports.tab'), this.compact ? 18 : 22));
-    this.root.add(label(this, x + w - 14, y + (this.compact ? 10 : 14), `${character.supports.length}/${data.rules.tabSize}`, UI.size.small, UI.muted).setOrigin(1, 0));
+    this.root.add(heading(this, x + 16, y + headerH / 2, t('supports.tab'), this.compact ? 19 : 25).setOrigin(0, 0.5));
+    this.root.add(label(this, x + w - 14, y + (this.compact ? 6 : 11), `${character.supports.length}/${data.rules.tabSize}`, UI.size.small, UI.muted).setOrigin(1, 0));
     const gridW = cols * cell + (cols - 1) * cellGap;
     const left = x + (w - gridW) / 2;
     for (let i = 0; i < data.rules.tabSize; i++) {
@@ -356,7 +381,7 @@ export class SupportsScene extends Phaser.Scene {
       const cy = y + headerH + cell / 2 + Math.floor(i / cols) * (cell + cellGap);
       const entry = owned[i];
       if (!entry) {
-        this.root.add(this.add.rectangle(cx, cy, cell, cell, 0x000000, 0.35).setStrokeStyle(1, 0x2a2430));
+        this.root.add(this.add.rectangle(cx, cy, cell, cell, 0x0b0808, 0.8).setStrokeStyle(1, 0x65432b));
         continue;
       }
       const { item, def } = entry;
@@ -364,7 +389,8 @@ export class SupportsScene extends Phaser.Scene {
       const card = makeCard(this, cx, cy, cell, cell, isSelected, () => this.clickSupport(item.id));
       card.on('pointerover', () => this.setHover({ kind: 'support', id: item.id })).on('pointerout', () => this.setHover(undefined));
       this.root.add(card);
-      this.root.add(this.add.image(cx, cy, supportIcon(this, def, item.tier)).setDisplaySize(cell - 8, cell - 8).setAlpha(item.socket ? 0.55 : 1));
+      this.root.add(this.add.image(cx, cy, supportIcon(this, def, item.tier)).setDisplaySize(cell - 4, cell - 4).setAlpha(item.socket ? 0.55 : 1));
+      if (isSelected) this.root.add(this.add.rectangle(cx, cy, cell - 4, cell - 4).setStrokeStyle(2, TARGET));
       if (item.socket) {
         // Socketed: the skill's icon as a badge in the corner.
         const b = Math.max(14, Math.round(cell * 0.36));
@@ -381,7 +407,7 @@ export class SupportsScene extends Phaser.Scene {
   private setHover(hover: Selection): void {
     this.hover = hover;
     // On wide screens hovering previews; overlays only follow taps.
-    if (!this.detailsArea.overlay) this.buildDetails();
+    if (!this.detailsArea.overlay && !this.selection) this.buildDetails();
   }
 
   private buildDetails(): void {
@@ -391,7 +417,7 @@ export class SupportsScene extends Phaser.Scene {
     const data = this.supportData;
     if (!character || !data) return;
     const area = this.detailsArea;
-    const shown = !area.overlay && this.hover ? this.hover : this.selection;
+    const shown = this.selection ?? (!area.overlay ? this.hover : undefined);
     const isSelected = shown !== undefined && this.selection !== undefined && shown.kind === this.selection.kind && shown.id === this.selection.id;
     if (!shown) {
       if (!area.overlay) {
@@ -407,7 +433,7 @@ export class SupportsScene extends Phaser.Scene {
       return;
     }
     const classDef = getClass(content, character.classId);
-    const pad = this.compact ? 12 : 16;
+    const pad = this.compact ? 10 : 16;
     // Text block in a container at the panel's top-left, so a long one can be scaled down to fit as a whole.
     const body = this.add.container(area.x, area.y);
     const x = pad;
@@ -416,19 +442,21 @@ export class SupportsScene extends Phaser.Scene {
     const add = (text: string, size: number, color: string, bold = false, indent = 0): void => {
       const t = label(this, x + indent, y, text, size, color, bold).setWordWrapWidth(w - indent);
       body.add(t);
-      y += t.height + 3;
+      y += t.height + (this.compact ? 1 : 3);
     };
     const rule = (): void => {
-      body.add(this.add.rectangle(area.w / 2, y + 3, area.w * 0.8, 1, 0x5a4320));
-      y += 9;
+      body.add(this.add.rectangle(area.w / 2, y + 3, area.w * 0.8, 1, 0x885635));
+      y += this.compact ? 6 : 9;
     };
     const header = (iconKey: string, title: string, titleColor: string, subtitle: string): void => {
       const iconS = this.compact ? 40 : 52;
       body.add(this.add.image(x + iconS / 2, y + iconS / 2, iconKey).setDisplaySize(iconS, iconS));
       const tx = x + iconS + 10;
-      body.add(label(this, tx, y + 2, title, UI.size.heading, titleColor, true).setWordWrapWidth(w - iconS - 10));
-      body.add(label(this, tx, y + 28, subtitle, UI.size.small, UI.muted));
-      y += iconS + 8;
+      const textW = w - iconS - 10;
+      const name = label(this, tx, y, title, this.compact ? 17 : 22, titleColor, true).setWordWrapWidth(textW);
+      const meta = label(this, tx, y + name.height + 1, subtitle, UI.size.small, UI.muted).setWordWrapWidth(textW);
+      body.add([name, meta]);
+      y += Math.max(iconS, name.height + meta.height + 1) + 6;
     };
 
     const buttons: Phaser.GameObjects.GameObject[] = [];
@@ -498,8 +526,10 @@ export class SupportsScene extends Phaser.Scene {
     }
     // Long effect lists on short screens: the text block shrinks so it never runs under the buttons.
     const room = bottom - area.y;
-    if (y > room) body.setScale(Math.max(0.7, room / y));
-    this.details.add(makeFrame(this, area.x + area.w / 2, area.y + area.h / 2, area.w, area.h, 'panel'));
+    if (y > room) body.setScale(room / y).setX(area.x + (area.w - pad) * (1 - room / y) / 2);
+    const frame = makeFrame(this, area.x + area.w / 2, area.y + area.h / 2, area.w, area.h, 'panel');
+    if (area.overlay) frame.setInteractive();
+    this.details.add(frame);
     this.details.add(body);
     this.details.add(buttons);
   }

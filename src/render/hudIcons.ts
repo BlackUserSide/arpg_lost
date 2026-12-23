@@ -35,13 +35,6 @@ export function skillIcon(scene: Phaser.Scene, actionId: string): string {
   canvas.width = canvas.height = s;
   const ctx = canvas.getContext('2d')!;
 
-  // Tile: dark centre lit by the glyph colour.
-  const bg = ctx.createRadialGradient(s / 2, s / 2, 4, s / 2, s / 2, s * 0.7);
-  bg.addColorStop(0, hexA(spec.color, 0.35));
-  bg.addColorStop(1, '#0b090d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, s, s);
-
   ctx.save();
   ctx.translate(s / 2, s / 2);
   ctx.strokeStyle = spec.color;
@@ -50,7 +43,7 @@ export function skillIcon(scene: Phaser.Scene, actionId: string): string {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = spec.color;
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 3;
   drawGlyph(ctx, spec.glyph);
   ctx.restore();
 
@@ -79,40 +72,10 @@ function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph): void {
   };
   switch (glyph) {
     case 'slash':
-      line(-16, 16, 16, -16);
-      ctx.lineWidth = 3;
-      line(-10, 18, 18, -10);
-      break;
     case 'arc':
-      ctx.beginPath();
-      ctx.arc(-6, 8, 22, -Math.PI * 0.85, -Math.PI * 0.1);
-      ctx.stroke();
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(-6, 8, 14, -Math.PI * 0.8, -Math.PI * 0.15);
-      ctx.stroke();
-      break;
     case 'shield':
-      ctx.beginPath();
-      ctx.moveTo(0, -18);
-      ctx.lineTo(15, -11);
-      ctx.lineTo(13, 6);
-      ctx.lineTo(0, 18);
-      ctx.lineTo(-13, 6);
-      ctx.lineTo(-15, -11);
-      ctx.closePath();
-      ctx.stroke();
-      line(0, -10, 0, 10);
-      break;
     case 'horn':
-      for (const r of [8, 15, 22]) {
-        ctx.beginPath();
-        ctx.arc(-10, 0, r, -Math.PI / 4, Math.PI / 4);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(-14, 0, 4, 0, Math.PI * 2);
-      ctx.fill();
+      drawSteel(ctx, glyph);
       break;
     case 'arrow':
       arrow(0, 0, -Math.PI / 4, 40);
@@ -176,7 +139,44 @@ function drawGlyph(ctx: CanvasRenderingContext2D, glyph: Glyph): void {
   }
 }
 
-function hexA(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+function drawSteel(c: CanvasRenderingContext2D, glyph: 'slash' | 'arc' | 'shield' | 'horn'): void {
+  const light = '#f5f2e4', mid = '#a8bec7', shade = '#567188';
+  c.shadowBlur = 0;
+  c.scale(1.16, 1.16);
+  const paint = (d: string, color: string): void => {
+    c.fillStyle = color;
+    c.fill(new Path2D(d));
+  };
+  switch (glyph) {
+    case 'slash':
+      c.rotate(0.73);
+      paint('M0 -25L6 -14L4 9H-4L-6 -14Z', light);
+      paint('M0 -23L5 -14L3 8H0Z', mid);
+      paint('M0 -14L1 7H-1Z', shade);
+      paint('M-2 10H2V22H-2Z', '#ae6335');
+      paint('M-12 5L-3 8L0 5L3 8L12 5L10 11H-10ZM0 18L4 21L0 25L-4 21Z', '#efbb6c');
+      break;
+    case 'arc':
+      paint('M-19 14Q-6 -13 19 -12Q-6 -21 -19 14M-19 8Q-10 -15 10 -17Q-15 -16 -19 8', mid);
+      paint('M-17 19Q-4 -4 20 -9Q-1 -11 -17 19ZM-12 -8L-8 -20L-7 -9L3 -5L-7 -5L-10 3L-11 -5L-18 -6Z', light);
+      break;
+    case 'shield':
+      paint('M-22 -8L-5 -10V-6ZM-25 0L-6 -3V1ZM-20 6L-7 4V8Z', mid);
+      paint('M-12 -12L3 -18L18 -12Q18 10 3 19Q-12 10 -12 -12Z', light);
+      paint('M-9 -10L3 -14L15 -10Q15 7 3 15Q-9 7 -9 -10Z', shade);
+      paint('M3 -14L15 -10Q15 7 3 15Z', mid);
+      paint('M3 -17L5 -3L11 0L5 2L3 17L1 2L-5 0L1 -3Z', light);
+      break;
+    case 'horn':
+      paint('M-21 -5Q-9 3 3 -15L20 4Q-3 23 -21 -5Z', mid);
+      paint('M-20 -4Q-2 11 11 -7L18 4Q-4 19 -20 -4Z', shade);
+      paint('M-21 -9L-16 -6L-19 0L-24 -4ZM-9 -2L-5 -3L-2 11L-6 10Z', light);
+      c.beginPath();
+      c.ellipse(11, -6, 7, 15, -0.65, 0, 2 * Math.PI);
+      c.fillStyle = '#162631';
+      c.fill();
+      c.strokeStyle = light;
+      c.lineWidth = 2;
+      c.stroke();
+  }
 }

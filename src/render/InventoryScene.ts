@@ -17,12 +17,11 @@ import { itemsData } from '../data/items';
 import { passiveTree } from '../data/passives';
 import { formatNumber, t, upper, type MessageKey } from '../i18n';
 import { getApp, type App } from './app';
-import { itemIcon, legendaryGlow } from './itemIcons';
+import { itemIcon, legendaryGlow, slotIcon } from './itemIcons';
 import { className, itemName } from './contentText';
 import { buildCraftPanel, CRAFT_ONE_COLUMN_H, CRAFT_TWO_COLUMNS_W, CURRENCY_LOOK, type CraftFlash } from './craftPanel';
-import { AFFIX_OPS, changedAffixes, currencyAmount } from './craftText';
+import { AFFIX_OPS, changedAffixes, currencyWord } from './craftText';
 import { describeItem, LINE_TONE, rarityLabel } from './itemText';
-import { shardsWord } from './passiveText';
 import { resourceText } from './resourceText';
 import { damageTypeText, num } from './statText';
 import type { PassiveTreeSceneData } from './PassiveTreeScene';
@@ -36,11 +35,13 @@ import { confirmDialog, fadeIn, fitText, heading, label, makeButton, makeCard, m
 // (header button, shown while the stash overflow holds items) lists the uniques that did not fit a full stash; each is
 // claimed into the stash once there is room.
 
+// Temporary UI switch. Craft rules, materials, salvage and save data stay active.
+const SHOW_CRAFT_TAB = false;
 const CRAFT_DATA: CraftData = { items: itemsData, crafting: craftingRules };
 /** Below this shrink factor the item tooltip drops its tier detail lines instead of shrinking further. */
 const TOOLTIP_DETAIL_MIN_SCALE = 0.8;
 /** Phones: narrowest item details column beside the stash (px); narrower screens show the details over the stash. */
-const PHONE_DETAILS_MIN_W = 236;
+const PHONE_DETAILS_MIN_W = 216;
 /** Element colours of the resistances in the phone stats block. */
 const RESIST_COLORS = { fire: '#ff8a4a', cold: '#8fc8ff', lightning: '#f3e070' } as const;
 
@@ -118,7 +119,7 @@ export class InventoryScene extends Phaser.Scene {
 
   init(data: { characterId?: string; tab?: InventoryTab }): void {
     if (data.characterId) this.characterId = data.characterId;
-    this.tab = data.tab ?? 'items';
+    this.tab = data.tab === 'craft' && !SHOW_CRAFT_TAB ? 'items' : data.tab ?? 'items';
     this.selection = undefined;
     this.hover = undefined;
     this.message = '';
@@ -157,6 +158,8 @@ export class InventoryScene extends Phaser.Scene {
   private build(): void {
     this.root?.destroy();
     this.details?.destroy();
+    // Rebuilt cells no longer emit pointerout for the old hover target.
+    this.hover = undefined;
     this.heroSprite = undefined;
     this.root = this.add.container(0, 0);
     const character = this.character;
@@ -165,7 +168,7 @@ export class InventoryScene extends Phaser.Scene {
       return;
     }
     const { width, height } = this.scale;
-    const M = uiMetrics(width, height, width < 1100 || height < 600);
+    const M = uiMetrics(width, height, width < 1100 || height < 680);
     const compact = M.compact;
     const phone = M.phone;
     this.phone = phone;
@@ -213,8 +216,8 @@ export class InventoryScene extends Phaser.Scene {
         this.scene.start('supports', data);
       }),
     );
+    const mailTab = this.tab === 'mail';
     if (mailW > 0) {
-      const mailTab = this.tab === 'mail';
       this.root.add(makeButton(this, buttonsLeft + mailW / 2, headerY, mailW, headerBtnH, t('inv.mail', { count: overflow.length }), () => this.setTab('mail'), mailTab ? 'primary' : 'secondary'));
       // Unclaimed mail: an ember pip on the button's corner while another tab is open.
       if (!mailTab) this.root.add(this.add.circle(buttonsLeft + mailW - 7, headerY - headerBtnH / 2 + 7, 5, UI.ember).setStrokeStyle(1.5, 0x120a04));
@@ -225,7 +228,7 @@ export class InventoryScene extends Phaser.Scene {
     const rules = itemsData.rules;
     const cols = 6;
     const rows = Math.ceil(rules.stashSize / cols);
-    const headerH = phone ? 34 : compact ? 38 : 50;
+    const headerH = phone ? (height < 320 && !SHOW_CRAFT_TAB && !mailTab ? 26 : 34) : compact ? 38 : 54;
     const sGap = compact ? 4 : 6;
     const panelGap = phone ? 6 : compact ? 8 : 16;
     const gap = phone ? 6 : compact ? 8 : 14;
@@ -235,7 +238,7 @@ export class InventoryScene extends Phaser.Scene {
     // Phones: doll and stash cells as large as fit, but small enough to leave the item details their own column
     // (an overlay would hide the stash). Never below a comfortable touch size.
     let cellMax = phone ? 50 : compact ? 58 : 84;
-    let sCellMax = phone ? 44 : compact ? 48 : 66;
+    let sCellMax = phone ? 44 : compact ? 48 : 70;
     if (phone) {
       const used = (c: number, sc: number): number => m + c * 3 + gap * 2 + dollInset + panelGap + cols * sc + (cols - 1) * sGap + stashInset * 2 + panelGap;
       if (width - m - used(cellMax, sCellMax) < PHONE_DETAILS_MIN_W) {
@@ -244,58 +247,78 @@ export class InventoryScene extends Phaser.Scene {
       }
     }
 
-    // Paper doll.
-    const cell = Math.floor(Math.min(cellMax, (avail - (compact ? 40 : 230)) / 3 - 14));
-    const dollW = cell * 3 + gap * 2 + dollInset;
-    const dollX = m + dollW / 2;
+    // Four slots on each side of the hero on desktop, three columns on smaller displays.
+    const cell = compact ? Math.floor(Math.min(cellMax, (avail - 40) / 3 - 14))
+      : Math.min(70, Math.floor((avail - 330) / 4) - 20);
+    const dollW = compact ? cell * 3 + gap * 2 + dollInset : 344;
+    const minStash = cols * TOUCH_MIN + (cols - 1) * sGap + stashInset * 2;
+    const remaining = width - 2 * m - dollW - panelGap - minStash;
+    const centered = phone && remaining < PHONE_DETAILS_MIN_W + panelGap;
+    const inset = centered ? Math.max(0, Math.floor(remaining / 2)) : 0;
+    const dollX = m + inset + dollW / 2;
     this.root.add(makeFrame(this, dollX, top + avail / 2, dollW, avail, 'panel'));
-    const gridTop = top + (phone ? 10 : compact ? 14 : 22);
-    for (const d of DOLL) {
-      const x = dollX - (cell + gap) + d.col * (cell + gap);
-      const y = gridTop + cell / 2 + d.row * (cell + gap + 14);
+    const gridTop = top + (phone ? 10 : compact ? 14 : headerH);
+    const heroY = gridTop + 2 * (cell + 20);
+    if (!compact) {
+      this.root.add(heading(this, dollX, top + headerH / 2, t('inv.gear'), 26).setOrigin(0.5));
+      this.root.add(this.sunSeal(dollX, heroY - 10, 76));
+      this.root.add(this.add.ellipse(dollX, heroY + 59, 126, 22, 0x090504, 0.8).setStrokeStyle(1, UI.gold, 0.48));
+    }
+    const stride = Math.floor((dollW - dollInset - cell) / 2);
+    for (const [i, d] of DOLL.entries()) {
+      const x = dollX + (compact ? (d.col - 1) * stride : (i % 2 ? 1 : -1) * 118);
+      const y = gridTop + cell / 2 + (compact ? d.row * (cell + gap + 14) : Math.floor(i / 2) * (cell + 20));
       this.buildSlot(character, d.slot, t(d.name), x, y, cell);
     }
     if (look && !phone) {
-      // Hero stands in the free doll cell (left column, bottom row). Phones show the hero's stats instead.
+      // Compact windows reserve the bottom-left grid cell for the miniature.
       const sprite = this.add
-        .sprite(dollX - (cell + gap), gridTop + cell + 2 * (cell + gap + 14), textureKey(look.sprite, 'idle'), 6 * 10)
+        .sprite(compact ? dollX - stride : dollX, compact ? gridTop + cell + 2 * (cell + gap + 14) : heroY + 51, textureKey(look.sprite, 'idle'), spriteFrame(look.sprite, 'idle', 6, 0))
         .setOrigin(0.5, ORIGIN_Y)
-        .setScale(cell / 56);
-      sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+        .setScale(compact ? cell / 72 : 1.58);
+      sprite.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
       this.heroSprite = { sprite, set: look.sprite };
       this.root.add(sprite);
     }
-    if (!compact) this.buildStats(character, dollX - dollW / 2 + 18, gridTop + 3 * (cell + gap + 14) + 6, dollW - 36);
-    else if (phone) {
-      // Phones: a condensed stats block under the slots, as many of the key rows as fit.
+    if (!compact) this.buildStats(character, dollX - dollW / 2 + 18, gridTop + 4 * (cell + 20) + 6, dollW - 36);
+    else {
+      // Compact screens: a condensed stats block under the slots, as many of the key rows as fit.
       const statsTop = gridTop + 3 * (cell + gap + 14) - 2;
       this.buildCompactStats(character, dollX - dollW / 2 + 12, statsTop, dollW - 24, top + avail - 8 - statsTop);
     }
 
     // Stash.
-    const sCell = Math.floor(Math.min(sCellMax, (avail - headerH - (phone ? 16 : 24)) / rows - (compact ? 4 : 6)));
+    // Keep a separate preview whenever six touch targets and the preview can coexist.
+    const fitCell = Math.floor((width - 2 * m - dollW - 2 * panelGap - 2 * stashInset - 5 * sGap - (phone ? PHONE_DETAILS_MIN_W : 280)) / cols);
+    if (centered) sCellMax = TOUCH_MIN;
+    else if (fitCell >= TOUCH_MIN) sCellMax = Math.min(sCellMax, fitCell);
+    const footerRoom = avail - headerH - rows * (TOUCH_MIN + sGap);
+    const footer = footerRoom >= 48 ? 48 : footerRoom >= 28 ? 28 : 16;
+    const sCell = Math.floor(Math.min(sCellMax, (avail - headerH - footer) / rows - sGap));
     const stashW = cols * sCell + (cols - 1) * sGap + stashInset * 2;
     const stashX = dollX + dollW / 2 + panelGap + stashW / 2;
     this.root.add(makeFrame(this, stashX, top + avail / 2, stashW, avail, 'panel'));
     const items = this.app.profile.stash.items;
     // Tabs: Stash (equip / salvage) and Craft; the tab row doubles as the stash header.
-    const tabW = phone ? 88 : compact ? 100 : 124;
+    const tabW = Math.min(phone ? 88 : compact ? 100 : 124, Math.floor((stashW - 92) / 2));
     const tabH = phone ? 28 : compact ? 32 : 36;
     const tabY = top + headerH / 2 + 1;
     const tabsLeft = stashX - stashW / 2 + (phone ? 10 : 12);
-    (['items', 'craft'] as const).forEach((tab, i) => {
-      const caption = tab === 'items' ? t('inv.stash') : t('inv.tab.craft');
-      this.root.add(makeButton(this, tabsLeft + tabW / 2 + i * (tabW + 6), tabY, tabW, tabH, caption, () => this.setTab(tab), this.tab === tab ? 'primary' : 'secondary'));
-    });
+    if (!SHOW_CRAFT_TAB && !mailTab) {
+      this.root.add(heading(this, tabsLeft + 4, tabY, t('inv.stash'), compact ? 19 : 26).setOrigin(0, 0.5));
+    } else {
+      const tabs: InventoryTab[] = SHOW_CRAFT_TAB ? ['items', 'craft'] : ['items'];
+      tabs.forEach((tab, i) => {
+        const caption = tab === 'items' ? t('inv.stash') : t('inv.tab.craft');
+        this.root.add(makeButton(this, tabsLeft + tabW / 2 + i * (tabW + 6), tabY, tabW, tabH, caption, () => this.setTab(tab), this.tab === tab ? 'primary' : 'secondary'));
+      });
+    }
     const wallet = this.app.profile.currency;
-    const headerText =
-      this.tab === 'craft'
-        ? `${CURRENCY_LOOK[SALVAGE_CURRENCY]!.glyph} ${wallet[SALVAGE_CURRENCY] ?? 0}   ${CURRENCY_LOOK[ESSENCE_CURRENCY]!.glyph} ${currencyAmount(ESSENCE_CURRENCY, wallet[ESSENCE_CURRENCY] ?? 0)}`
-        : this.tab === 'mail'
-          ? `${t('inv.mail', { count: overflow.length })}/${rules.overflow.size}`
-          : `${items.length}/${rules.stashSize}   ◆ ${compact ? (wallet[SALVAGE_CURRENCY] ?? 0) : shardsWord(wallet[SALVAGE_CURRENCY] ?? 0)}`;
+    const headerText = this.tab === 'mail'
+      ? t('inv.mail', { count: overflow.length }) + '/' + rules.overflow.size
+      : items.length + ' / ' + rules.stashSize + (footer === 16 ? '  ◆ ' + (wallet[SALVAGE_CURRENCY] ?? 0) : '');
     const headerRight = stashX + stashW / 2 - stashInset;
-    const headerRoom = headerRight - (tabsLeft + tabW * 2 + 6 + 10);
+    const headerRoom = headerRight - (tabsLeft + (SHOW_CRAFT_TAB ? tabW * 2 + 6 : tabW) + 10);
     const info = fitText(label(this, headerRight, tabY, headerText, UI.size.small, UI.muted).setOrigin(1, 0.5), headerRoom);
     this.root.add(info.setVisible(info.width <= headerRoom));
     // The mail tab shows the overflow in the same grid (it holds fewer items than the stash).
@@ -308,7 +331,27 @@ export class InventoryScene extends Phaser.Scene {
       const y = top + headerH + sCell / 2 + Math.floor(i / cols) * (sCell + sGap);
       const item = shown[i];
       if (item) this.buildStashCell(item, x, y, sCell, mail ? 'overflow' : 'stash');
-      else this.root.add(this.add.rectangle(x, y, sCell, sCell, 0x000000, 0.35).setStrokeStyle(1, 0x2a2430));
+      else this.root.add(this.add.rectangle(x, y, sCell, sCell, 0x0b0808, 0.8).setStrokeStyle(1, 0x65432b));
+    }
+    if (!mail) {
+      const gridBottom = top + headerH + rows * (sCell + sGap) - sGap;
+      const room = top + avail - gridBottom;
+      const left = stashX - stashW / 2 + stashInset;
+      const span = stashW - 2 * stashInset;
+      if (room >= 48) {
+        this.root.add(this.add.rectangle(left, gridBottom + 10, span, 3, 0x65432b).setOrigin(0));
+        this.root.add(this.add.rectangle(left, gridBottom + 10, span * items.length / rules.stashSize, 3, UI.gold).setOrigin(0));
+      }
+      if (room > 124 && items.length) {
+        this.root.add(label(this, stashX, gridBottom + (room - 34) / 2, t('inv.emptyHint'), 16, UI.muted)
+          .setOrigin(0.5).setAlign('center').setWordWrapWidth(span));
+      }
+      if (room >= 28) [SALVAGE_CURRENCY, ESSENCE_CURRENCY].forEach((currency, i) => {
+        const look = CURRENCY_LOOK[currency]!;
+        const value = currencyWord(currency, wallet[currency] ?? 0);
+        const amount = label(this, left + span * i, gridBottom + (room > 104 ? room - 34 : room / 2 + 4), look.glyph + '  ' + value, compact ? 14 : 16, look.color, true).setOrigin(i, 0.5);
+        this.root.add(fitText(amount, span / 2 - 4));
+      });
     }
     if (mail) {
       // What the mail is (and how full the stash is), under its grid.
@@ -329,10 +372,25 @@ export class InventoryScene extends Phaser.Scene {
     this.detailsArea =
       (this.tab === 'craft' ? spare >= 280 && (spare >= CRAFT_TWO_COLUMNS_W || avail >= CRAFT_ONE_COLUMN_H) : spare >= (phone ? PHONE_DETAILS_MIN_W : 280))
         ? { x: detailsLeft, y: top, w: spare, h: avail, overlay: false }
-        : this.tab === 'craft'
-          ? { x: m, y: top, w: width - m * 2, h: avail, overlay: true }
-          : { x: stashX - stashW / 2 + 6, y: top + headerH - 6, w: stashW - 12, h: avail - headerH, overlay: true };
+        : { x: m, y: top, w: width - m * 2, h: avail, overlay: true };
     this.buildDetails();
+  }
+
+  /** Low contrast so the same crest can sit behind a hero or an item. */
+  private sunSeal(x: number, y: number, radius: number): Phaser.GameObjects.Graphics {
+    const seal = this.add.graphics().setPosition(x, y);
+    seal.fillStyle(0x8b3919, 0.18).fillCircle(0, 0, radius);
+    seal.lineStyle(1, UI.gold, 0.4).strokeCircle(0, 0, radius);
+    seal.lineStyle(1, UI.gold, 0.24).strokeCircle(0, 0, radius * 0.9);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const u = Math.cos(angle), v = Math.sin(angle);
+      const r = radius * (i % 3 === 0 ? 1.05 : 0.83);
+      const a = radius * 0.55, b = radius * 0.1;
+      seal.fillStyle(UI.gold, 0.24).fillTriangle(a * u - b * v, a * v + b * u, a * u + b * v, a * v - b * u, r * u, r * v);
+    }
+    seal.lineStyle(2, UI.gold, 0.36).strokeCircle(0, 0, radius * 0.5);
+    return seal;
   }
 
   private buildSlot(character: CharacterRecord, slot: EquipSlot, name: string, x: number, y: number, size: number): void {
@@ -345,9 +403,13 @@ export class InventoryScene extends Phaser.Scene {
     if (item && base) {
       if (item.rarity === 'legendary') this.root.add(legendaryGlow(this, x, y, size - 12));
       this.root.add(this.add.image(x, y, itemIcon(this, base, item.rarity)).setDisplaySize(size - 12, size - 12));
+      this.markItem(item, x, y, size, selected);
+    } else {
+      const glyph = slot === 'weapon' ? getClass(content, character.classId).weaponType : slot === 'ring1' || slot === 'ring2' ? 'ring' : slot;
+      this.root.add(this.add.image(x, y, slotIcon(this, glyph)).setDisplaySize(size * 0.76, size * 0.76).setAlpha(0.42));
     }
     // Captions of neighbouring cells must not touch: shrink to the cell plus most of the gap.
-    this.root.add(fitText(label(this, x, y + size / 2 + 2, name, 12, item ? UI.muted : '#5e574c').setOrigin(0.5, 0), size + 6));
+    this.root.add(fitText(label(this, x, y + size / 2 + 2, name, this.phone ? 12 : 14, item ? UI.text : UI.muted).setOrigin(0.5, 0), this.phone ? size + 3 : size + 30, 18));
   }
 
   private buildStashCell(item: Item, x: number, y: number, size: number, where: 'stash' | 'overflow'): void {
@@ -361,8 +423,27 @@ export class InventoryScene extends Phaser.Scene {
     if (base && item.rarity === 'legendary') this.root.add(legendaryGlow(this, x, y, size - 10));
     if (base) this.root.add(this.add.image(x, y, itemIcon(this, base, item.rarity)).setDisplaySize(size - 10, size - 10).setAlpha(tooHigh ? 0.4 : 1));
     if (tooHigh) this.root.add(label(this, x - size / 2 + 4, y + size / 2 - 16, String(item.level), 11, UI.danger, true).setStroke('#000', 3));
-    // Rarity pip in the corner.
-    this.root.add(this.add.circle(x + size / 2 - 7, y - size / 2 + 7, 3, Phaser.Display.Color.HexStringToColor(UI.rarity[item.rarity]).color));
+    this.markItem(item, x, y, size, selected);
+  }
+
+  private markItem(item: Item, x: number, y: number, size: number, selected: boolean): void {
+    if (selected) {
+      const mark = this.add.graphics().setPosition(x, y);
+      const r = size / 2 - 1;
+      mark.lineStyle(2, 0xffe4a4);
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        mark.lineBetween(dx * r, dy * (r - 10), dx * r, dy * (r - 4));
+        mark.lineBetween(dx * r, dy * (r - 4), dx * (r - 4), dy * r);
+        mark.lineBetween(dx * (r - 4), dy * r, dx * (r - 10), dy * r);
+      }
+      this.root.add(mark);
+    }
+    const color = Phaser.Display.Color.HexStringToColor(UI.rarity[item.rarity]).color;
+    const gem = this.add.graphics().setPosition(x + size / 2 - 7, y + size / 2 - 7);
+    gem.fillStyle(UI.bg).fillCircle(0, 0, 6);
+    gem.fillStyle(color).fillTriangle(-4, 0, 0, -5, 4, 0).fillTriangle(-4, 0, 0, 5, 4, 0);
+    gem.fillStyle(0xffffff, 0.58).fillTriangle(-4, 0, 0, -5, 0, 0);
+    this.root.add(gem);
   }
 
   /**
@@ -374,7 +455,7 @@ export class InventoryScene extends Phaser.Scene {
     const rowH = 18;
     const rows = Math.floor(h / rowH);
     if (rows <= 0) return;
-    this.root.add(this.add.rectangle(x + w / 2, y, w, 1, 0x5a4320));
+    this.root.add(this.add.rectangle(x + w / 2, y, w, 1, 0x885635));
     const pick: Array<[string, string | Array<[string, string]>]> = [
       [t('inv.stat.life'), s.life],
       ...(s.energyShield !== '0' ? [[t('inv.stat.energyShield'), s.energyShield] as [string, string]] : []),
@@ -486,9 +567,13 @@ export class InventoryScene extends Phaser.Scene {
     }
     const taken = computeStat(1, mods, 'damageTaken');
     if (taken !== 1) rows.push([t('inv.stat.damageTaken'), `×${formatNumber(taken, 2)}`]);
+    const rowH = Math.min(24, Math.floor((this.scale.height - y - 60) / rows.length));
     rows.forEach(([name, value], i) => {
-      this.root.add(label(this, x, y + 30 + i * 20, name, UI.size.small, UI.muted));
-      this.root.add(label(this, x + w, y + 30 + i * 20, value, UI.size.small, UI.text, true).setOrigin(1, 0));
+      const rowY = y + 30 + i * rowH;
+      if (i % 2 === 0) this.root.add(this.add.rectangle(x + w / 2, rowY + rowH / 2, w + 12, rowH, UI.gold, 0.1));
+      const valueLabel = fitText(label(this, x + w, rowY, value, UI.size.small, UI.text, true).setOrigin(1, 0), w * 0.58, rowH);
+      this.root.add(fitText(label(this, x, rowY, name, UI.size.small, UI.muted), w - valueLabel.width - 8, rowH));
+      this.root.add(valueLabel);
     });
   }
 
@@ -499,7 +584,7 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   private setTab(tab: InventoryTab): void {
-    if (tab === this.tab) return;
+    if (tab === this.tab || (tab === 'craft' && !SHOW_CRAFT_TAB)) return;
     // Mail items and stash items are never picked in the same view.
     if (tab === 'mail' || this.tab === 'mail') this.selection = undefined;
     this.tab = tab;
@@ -592,11 +677,15 @@ export class InventoryScene extends Phaser.Scene {
     if (!item) {
       if (!area.overlay) {
         this.details.add(makeFrame(this, area.x + area.w / 2, area.y + area.h / 2, area.w, area.h, 'panel'));
-        this.details.add(
-          label(this, area.x + area.w / 2, area.y + area.h / 2, this.message || (this.tab === 'mail' ? t('inv.clickToSelect') : t('inv.emptyHint')), UI.size.small, UI.muted)
-            .setOrigin(0.5)
-            .setAlign('center'),
-        );
+        const cx = area.x + area.w / 2;
+        const cy = area.y + area.h / 2;
+        const empty = this.tab === 'items' && !this.app.profile.stash.items.length && !Object.values(this.character?.equipment ?? {}).some(Boolean);
+        const title = empty ? t('inv.emptyStash') : this.tab === 'mail' ? t('inv.mail', { count: this.app.profile.stash.overflow.length }) : t('inv.stash');
+        const hint = this.message || (this.tab === 'mail' ? t('inv.clickToSelect') : empty ? t('inv.findGear') : t('inv.emptyHint'));
+        this.details.add(this.sunSeal(cx, cy - area.h * 0.14, Math.min(area.w * 0.23, area.h * 0.17, 92)));
+        this.details.add(fitText(heading(this, cx, cy + area.h * 0.12, title, this.phone ? 19 : 26).setOrigin(0.5), area.w - 24));
+        this.details.add(label(this, cx, cy + area.h * 0.12 + (this.phone ? 18 : 26), hint, this.phone ? 14 : 16, UI.muted)
+          .setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(area.w - 24));
       }
       return;
     }
@@ -608,19 +697,34 @@ export class InventoryScene extends Phaser.Scene {
     let y = area.y + pad;
     const w = area.w - pad * 2;
     // Overlays keep their top right corner for the close cross.
-    const titleW = w - (area.overlay ? 56 : 0);
-    const buttonH = phone ? 36 : 40;
+    const split = area.overlay && area.w >= 490;
+    const titleW = split ? Math.floor(w * 0.39) : w - (area.overlay ? 62 : 0);
+    const titleX = split ? x + titleW / 2 : area.x + area.w / 2;
+    const linesX = split ? x + titleW + 18 : x;
+    const linesW = split ? w - titleW - 52 : w;
+    const buttonH = 40;
     const parts: Phaser.GameObjects.GameObject[] = [];
-    const color = UI.rarity[tooltip.rarity];
-    const title = fitText(label(this, area.x + area.w / 2, y, tooltip.title, phone ? 16 : UI.size.heading, color, true).setOrigin(0.5, 0), titleW);
+    const color = tooltip.rarity === 'unique' ? '#ffad65' : UI.rarity[tooltip.rarity];
+    const base = itemsData.bases[item.baseId];
+    if (base && (split || (!phone && area.h >= 570))) {
+      const size = split ? Math.max(40, Math.min(112, area.h - 162)) : Math.min(142, Math.floor(area.h * 0.2));
+      parts.push(this.sunSeal(titleX, y + size / 2, size * 0.48));
+      parts.push(this.add.image(titleX, y + size / 2, itemIcon(this, base, item.rarity, true)).setDisplaySize(size, size));
+      y += size + 12;
+    }
+    const title = fitText((phone
+      ? label(this, titleX, y, tooltip.title, 16, color, true)
+      : heading(this, titleX, y, tooltip.title, 27).setFill(color)
+    ).setOrigin(0.5, 0), titleW);
     parts.push(title);
     y += Math.max(title.height, phone ? 20 : 26);
     if (tooltip.subtitle) {
-      parts.push(fitText(label(this, area.x + area.w / 2, y, tooltip.subtitle, UI.size.small, color).setOrigin(0.5, 0), titleW));
+      parts.push(fitText(label(this, titleX, y, tooltip.subtitle, UI.size.small, color).setOrigin(0.5, 0), titleW));
       y += phone ? 18 : 20;
     }
-    parts.push(label(this, area.x + area.w / 2, y, upper(rarityLabel(tooltip.rarity)), 11, UI.muted).setOrigin(0.5, 0));
+    parts.push(label(this, titleX, y, upper(rarityLabel(tooltip.rarity)), 12, color).setOrigin(0.5, 0));
     y += phone ? 16 : 22;
+    if (split) y = area.y + pad;
     const linesTop = y;
     const headerParts = parts.length;
     const buttonsY = area.y + area.h - pad - buttonH / 2 - (phone ? 0 : 2);
@@ -631,21 +735,21 @@ export class InventoryScene extends Phaser.Scene {
       let lastKind = '';
       for (const line of tooltip.lines) {
         if (lastKind && line.kind !== lastKind) {
-          parts.push(this.add.rectangle(area.x + area.w / 2, y + (phone ? 2 : 4), w * 0.8, 1, 0x5a4320));
-          y += phone ? 6 : 10;
+          parts.push(this.add.rectangle(linesX + linesW / 2, y + (phone ? 1 : 4), linesW * 0.85, 1, 0x885635));
+          y += phone ? 3 : 10;
         }
         lastKind = line.kind;
         const tooHigh = line.kind === 'meta' && item.level > (this.character?.level ?? 1);
-        const tone = tooHigh ? UI.danger : (LINE_TONE[line.kind] ?? UI.text);
+        const tone = tooHigh ? UI.danger : line.kind === 'meta' ? UI.muted : (LINE_TONE[line.kind] ?? UI.text);
         const bold = line.kind === 'affix' || line.kind === 'unique' || line.kind === 'effect';
-        const text = label(this, x, y, line.text, line.kind === 'meta' ? 12 : UI.size.small, tone, bold).setWordWrapWidth(w);
+        const text = label(this, linesX, y, line.text, line.kind === 'meta' ? 13 : phone ? 14 : 16, tone, bold).setWordWrapWidth(linesW);
         parts.push(text);
         y += text.height + 1;
         if (line.detail && details) {
-          parts.push(label(this, x + 8, y, line.detail, 11, '#7a7262'));
+          parts.push(label(this, linesX + 8, y, line.detail, 12, UI.muted));
           y += 15;
         }
-        y += phone ? 2 : 3;
+        if (!phone) y += 6;
       }
     };
     layoutLines(true);
@@ -682,9 +786,11 @@ export class InventoryScene extends Phaser.Scene {
     }
 
     const panelH = area.overlay ? Math.min(area.h, buttonsY - area.y + (phone ? buttonH / 2 + pad : 34)) : area.h;
-    this.details.add(makeFrame(this, area.x + area.w / 2, area.y + panelH / 2, area.w, panelH, 'panel'));
+    const frame = makeFrame(this, area.x + area.w / 2, area.y + panelH / 2, area.w, panelH, 'panel');
+    this.details.add(frame);
     if (area.overlay) {
-      const close = makeButton(this, area.x + area.w - 20, area.y + 20, 30, 30, '✕', () => {
+      frame.setInteractive();
+      const close = makeButton(this, area.x + area.w - 24, area.y + 24, 36, 36, '✕', () => {
         this.selection = undefined;
         this.message = '';
         this.build();

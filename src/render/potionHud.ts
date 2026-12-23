@@ -4,7 +4,7 @@ import { lifeRecoveryPool, potionHealAmount, type PlayerState } from '../core/wo
 import { t } from '../i18n';
 import { POTION_ROSE, POTION_RUBY } from './potionFx';
 import { formatCost } from './resourceText';
-import { frameTexture, label, makeFrame, UI } from './ui';
+import { actionFrameTexture, label, makeFrame, UI } from './ui';
 
 // The life potion slot of the in-run HUD (docs/design/combat.md, decision 2026-10-26), left of the skill bar:
 // - a flask whose ruby liquid shows how full the potion is (stored charges + the progress to the next one in a paler
@@ -108,9 +108,9 @@ export class PotionSlot {
     this.y = y;
     this.size = size;
     this.compact = compact;
-    this.frame.setTexture(frameTexture(this.scene, size, size, 'secondary')).setPosition(x, y);
+    this.frame.setTexture(actionFrameTexture(this.scene, size)).setPosition(x, y);
     this.frame.input?.hitArea.setTo(0, 0, this.frame.width, this.frame.height);
-    this.key.setPosition(x, y + size / 2 - 2);
+    this.key.setPosition(x, y + size / 2 - 9).setFontSize(14).setColor(UI.text);
     this.denyText.setFontSize(compact ? 14 : 15);
     this.hideTooltip();
   }
@@ -157,7 +157,7 @@ export class PotionSlot {
     this.key.setX(x).setAlpha(empty ? 0.6 : 1);
 
     const g = this.gfx.clear();
-    this.drawFlask(g, x, y, charges / max, (charges + progress) / max, empty);
+    this.drawFlask(g, x, this.key.visible ? y - 5 : y, charges / max, (charges + progress) / max, empty);
     this.drawRow(g, x, charges, max, progress);
 
     const fx = this.fxGfx.clear();

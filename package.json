@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node tools/check-build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -13,6 +14,7 @@
     "lint": "eslint .",
     "bake:fetch": "sh tools/sprite-baker/fetch-models.sh",
     "bake": "vite --config tools/sprite-baker/vite.config.ts",
+    "bake:miniatures": "node tools/dark-miniature/bake.mjs",
     "sprites:optimize": "node tools/sprite-baker/optimize.ts"
   },
   "devDependencies": {

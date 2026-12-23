@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { EventGuardPlatform } from './platform/eventGuard';
+import { CrazyGamesPlatform } from './platform/crazyGames';
 import { LocalPlatform } from './platform/localPlatform';
 import { t } from './i18n';
 import { APP_KEY, createApp } from './render/app';
@@ -17,7 +18,8 @@ async function boot(): Promise<void> {
   // The page shell gets its size before the canvas does (iOS layout box quirks, render/viewport.ts).
   const keepViewportFit = fitViewport();
   // Portal state events go out only on a change (eventGuard.ts).
-  const platform = new EventGuardPlatform(new LocalPlatform());
+  const portal = import.meta.env.MODE === 'crazygames' && __BETA_CODE_HASH__ === '';
+  const platform = new EventGuardPlatform(portal ? new CrazyGamesPlatform() : new LocalPlatform());
   // The inline preloader (index.html) is up since the first paint; render/preloader.ts moves it through the stages.
   preloaderBundleReady();
   // Closed-beta test build only (GitHub Pages): the access window. Empty hash = no gate, and the module is not bundled.

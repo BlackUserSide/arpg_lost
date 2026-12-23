@@ -557,7 +557,7 @@ export function damageMob(ctx: Ctx, action: ActionDef, mob: MobState, castModifi
     // Leech counts only the life actually removed (overkill does not leech).
     removed = Math.max(0, Math.min(hit.total, mob.life));
     mob.life -= hit.total;
-    events.push({ type: 'hit', targetId: mob.id, pos: mob.pos, amount: hit.total, isCrit: hit.isCrit });
+    events.push({ type: 'hit', targetId: mob.id, pos: mob.pos, amount: hit.total, isCrit: hit.isCrit, actionId: action.id });
     applyLeech(classDef, world.player, removed, action.leech ?? 0);
     resourceOnHeroHit(classDef, world.player, action);
     if (action.resourcePerHit && !ownResourceGainsBlocked(world.player)) recoverResource(classDef, world.player, action.resourcePerHit);

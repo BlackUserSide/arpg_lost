@@ -1,4 +1,5 @@
 // Sanity of the map environment looks (src/data/environments.ts).
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_ENVIRONMENT, environments } from './environments';
 
@@ -8,16 +9,13 @@ describe('environments', () => {
     expect(environments[DEFAULT_ENVIRONMENT]).toBeDefined();
   });
 
-  it('every floor has plain tiles, detail tiles come with a period, slabs with stone and grass colours', () => {
+  it('provides stone and inlay settings and complete scenery sheets', async () => {
     for (const env of Object.values(environments)) {
-      const f = env.floor;
-      expect(f.plain.length, env.id).toBeGreaterThan(0);
-      if (f.detail.length > 0) expect(f.detailEvery, env.id).toBeGreaterThan(0);
-      if (f.slabs) {
-        expect(f.slabs.stones.length, env.id).toBeGreaterThan(0);
-        expect(f.slabs.grass.length, env.id).toBeGreaterThan(0);
-        expect(f.slabs.goldEvery, env.id).toBeGreaterThan(0);
-      }
+      expect(env.floor.stones.length, env.id).toBeGreaterThan(0);
+      expect(env.floor.goldEvery, env.id).toBeGreaterThan(0);
+      if (env.outside) expect(env.floor.grass.length, env.id).toBeGreaterThan(0);
+      const sheet = await sharp('public/assets/zones/' + env.masonry.sheet + '.webp').metadata();
+      expect([sheet.width, sheet.height, sheet.hasAlpha]).toEqual([2000, 2000, true]);
     }
   });
 

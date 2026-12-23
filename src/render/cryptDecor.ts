@@ -95,7 +95,7 @@ export class CryptDecor {
       const placed: Vec2[] = [];
       this.buildLights(t, env, env.crypt, keep, placed, seed ^ 0x27d4eb2f);
       this.buildProps(t, env, env.crypt, keep, placed, seed ^ 0x165667b1);
-      this.buildWebs(t, env, env.crypt, seed ^ 0x3c6ef372);
+      this.buildWebs(env, env.crypt);
       this.buildFog(t, env.crypt, seed ^ 0x7f4a7c15);
       if (!this.still) this.buildWisps(t, env.crypt, seed ^ 0x2545f491);
     }
@@ -161,7 +161,7 @@ export class CryptDecor {
       const back = side < 2;
       const o = back ? 15 + rand() * rand() * 320 : 50 + rand() * rand() * 420;
       const low = !back && o < FRONT_LOW;
-      place(this.boulderTexture(env, look, low ? 3 + (i % 2) : i % 3), outside(side, along, o), BOULDER_DEPTH, 0.8 + rand() * 0.6);
+      place(this.boulderTexture(env, look, low ? 3 + (i % 2) : i % 3), outside(side, along, o), BOULDER_DEPTH, 0.8 + rand() * 0.6).setAlpha(0.5);
     }
     for (let i = 0; i < look.stalagmites; i++) {
       const side = Math.floor(rand() * 4);
@@ -211,7 +211,8 @@ export class CryptDecor {
         if (!p) continue;
         const s = toScreen(p);
         const flameY = s.y - (kind === 'brazier' ? 44 : 20);
-        this.objects.push(this.scene.add.image(s.x, s.y, this.lightPropTexture(env, look, kind)).setOrigin(0.5, 0.9).setDepth(PROP_DEPTH + s.y * DEPTH_PER_PX));
+        this.objects.push(this.scene.add.image(s.x, s.y, env.masonry.sheet, kind === 'brazier' ? 10 : 11)
+          .setOrigin(0.5, 220 / 320).setScale(0.68).setDepth(PROP_DEPTH + s.y * DEPTH_PER_PX));
         // Warm pool on the floor (under the darkness: seen in the hero's light).
         const pool = this.scene.add.image(s.x, s.y, dot).setTint(def.color).setBlendMode(Phaser.BlendModes.ADD).setScale(def.scale * 1.5, def.scale * 0.75).setDepth(FLOOR_GLOW_DEPTH).setAlpha(0.3);
         // Soft glow and the flame's bright core above the darkness: a light island seen from afar. No hard rim.
@@ -237,14 +238,16 @@ export class CryptDecor {
       if (!p) continue;
       const s = toScreen(p);
       const kind = PROPS[Math.floor(rand() * PROPS.length)]!;
-      this.objects.push(
-        this.scene.add
-          .image(s.x, s.y, this.propTexture(env, look, kind))
-          .setOrigin(0.5, 0.8)
-          .setScale(0.85 + rand() * 0.3)
-          .setFlipX(rand() < 0.5)
-          .setDepth(PROP_DEPTH + s.y * DEPTH_PER_PX),
-      );
+      const remains = kind === 'bones' || kind === 'skull';
+      const prop = remains
+        ? this.scene.add.image(s.x, s.y, env.masonry.sheet, kind === 'bones' ? 8 : 9).setOrigin(0.5, 220 / 320)
+        : this.scene.add.image(s.x, s.y, this.propTexture(env, look, kind)).setOrigin(0.5, 0.8);
+      if (remains) {
+        this.objects.push(this.scene.add.image(s.x, s.y, softDotTexture(this.scene))
+          .setTint(0x080515).setScale(0.95, 0.42).setAlpha(0.76).setDepth(PROP_DEPTH - 0.1));
+      }
+      this.objects.push(prop.setScale((remains ? 0.44 : 0.85) + rand() * 0.18)
+        .setFlipX(rand() < 0.5).setDepth(PROP_DEPTH + s.y * DEPTH_PER_PX));
     }
     // Flat marks need less room (nothing stands up), but puddles still keep off spawn points and rings.
     const flats = Math.round(area * look.flats);
@@ -255,7 +258,7 @@ export class CryptDecor {
       const puddle = rand() < 0.35;
       this.objects.push(
         this.scene.add
-          .image(s.x, s.y, puddle ? this.puddleTexture(env, look) : this.crackTexture(env, look, i % 2))
+          .image(s.x, s.y, puddle ? this.puddleTexture(env, look) : this.crackTexture(env, i % 2))
           .setScale(0.8 + rand() * 0.5)
           .setFlipX(rand() < 0.5)
           .setDepth(FLAT_DEPTH),
@@ -263,23 +266,11 @@ export class CryptDecor {
     }
   }
 
-  /** Cobwebs in the wall corners: where the back walls meet and at their far ends, plus one hanging from a wall top. */
-  private buildWebs(t: RoomTemplate, env: EnvironmentLook, look: CryptDecorLook, seed: number): void {
-    const rand = decorRandom(seed);
+  /** Only the apex retains high masonry in every room. */
+  private buildWebs(env: EnvironmentLook, look: CryptDecorLook): void {
     const key = this.webTexture(env, look);
-    const wallTop = 118;
-    const apex = toScreen(vec(0, 0));
-    const right = toScreen(vec(t.width, 0));
-    const left = toScreen(vec(0, t.height));
-    const web = (x: number, y: number, ox: number, scale: number, flip: boolean): void => {
-      this.objects.push(this.scene.add.image(x, y, key).setOrigin(ox, 0).setScale(scale).setFlipX(flip).setDepth(WEB_DEPTH).setAlpha(0.75));
-    };
-    web(apex.x, apex.y - wallTop, 0.5, 1, false);
-    web(right.x - 2, right.y - wallTop, 1, 0.7, false);
-    web(left.x + 2, left.y - wallTop, 0, 0.7, true);
-    const d = 0.3 + rand() * 0.4;
-    const hang = rand() < 0.5 ? toScreen(vec(d * t.width, 0)) : toScreen(vec(0, d * t.height));
-    web(hang.x, hang.y - wallTop, 0.5, 0.55, rand() < 0.5);
+    this.objects.push(this.scene.add.image(-9, -97, key).setOrigin(0.5, 0)
+      .setScale(0.78).setDepth(WEB_DEPTH).setAlpha(0.68));
   }
 
   /** Low fog banks in the corners and along the walls, slowly breathing. */
@@ -479,62 +470,13 @@ export class CryptDecor {
     });
   }
 
-  private propTexture(env: EnvironmentLook, look: CryptDecorLook, kind: (typeof PROPS)[number]): string {
-    const bone = css(look.bone);
-    const shade = css(look.boneShade);
-    const boneShape = (ctx: CanvasRenderingContext2D, x: number, y: number, len: number, angle: number): void => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = shade;
-      ctx.fillRect(-len / 2, -1, len, 3.5);
-      ctx.fillStyle = bone;
-      ctx.fillRect(-len / 2, -2, len, 3);
-      for (const ex of [-len / 2, len / 2]) {
-        ctx.beginPath();
-        ctx.arc(ex, -2, 2.4, 0, Math.PI * 2);
-        ctx.arc(ex, 1.5, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
-    const skull = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void => {
-      ctx.fillStyle = shade;
-      ctx.beginPath();
-      ctx.ellipse(x + 1, y + 2, r, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = bone;
-      ctx.beginPath();
-      ctx.ellipse(x, y, r, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(x - r * 0.55, y + r * 0.5, r * 1.1, r * 0.5);
-      ctx.fillStyle = '#1a1418';
-      ctx.beginPath();
-      ctx.arc(x - r * 0.38, y + r * 0.1, r * 0.25, 0, Math.PI * 2);
-      ctx.arc(x + r * 0.38, y + r * 0.1, r * 0.25, 0, Math.PI * 2);
-      ctx.fill();
-    };
+  private propTexture(env: EnvironmentLook, look: CryptDecorLook, kind: 'cloth' | 'sword' | 'shield'): string {
     const shadow = (ctx: CanvasRenderingContext2D, x: number, y: number, rx: number): void => {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
       ctx.ellipse(x, y, rx, rx * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
     };
-    if (kind === 'bones') {
-      return canvasTexture(this.scene, `crypt:prop:bones:${env.id}`, 60, 34, (ctx) => {
-        const rand = decorRandom(0x9b05688c);
-        shadow(ctx, 30, 27, 24);
-        for (let i = 0; i < 6; i++) boneShape(ctx, 12 + rand() * 36, 16 + rand() * 12, 12 + rand() * 10, (rand() - 0.5) * 2.4);
-        skull(ctx, 22 + rand() * 16, 14, 6);
-      });
-    }
-    if (kind === 'skull') {
-      return canvasTexture(this.scene, `crypt:prop:skull:${env.id}`, 40, 30, (ctx) => {
-        shadow(ctx, 20, 24, 14);
-        boneShape(ctx, 26, 22, 16, 0.4);
-        skull(ctx, 17, 15, 8);
-      });
-    }
     if (kind === 'cloth') {
       return canvasTexture(this.scene, `crypt:prop:cloth:${env.id}`, 64, 34, (ctx) => {
         const rand = decorRandom(0x1f83d9ab);
@@ -616,80 +558,14 @@ export class CryptDecor {
     });
   }
 
-  /** An iron brazier with burning coals, or three candles on a wax puddle. */
-  private lightPropTexture(env: EnvironmentLook, look: CryptDecorLook, kind: 'brazier' | 'candles'): string {
-    const flame = (ctx: CanvasRenderingContext2D, x: number, y: number, h: number): void => {
-      const g = ctx.createLinearGradient(0, y - h, 0, y);
-      g.addColorStop(0, 'rgba(255,240,190,0.9)');
-      g.addColorStop(0.5, 'rgba(255,170,60,1)');
-      g.addColorStop(1, 'rgba(200,70,20,0.9)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(x, y - h);
-      ctx.quadraticCurveTo(x + h * 0.45, y - h * 0.3, x, y);
-      ctx.quadraticCurveTo(x - h * 0.45, y - h * 0.3, x, y - h);
-      ctx.fill();
-    };
-    if (kind === 'brazier') {
-      return canvasTexture(this.scene, `crypt:brazier:${env.id}`, 50, 64, (ctx) => {
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(25, 58, 16, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#2a2428';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(14, 58);
-        ctx.lineTo(21, 30);
-        ctx.moveTo(36, 58);
-        ctx.lineTo(29, 30);
-        ctx.moveTo(25, 60);
-        ctx.lineTo(25, 30);
-        ctx.stroke();
-        const bowl = ctx.createLinearGradient(9, 0, 41, 0);
-        bowl.addColorStop(0, '#4a4248');
-        bowl.addColorStop(0.4, '#6a6068');
-        bowl.addColorStop(1, '#221e22');
-        ctx.fillStyle = bowl;
-        ctx.beginPath();
-        ctx.moveTo(8, 22);
-        ctx.quadraticCurveTo(25, 40, 42, 22);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ff7a28';
-        ctx.beginPath();
-        ctx.ellipse(25, 22, 16, 4, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffc060';
-        for (const [x, y] of [[19, 21], [27, 23], [33, 21]] as const) ctx.fillRect(x, y, 3, 2);
-        flame(ctx, 21, 22, 13);
-        flame(ctx, 29, 22, 17);
-      });
-    }
-    return canvasTexture(this.scene, `crypt:candles:${env.id}`, 36, 34, (ctx) => {
-      ctx.fillStyle = css(look.bone, 0.85);
-      ctx.beginPath();
-      ctx.ellipse(18, 29, 14, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      for (const [x, h] of [[11, 14], [18, 19], [25, 11]] as const) {
-        ctx.fillStyle = css(look.bone);
-        ctx.fillRect(x - 2.5, 29 - h, 5, h);
-        ctx.fillStyle = css(look.boneShade, 0.8);
-        ctx.fillRect(x + 1, 29 - h, 1.5, h);
-        flame(ctx, x, 29 - h - 1, 6);
-      }
-    });
-  }
-
-  /** A branching floor crack with a pale lip. */
-  private crackTexture(env: EnvironmentLook, look: CryptDecorLook, variant: number): string {
+  private crackTexture(env: EnvironmentLook, variant: number): string {
     return canvasTexture(this.scene, `crypt:crack:${env.id}:${variant}`, 130, 64, (ctx) => {
       const rand = decorRandom(0xa54ff53a + variant * 17);
       const branch = (x: number, y: number, steps: number, width: number): void => {
         for (let s = 0; s < steps; s++) {
           const nx = x + 6 + rand() * 12;
           const ny = y + (rand() - 0.5) * 10;
-          ctx.strokeStyle = css(look.boneShade, 0.25);
+          ctx.strokeStyle = css(env.floor.highlight, 0.25);
           ctx.lineWidth = width;
           ctx.beginPath();
           ctx.moveTo(x, y + 1.2);

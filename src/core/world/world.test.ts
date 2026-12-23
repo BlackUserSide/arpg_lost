@@ -173,7 +173,8 @@ describe('world: skill deliveries', () => {
     const second = addMob(world, 760, 500);
     step(world, { ...idle, skills: [true] }, content, DT);
     expect(world.projectiles).toHaveLength(1);
-    run(world, content, idle, 1);
+    const hits = run(world, content, idle, 1).filter((event) => event.type === 'hit');
+    expect(hits[0]).toMatchObject({ targetId: first.id, actionId: 'shot' });
     expect(first.life).toBe(90);
     expect(second.life).toBe(100);
     expect(world.projectiles).toHaveLength(0);

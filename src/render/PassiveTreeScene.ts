@@ -1,4 +1,6 @@
+import { engrave } from './passiveIcons';
 import * as Phaser from 'phaser';
+import { touchControlsOn } from './touchMode';
 import {
   allocate,
   allocatePath,
@@ -60,25 +62,23 @@ type NodeState = 'allocated' | 'allocatable' | 'reachable' | 'locked' | 'blocked
 
 /** Node radius in tree units. */
 const NODE_RADIUS: Record<PassiveNodeType, number> = { start: 30, small: 15, notable: 22, keystone: 23, specEntry: 20, specKeystone: 27, spec: 17 };
-const CLASS_COLORS: Readonly<Record<string, number>> = { warrior: 0xd0583c, ranger: 0x6fbf4a, mage: 0x5b8cf0 };
+const CLASS_COLORS: Readonly<Record<string, number>> = { warrior: 0xd0583c, ranger: 0x39be86, mage: 0x5b8cf0 };
 const LOOK: Record<NodeState, { fill: number; rim: number; alpha: number }> = {
-  allocated: { fill: 0xc8952f, rim: 0xfff0c0, alpha: 1 },
-  allocatable: { fill: 0x3a2618, rim: 0xff7a2a, alpha: 1 },
-  reachable: { fill: 0x241d22, rim: 0x9a7a3a, alpha: 1 },
-  locked: { fill: 0x17131a, rim: 0x5a4e44, alpha: 1 },
-  blocked: { fill: 0x0f0c10, rim: 0x2e2830, alpha: 0.4 },
+  allocated: { fill: 0xd19e44, rim: 0xfff0c0, alpha: 1 },
+  allocatable: { fill: 0x74351c, rim: 0xffcf81, alpha: 1 },
+  reachable: { fill: 0x492c21, rim: 0xd19859, alpha: 1 },
+  locked: { fill: 0x2a202c, rim: 0xb79872, alpha: 1 },
+  blocked: { fill: 0x1d1721, rim: 0xa68669, alpha: 0.62 },
 };
 const GOLD_LINE = 0xe0b050;
-const EMBER = 0xff7a2a;
+const AVAILABLE = 0xffb954;
 const DRAG_THRESHOLD = 8;
 const MAX_ZOOM = 2.2;
 /** Zoom below which small nodes get hard to hit; the initial view never goes below it. */
-const READABLE_ZOOM = { mouse: 0.42, touch: 0.6 } as const;
+const READABLE_ZOOM = { mouse: 0.49, touch: 0.6 } as const;
 /** Node labels appear from this zoom on; the packed centre (keystones) needs more. */
 const LABEL_ZOOM = 0.55;
 const KEYSTONE_LABEL_ZOOM = 1.1;
-/** When the whole tree does not fit, the view centres this far out along the class direction. */
-const FOCUS_RADIUS = 430;
 const WHEEL_ZOOM_SPEED = 0.0015;
 
 interface Point {
@@ -183,6 +183,7 @@ export class PassiveTreeScene extends Phaser.Scene {
   /** Phone density (render/ui.ts uiMetrics): slimmer header, bottom bar and details panel. */
   private phone = false;
   /** Screen y where the bottom button bar starts: node names below it are hidden. */
+  private hintRight = 0;
   private bottomBarTop = Number.POSITIVE_INFINITY;
   private touchUi = false;
 
@@ -201,6 +202,7 @@ export class PassiveTreeScene extends Phaser.Scene {
 
   private backdrop: Phaser.GameObjects.Rectangle | undefined;
   private g!: Phaser.GameObjects.Graphics;
+  private burst: { id: string; start: number } | undefined;
   private pulse!: Phaser.GameObjects.Graphics;
   private nodeLabels = new Map<string, Phaser.GameObjects.Text>();
   private specLabels = new Map<string, Phaser.GameObjects.Text>();
@@ -248,13 +250,14 @@ export class PassiveTreeScene extends Phaser.Scene {
       return;
     }
     this.ownStart = classStart(TREE, character.classId) ?? '';
-    this.touchUi = this.sys.game.device.input.touch;
+    this.touchUi = touchControlsOn(this.sys.game) || this.sys.game.device.input.touch;
     if (this.run) {
       // Over a run: a nearly opaque veil, so the frozen fight still shows faintly behind.
-      this.backdrop = this.add.rectangle(0, 0, 10, 10, UI.bg, 0.94).setOrigin(0).setDepth(-10);
+      this.backdrop = this.add.rectangle(0, 0, 10, 10, 0x100c10, 0.94).setOrigin(0).setDepth(-10);
     } else {
-      this.cameras.main.setBackgroundColor(UI.bg);
+      this.cameras.main.setBackgroundColor(0x100c10);
     }
+    this.burst = undefined;
     this.g = this.add.graphics().setDepth(0);
     this.pulse = this.add.graphics().setDepth(1);
     this.tweens.add({ targets: this.pulse, alpha: 0.2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -287,7 +290,7 @@ export class PassiveTreeScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (!this.dirty) return;
+    if (!this.dirty && !this.burst) return;
     this.dirty = false;
     this.redraw();
   }
@@ -316,23 +319,30 @@ export class PassiveTreeScene extends Phaser.Scene {
   }
 
   /** Whole tree if it fits at a readable zoom (shifted towards the own start), else zoomed on the own class. */
-  private fitView(): void {
+  private fitView(overview = false): void {
     const { w, h } = this.view;
-    const fit = Math.min(w, h) / (2 * EXTENT);
+    const bar = this.phone ? 46 : 75;
+    const bottom = Math.max(...Array.from(POS.values(), p => p.y)) + 90;
+    const fit = Math.max(0.05, Math.min((w - 110) / (2 * EXTENT), (h - bar - 36) / (EXTENT + bottom)));
     const readable = this.touchUi ? READABLE_ZOOM.touch : READABLE_ZOOM.mouse;
     this.minZoom = Math.min(fit, readable) * 0.9;
     const start = POS.get(this.ownStart) ?? { x: 0, y: 0 };
-    if (fit >= readable) {
+    if (overview || fit >= readable) {
       this.zoom = fit;
       const slackX = Math.max(0, w / 2 / fit - EXTENT);
       const slackY = Math.max(0, h / 2 / fit - EXTENT);
-      this.cx = Phaser.Math.Clamp(start.x, -slackX, slackX);
-      this.cy = Phaser.Math.Clamp(start.y, -slackY, slackY);
+      this.cx = overview ? 0 : Phaser.Math.Clamp(start.x, -slackX, slackX);
+      this.cy = overview ? (bottom - EXTENT) / 2 + bar / (2 * fit) : Phaser.Math.Clamp(start.y, -slackY, slackY);
     } else {
       this.zoom = readable;
       const len = Math.hypot(start.x, start.y) || 1;
-      this.cx = (start.x / len) * FOCUS_RADIUS;
-      this.cy = (start.y / len) * FOCUS_RADIUS;
+      // Use surplus vertical room to bring more of the wheel above the controls.
+      const label = CLASS_LABEL_POS.get(this.ownStart) ?? start;
+      // Keep the start and its first neighbours clear of the bottom controls on short screens.
+      const maxFocus = len + Math.max(0, h / 2 - 120) / readable;
+      const focus = Phaser.Math.Clamp(Math.hypot(label.x, label.y) - (h / 2 - 24) / readable, 0, maxFocus);
+      this.cx = (start.x / len) * focus;
+      this.cy = (start.y / len) * focus;
     }
     this.clampView();
   }
@@ -472,6 +482,16 @@ export class PassiveTreeScene extends Phaser.Scene {
       if (state === 'allocated' && id !== this.ownStart) this.requestRefund(id);
       return;
     }
+    // Tap a cluster in overview to magnify it before choosing a talent.
+    if (pointer.wasTouch && this.zoom < READABLE_ZOOM.touch * 0.8) {
+      const p = POS.get(id)!;
+      this.cx = p.x;
+      this.cy = p.y;
+      this.zoom = READABLE_ZOOM.touch;
+      this.select(undefined);
+      this.clampView();
+      return;
+    }
     // Mouse: hover already showed the tooltip, a click takes the node. Touch: first tap inspects, second takes.
     if (state === 'allocatable' && (!pointer.wasTouch || this.selected === id)) {
       this.tryAllocate(id);
@@ -556,6 +576,7 @@ export class PassiveTreeScene extends Phaser.Scene {
       this.setMessage(allocateError(error));
       return;
     }
+    this.burst = { id, start: this.time.now };
     const taken = TREE.nodes[id];
     this.afterChange(t('tree.taken', { name: taken ? passiveName(taken) : id }));
   }
@@ -567,6 +588,7 @@ export class PassiveTreeScene extends Phaser.Scene {
       this.setMessage(allocateError(error));
       return;
     }
+    this.burst = { id, start: this.time.now };
     this.afterChange(t('tree.takenPath', { nodes: nodesWord(count) }));
   }
 
@@ -686,7 +708,51 @@ export class PassiveTreeScene extends Phaser.Scene {
     // Backdrop: faint rings of the wheel and spokes to the class starts.
     const ox = this.sx(0);
     const oy = this.sy(0);
-    g.lineStyle(1, 0x2a2228, 0.8);
+    // A compass dial follows the wheel in tree space at every zoom level.
+    const dial = (BACKDROP_RINGS.at(-1) ?? 0) * z;
+    g.fillStyle(0x3b2330, 0.38).fillCircle(ox, oy, dial);
+    g.lineStyle(1, 0xad7848, 0.48).strokeCircle(ox, oy, dial * 1.14);
+    g.lineStyle(1, UI.gold, 0.32).strokeCircle(ox, oy, dial * 1.08);
+    g.lineStyle(2, UI.gold, 0.16).strokeCircle(ox, oy, dial * 1.16);
+    for (let i = 0; i < 72; i++) {
+      const a = i * Math.PI / 36;
+      const dx = Math.cos(a) * dial;
+      const dy = Math.sin(a) * dial;
+      const tick = i % 6 === 0 ? 1.075 : 1.113;
+      g.lineBetween(ox + dx * tick, oy + dy * tick, ox + dx * 1.14, oy + dy * 1.14);
+    }
+    const needle = dial * 0.134;
+    for (const radius of [1.32, 1.55, 1.94, 2.56]) {
+      g.lineStyle(1, 0xe5ad72, 0.075).strokeCircle(ox, oy, dial * radius);
+    }
+    for (const start of START_NODES) {
+      const pos = POS.get(start.id)!;
+      const tint = CLASS_COLORS[start.classId!]!;
+      for (let i = 1; i <= 5; i++) {
+        g.fillStyle(tint, 0.028).fillCircle(this.sx(pos.x), this.sy(pos.y), dial * i * 0.24);
+      }
+    }
+    g.lineStyle(1, UI.gold, 0.48).strokeCircle(ox, oy, needle * 1.06);
+    g.fillStyle(0xd56c26, 0.15).fillCircle(ox, oy, needle);
+    // The temple sun at the hub and twelve translucent panes behind the wheel.
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const length = i % 3 ? needle * 0.76 : needle;
+      g.fillStyle(i % 2 ? 0xffbf62 : 0xb98df4, 0.055);
+      g.fillTriangle(ox + dx * dial * 0.27, oy + dy * dial * 0.27,
+        ox + dial * (dx * 0.93 - dy * 0.2), oy + dial * (dy * 0.93 + dx * 0.2),
+        ox + dial * (dx * 0.93 + dy * 0.2), oy + dial * (dy * 0.93 - dx * 0.2));
+      const rootX = ox + dx * needle * 0.44;
+      const rootY = oy + dy * needle * 0.44;
+      g.fillStyle(UI.gold, 0.88).fillTriangle(rootX - dy * needle * 0.1, rootY + dx * needle * 0.1,
+        rootX + dy * needle * 0.1, rootY - dx * needle * 0.1, ox + dx * length, oy + dy * length);
+    }
+    g.fillStyle(0xa54519, 0.9).fillCircle(ox, oy, needle * 0.4);
+    g.lineStyle(1.5, UI.gold).strokeCircle(ox, oy, needle * 0.4);
+    g.fillStyle(0xffe4a4);
+    this.polygon(g, DIAMOND, ox, oy, needle * 0.22, true);
+    g.lineStyle(1, 0x9a6332, 0.65);
     for (const r of BACKDROP_RINGS) g.strokeCircle(ox, oy, r * z);
     for (const node of START_NODES) {
       const p = POS.get(node.id)!;
@@ -696,7 +762,7 @@ export class PassiveTreeScene extends Phaser.Scene {
 
     // Chosen spec branch: a soft glow under its edges.
     if (chosenSpec) {
-      g.lineStyle(Math.max(6, 18 * z), EMBER, 0.16);
+      g.lineStyle(Math.max(6, 18 * z), AVAILABLE, 0.16);
       for (const [a, b] of TREE.edges) {
         const na = TREE.nodes[a];
         const nb = TREE.nodes[b];
@@ -710,17 +776,22 @@ export class PassiveTreeScene extends Phaser.Scene {
       const sb = this.states.get(b);
       const ownA = this.isOwned(a);
       const ownB = this.isOwned(b);
-      if (ownA && ownB) g.lineStyle(4, GOLD_LINE, 1);
-      else if ((ownA && sb === 'allocatable') || (ownB && sa === 'allocatable')) g.lineStyle(3, 0xb07a30, 0.95);
-      else if (sa === 'blocked' || sb === 'blocked') g.lineStyle(2, 0x2a2430, 0.45);
-      else g.lineStyle(2, 0x3d3540, 0.95);
+      g.lineStyle(ownA && ownB ? 9 : 5, ownA && ownB ? 0xff9a32 : 0x050407, 0.46);
+      this.line(g, a, b);
+      if (ownA && ownB) g.lineStyle(3, GOLD_LINE, 1);
+      else if ((ownA && sb === 'allocatable') || (ownB && sa === 'allocatable')) g.lineStyle(3, 0xfbb454, 0.95);
+      else if (sa === 'blocked' || sb === 'blocked') g.lineStyle(2, 0x735440, 0.45);
+      else {
+        const spec = TREE.nodes[b]?.specId ?? TREE.nodes[a]?.specId;
+        g.lineStyle(1.6, CLASS_COLORS[TREE.specs[spec ?? '']?.classId ?? ''] ?? 0xab8058, 0.8);
+      }
       this.line(g, a, b);
     }
 
     // Path preview.
     const pathSet = this.pathSet;
     if (pathSet.size > 0) {
-      g.lineStyle(3, EMBER, 0.95);
+      g.lineStyle(3, AVAILABLE, 0.95);
       for (const id of pathSet) for (const n of neighbors(TREE, id)) if (pathSet.has(n) || this.isOwned(n)) this.line(g, id, n);
     }
 
@@ -734,13 +805,36 @@ export class PassiveTreeScene extends Phaser.Scene {
       if (node.type === 'start') this.drawStart(g, node, x, y, r);
       else this.drawNode(g, node, x, y, r, state);
       // Halo gap scales with zoom: a fixed 5 px ring swallows short edges (e.g. inner ring to keystone) in the overview.
-      if (state === 'allocatable') pulse.lineStyle(3, EMBER, 1).strokeCircle(x, y, r + Math.min(5, Math.max(2.5, 5 * z)));
-      if (pathSet.has(node.id)) g.lineStyle(2, EMBER, 1).strokeCircle(x, y, r + 4);
+      if (state === 'allocatable') pulse.lineStyle(3, AVAILABLE, 1).strokeCircle(x, y, r + Math.min(5, Math.max(2.5, 5 * z)));
+      if (pathSet.has(node.id)) g.lineStyle(2, AVAILABLE, 1).strokeCircle(x, y, r + 4);
       if (node.id === this.selected || node.id === this.hovered) g.lineStyle(2, 0xfff6d8, 1).strokeCircle(x, y, r + (node.id === this.selected ? 7 : 5));
+    }
+
+    if (this.burst) {
+      const t = Math.min(1, (this.time.now - this.burst.start) / 520);
+      const p = POS.get(this.burst.id)!;
+      const x = this.sx(p.x), y = this.sy(p.y);
+      const r = this.radiusOf(TREE.nodes[this.burst.id]!) + 24 * Math.sqrt(t);
+      g.lineStyle(2, 0xffdc85, 1 - t).strokeCircle(x, y, r);
+      g.fillStyle(0xffedb3, 1 - t);
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        const d = r * (i % 2 ? 1.1 : 1.35);
+        this.polygon(g, DIAMOND, x + Math.cos(angle) * d, y + Math.sin(angle) * d, 3 - 2 * t, true);
+      }
+      if (t === 1) this.burst = undefined;
     }
 
     // Labels.
     const showNames = z >= LABEL_ZOOM;
+    const occupied: Phaser.Geom.Rectangle[] = [];
+    if (showNames) {
+      for (const node of NODES) {
+        const p = POS.get(node.id)!;
+        const r = this.radiusOf(node) + 2;
+        occupied.push(new Phaser.Geom.Rectangle(this.sx(p.x) - r, this.sy(p.y) - r, 2 * r, 2 * r));
+      }
+    }
     for (const [id, text] of this.nodeLabels) {
       const node = TREE.nodes[id]!;
       const p = POS.get(id)!;
@@ -751,7 +845,10 @@ export class PassiveTreeScene extends Phaser.Scene {
       if (node.type === 'start') {
         const own = id === this.ownStart;
         const c = CLASS_LABEL_POS.get(id)!;
-        text.setPosition(this.sx(c.x), this.sy(c.y)).setFontSize(this.compact ? 18 : 24);
+        text.setFontSize(this.compact ? 18 : 24);
+        const offset = Math.sign(c.x) * (Math.abs(c.x) > 1 ? text.width / 2 : 0);
+        text.setPosition(this.sx(c.x) + offset, this.sy(c.y));
+        text.setVisible(text.y - text.height / 2 >= this.view.y && text.y + text.height / 2 < this.bottomBarTop);
         text.setColor(own ? UI.goldBrightText : UI.muted).setAlpha(own ? 1 : 0.6);
         continue;
       }
@@ -761,7 +858,20 @@ export class PassiveTreeScene extends Phaser.Scene {
         text.setVisible(false);
         continue;
       }
-      text.setPosition(this.sx(p.x), labelY);
+      const cx = this.sx(p.x);
+      const bounds = new Phaser.Geom.Rectangle(cx - text.width / 2, labelY, text.width, text.height);
+      const free = [0, -0.32, 0.32].some(offset => {
+        bounds.centerX = cx + offset * text.width;
+        return bounds.left >= 0 && bounds.right <= this.view.w &&
+          (bounds.left > this.hintRight || bounds.bottom < this.bottomBarTop - 28) &&
+          !occupied.some(other => Phaser.Geom.Intersects.RectangleToRectangle(bounds, other));
+      });
+      if (!free) {
+        text.setVisible(false);
+        continue;
+      }
+      occupied.push(bounds);
+      text.setPosition(bounds.centerX, labelY);
       text.setColor(state === 'allocated' ? UI.goldBrightText : node.type === 'keystone' || node.type === 'specKeystone' ? '#ffb070' : UI.text);
       text.setAlpha(state === 'blocked' ? 0.45 : 1);
     }
@@ -771,6 +881,8 @@ export class PassiveTreeScene extends Phaser.Scene {
       const p = SPEC_LABEL_POS.get(specId)!;
       const own = spec.classId === hero.classId;
       text.setPosition(this.sx(p.x), this.sy(p.y)).setFontSize(this.compact ? 16 : 20);
+      const overHint = text.x - text.width / 2 < this.hintRight && text.y + text.height / 2 > this.bottomBarTop - 28;
+      text.setVisible(z >= 0.48 && !overHint && text.y - text.height / 2 >= this.view.y && text.y + text.height / 2 < this.bottomBarTop);
       if (!own) text.setText(name).setColor(UI.muted).setAlpha(0.45);
       else if (chosenSpec === specId) text.setText(`${name} ✓`).setColor(UI.goldBrightText).setAlpha(1);
       // The other branch of the own class: dimmed like its nodes; the tooltip says why.
@@ -796,32 +908,48 @@ export class PassiveTreeScene extends Phaser.Scene {
     const own = node.id === this.ownStart;
     const color = CLASS_COLORS[node.classId ?? ''] ?? 0x888888;
     g.fillStyle(0x000000, 0.6).fillCircle(x, y, r + 3);
+    if (own) {
+      g.lineStyle(2, UI.gold, 0.65).strokeCircle(x, y, r + 5);
+      g.fillStyle(color, 0.14).fillCircle(x, y, r + 9);
+    }
     g.fillStyle(color, own ? 1 : 0.35).fillCircle(x, y, r);
-    g.lineStyle(3, own ? 0xf3d58a : 0x5a4e44, own ? 1 : 0.6).strokeCircle(x, y, r);
-    g.fillStyle(0x120d0a, own ? 0.85 : 0.5);
-    this.polygon(g, DIAMOND, x, y, r * 0.45, true);
+    g.lineStyle(3, own ? 0xf3d58a : 0x997a51, own ? 1 : 0.6).strokeCircle(x, y, r);
+    g.fillStyle(0x100913, 0.65).fillCircle(x, y, r * 0.8);
+    engrave(g, node, x, y, r * 0.69, 0xffedb8, own ? 1 : 0.8);
   }
 
   private drawNode(g: Phaser.GameObjects.Graphics, node: PassiveNodeDef, x: number, y: number, r: number, state: NodeState): void {
     const look = LOOK[state];
+    g.fillStyle(0x070405, 0.85).fillCircle(x, y, r + 1.5);
+    if (state === 'allocatable' || state === 'allocated') {
+      g.fillStyle(look.rim, 0.1).fillCircle(x, y, r * 1.55);
+    }
     let rim = look.rim;
     // Locked branches of the own class keep a hint of the class colour.
     let rimAlpha = 1;
     if (isSpecType(node.type) && (state === 'locked' || state === 'reachable')) {
       rim = CLASS_COLORS[TREE.specs[node.specId ?? '']?.classId ?? ''] ?? rim;
-      rimAlpha = 0.6;
+      rimAlpha = 0.95;
     }
     const a = look.alpha;
+    const tint = CLASS_COLORS[TREE.specs[node.specId ?? '']?.classId ?? ''];
+    const face = state === 'locked' || state === 'blocked' ? tint ?? (node.type === 'keystone' ? 0x6e4385 : look.fill) : look.fill;
     const lw = node.type === 'small' || node.type === 'spec' ? 2 : 3;
     if (node.type === 'keystone') {
-      g.fillStyle(look.fill, a);
+      g.fillStyle(face, a);
       this.polygon(g, OCTAGON, x, y, r, true);
+      g.fillStyle(0xfff0da, 0.28 * a).fillTriangle(x - r, y, x, y - r, x + r, y);
+      g.fillStyle(0x110919, 0.5 * a).fillTriangle(x - r, y, x, y + r, x + r, y);
       g.lineStyle(lw, rim, a * rimAlpha);
       this.polygon(g, OCTAGON, x, y, r, false);
       g.lineStyle(1.5, rim, a * 0.7);
       this.polygon(g, OCTAGON, x, y, r * 0.7, false);
     } else if (isSpecType(node.type)) {
       const rr = r * 1.15;
+      if (node.type === 'specKeystone') {
+        g.fillStyle(rim, a * 0.45);
+        this.polygon(g, DIAMOND, x, y, rr * 1.21, true);
+      }
       g.fillStyle(look.fill, a);
       this.polygon(g, DIAMOND, x, y, rr, true);
       g.lineStyle(lw, rim, a * rimAlpha);
@@ -831,11 +959,28 @@ export class PassiveTreeScene extends Phaser.Scene {
         this.polygon(g, DIAMOND, x, y, rr * 0.62, false);
       }
     } else {
-      g.fillStyle(look.fill, a).fillCircle(x, y, r);
+      g.fillStyle(face, a).fillCircle(x, y, r);
+      if (r >= 7) {
+        g.fillStyle(0xffedc4, 0.12 * a).fillCircle(x - r * 0.2, y - r * 0.27, r * 0.55);
+        g.lineStyle(1, 0x0a0706, 0.82).strokeCircle(x, y, r - 2);
+      }
       g.lineStyle(lw, rim, a).strokeCircle(x, y, r);
       if (node.type === 'notable') g.lineStyle(1.5, rim, a * 0.75).strokeCircle(x, y, r + Math.max(2, 4 * this.zoom));
     }
-    if (state === 'allocated') g.fillStyle(0xfff6d8, 0.35).fillCircle(x - r * 0.25, y - r * 0.3, r * 0.3);
+    if (r >= 7 && this.zoom >= 0.32) {
+      const major = node.type === 'keystone' || node.type === 'specKeystone';
+      const size = isSpecType(node.type) ? 0.6 : 0.72;
+      g.fillStyle(0x160f18, 0.84).fillCircle(x, y, r * size);
+      const ink = state === 'allocated' ? 0xfff3bb : state === 'allocatable' ? 0xffce72 :
+        tint ?? (major ? 0xe6c2ff : 0xe6caa2);
+      engrave(g, node, x, y, r * size * 0.91, ink, a);
+    } else if (state === 'allocated') {
+      g.fillStyle(0x362715).fillCircle(x, y, r * 0.38);
+      g.fillStyle(0xfff6d8, 0.7).fillCircle(x - r * 0.32, y - r * 0.4, r * 0.17);
+    } else if (state === 'allocatable') {
+      g.fillStyle(look.rim);
+      this.polygon(g, DIAMOND, x, y, r * 0.48, true);
+    }
   }
 
   // ---- UI ---------------------------------------------------------------------------------------------
@@ -852,8 +997,8 @@ export class PassiveTreeScene extends Phaser.Scene {
     const headerH = this.view.y;
 
     // Header: blocks taps, shows points and shards.
-    ui.add(this.add.rectangle(0, 0, width, headerH, 0x0e0b10, 0.97).setOrigin(0).setInteractive());
-    ui.add(this.add.rectangle(0, headerH - 2, width, 2, 0x9a6a22, 1).setOrigin(0));
+    ui.add(this.add.rectangle(0, 0, width, headerH, 0x231814, 0.97).setOrigin(0).setInteractive());
+    ui.add(this.add.rectangle(0, headerH - 2, width, 2, 0x9b6734, 1).setOrigin(0));
     const phone = this.phone;
     const title = heading(this, m + 4, phone ? 7 : compact ? 6 : 10, t('tree.title'), phone ? 20 : compact ? 24 : 32);
     ui.add(title);
@@ -878,12 +1023,20 @@ export class PassiveTreeScene extends Phaser.Scene {
       ui.add(t);
       right -= t.width + (compact ? 14 : 24);
     }
+    const start = TREE.nodes[this.ownStart];
+    if (this.touchUi && width < 900 && start) {
+      const name = label(this, title.x + title.width + 14, headerH / 2, passiveName(start), UI.size.small, UI.goldBrightText, true).setOrigin(0, 0.5);
+      ui.add(name.setVisible(name.x + name.width <= right));
+    }
 
     // Bottom left: respec actions with their current price.
     const hero = this.hero();
     const bh = phone ? 32 : compact ? 36 : 44;
     const by = height - (phone ? 6 : m) - bh / 2;
     this.bottomBarTop = by - bh / 2 - 2;
+    const railY = this.bottomBarTop - (phone ? 3 : 7);
+    ui.add(this.add.rectangle(0, railY, width, height - railY, UI.bg, 0.96).setOrigin(0).setInteractive());
+    ui.add(this.add.rectangle(0, railY, width, 1, UI.gold, 0.48).setOrigin(0));
     const wheel = dryRun(hero, (h, w) => refundWheel(TREE, h, w));
     const spec = dryRun(hero, (h, w) => changeSpec(TREE, h, w));
     const price = (r: { cost: number; error: RespecError | null }): string => (r.error ? '' : r.cost > 0 ? ` · ${r.cost} ◆` : compact ? ' · 0 ◆' : ` · ${t('common.free')}`);
@@ -902,7 +1055,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     const zoomButtons: Array<[string, number, () => void]> = [
       ['−', phone ? 36 : compact ? 36 : 42, () => this.zoomAt(this.view.x + this.view.w / 2, this.view.y + this.view.h / 2, this.zoom / 1.3)],
       ['+', phone ? 36 : compact ? 36 : 42, () => this.zoomAt(this.view.x + this.view.w / 2, this.view.y + this.view.h / 2, this.zoom * 1.3)],
-      [t('tree.overview'), phone ? 64 : compact ? 70 : 90, () => this.fitView()],
+      [t('tree.overview'), phone ? 64 : compact ? 70 : 90, () => { this.select(undefined); this.fitView(true); }],
     ];
     let zx = width - m;
     for (let i = zoomButtons.length - 1; i >= 0; i--) {
@@ -916,6 +1069,8 @@ export class PassiveTreeScene extends Phaser.Scene {
     const msg = this.message || hint;
     const msgText = label(this, m + 4, by - bh / 2 - (phone ? 6 : 8), msg, compact && !phone ? 13 : UI.size.small, this.message ? this.messageTone : UI.muted, !!this.message).setOrigin(0, 1);
     msgText.setStroke('#000', 3);
+    this.hintRight = msgText.x + msgText.width + 6;
+    ui.add(this.add.rectangle(msgText.x - 3, msgText.y + 1, msgText.width + 6, msgText.height + 2, 0x100c10, 0.94).setOrigin(0, 1));
     ui.add(msgText);
   }
 
@@ -1005,12 +1160,10 @@ export class PassiveTreeScene extends Phaser.Scene {
     const w = this.compact ? 240 : 300;
     const pad = 12;
     const t = this.add.container(0, 0).setDepth(300);
-    const bg = this.add.graphics();
-    t.add(bg);
+
     const bottom = this.nodeInfo(id, w - pad * 2, t, pad, pad, true);
     const h = bottom + pad - 4;
-    bg.fillStyle(0x0e0b10, 0.96).fillRoundedRect(0, 0, w, h, 6);
-    bg.lineStyle(2, 0x9a6a22, 1).strokeRoundedRect(0, 0, w, h, 6);
+    t.addAt(makeFrame(this, w / 2, h / 2, w, h, 'panel'), 0);
     t.setData('w', w).setData('h', h);
     this.tooltip = t;
   }
@@ -1027,7 +1180,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     const m = compact ? 8 : 16;
     const w = Math.min(this.phone ? 250 : compact ? 270 : 330, width * 0.45);
     const pad = this.phone ? 12 : 16;
-    const left = width - m - w;
+    const left = this.touchUi && this.sx(POS.get(id)!.x) > width / 2 ? m : width - m - w;
     const top = this.view.y + m;
     const panel = this.add.container(0, 0).setDepth(200);
     this.panel = panel;
@@ -1054,7 +1207,15 @@ export class PassiveTreeScene extends Phaser.Scene {
     }
 
     const maxH = height - top - m - (this.phone ? 38 : compact ? 44 : 56);
-    const h = Math.min(maxH, Math.ceil((y - top + pad - 8) / 10) * 10);
+    // Keep the action button above the controls even for long localized descriptions.
+    const required = y - top + pad - 8;
+    const h = Math.min(maxH, Math.ceil(required / 10) * 10);
+    if (required > h) {
+      const actionsH = buttons.length * (bh + 8);
+      const factor = (h - pad - actionsH) / (required - pad - actionsH);
+      content.setScale(factor).setPosition((left + pad) * (1 - factor), (top + pad) * (1 - factor));
+      for (const b of buttons) b.setY(b.y - (required - h));
+    }
     // Panel frame swallows taps so they do not reach the tree underneath.
     const frame = makeFrame(this, left + w / 2, top + h / 2, w, h, 'panel');
     const blocker = this.add.rectangle(left, top, w, h, 0x000000, 0.001).setOrigin(0).setInteractive();

@@ -7,18 +7,18 @@ import { BODY_FONT, HEADING_FONT } from './fonts';
 // Frames are painted once per size/variant onto a canvas texture and reused.
 
 export const UI = {
-  bg: 0x0a090c,
-  gold: 0xd9a94a,
-  goldText: '#d9a94a',
-  goldBrightText: '#f3d58a',
+  bg: 0x120e0e,
+  gold: 0xdfad62,
+  goldText: '#dfad62',
+  goldBrightText: '#ffe4a4',
   ember: 0xff7a2a,
-  text: '#efe6d2',
-  muted: '#9b917f',
+  text: '#fff1d8',
+  muted: '#d4bfac',
   danger: '#e06c6c',
   headingFont: HEADING_FONT,
   bodyFont: BODY_FONT,
   size: { display: 44, title: 28, heading: 20, body: 16, small: 14 },
-  rarity: { normal: '#c9c4b8', magic: '#7aa2ff', rare: '#f3d58a', unique: '#e07a2e', legendary: '#ff5fd2' },
+  rarity: { normal: '#c9c4b8', magic: '#7aa2ff', rare: '#ffe4a4', unique: '#e07a2e', legendary: '#ff5fd2' },
 } as const;
 
 /**
@@ -121,14 +121,14 @@ interface FrameLook {
 }
 
 const LOOKS: Record<FrameVariant, FrameLook> = {
-  panel: { top: '#1c1720', bottom: '#0e0b10', border: ['#b48a3c', '#5a4320'], ornaments: true },
-  card: { top: '#1a1519', bottom: '#0d0a0e', border: ['#8a6a32', '#3e2e18'], ornaments: false },
-  cardHover: { top: '#241c22', bottom: '#120d12', border: ['#d9a94a', '#6b4f22'], ornaments: false },
-  cardSelected: { top: '#2b1d16', bottom: '#120b0a', border: ['#f3d58a', '#9a6a22'], glow: 'rgba(255,122,42,0.55)', ornaments: true },
-  primary: { top: '#7a4a1a', bottom: '#3a1d08', border: ['#f3d58a', '#9a6a22'], glow: 'rgba(255,122,42,0.35)', ornaments: true },
-  primaryHover: { top: '#9a5c20', bottom: '#4a250a', border: ['#fff0c0', '#c08a30'], glow: 'rgba(255,140,50,0.7)', ornaments: true },
-  secondary: { top: '#26202a', bottom: '#120f14', border: ['#8a6a32', '#3e2e18'], ornaments: false },
-  secondaryHover: { top: '#322a36', bottom: '#18131a', border: ['#d9a94a', '#6b4f22'], ornaments: false },
+  panel: { top: '#392722', bottom: '#120e0e', border: ['#dfad62', '#764429'], ornaments: true },
+  card: { top: '#30201d', bottom: '#160f0e', border: ['#b68955', '#604025'], ornaments: false },
+  cardHover: { top: '#483024', bottom: '#211513', border: ['#ffe4a4', '#946032'], ornaments: false },
+  cardSelected: { top: '#563322', bottom: '#2c1810', border: ['#ffe4a4', '#c47b39'], ornaments: true },
+  primary: { top: '#ac4626', bottom: '#581b10', border: ['#ffe4a4', '#ad6227'], ornaments: false },
+  primaryHover: { top: '#ce622b', bottom: '#802919', border: ['#fff3c6', '#e59c41'], ornaments: false },
+  secondary: { top: '#362420', bottom: '#140f0e', border: ['#dfad72', '#75432a'], ornaments: false },
+  secondaryHover: { top: '#553523', bottom: '#261612', border: ['#ffe4a4', '#aa713d'], ornaments: false },
   danger: { top: '#4a1616', bottom: '#220909', border: ['#c0504a', '#5a1a16'], ornaments: false },
   dangerHover: { top: '#6a2020', bottom: '#2e0c0c', border: ['#ff7a6a', '#7a2420'], glow: 'rgba(255,60,40,0.45)', ornaments: false },
 };
@@ -204,14 +204,16 @@ export function frameTexture(scene: Phaser.Scene, width: number, height: number,
   // Metallic rim: bright top, dark bottom; dark inner line for depth.
   const rim = ctx.createLinearGradient(0, y, 0, y + h);
   rim.addColorStop(0, look.border[0]);
-  rim.addColorStop(1, look.border[1]);
+  rim.addColorStop(0.42, look.border[1]);
+  rim.addColorStop(0.78, '#47281c');
+  rim.addColorStop(1, look.border[0]);
   chamferPath(ctx, x + 1, y + 1, w - 2, h - 2, c);
   ctx.lineWidth = 2;
   ctx.strokeStyle = rim;
   ctx.stroke();
   chamferPath(ctx, x + 4, y + 4, w - 8, h - 8, Math.max(1, c - 2));
   ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.strokeStyle = 'rgba(244,187,110,0.24)';
   ctx.stroke();
 
   if (look.ornaments && w > 60 && h > 30) {
@@ -245,14 +247,14 @@ export function heading(scene: Phaser.Scene, x: number, y: number, text: string,
     fontStyle: 'bold',
     fontSize: `${size}px`,
     color: UI.goldBrightText,
-    stroke: '#1a1006',
-    strokeThickness: Math.max(2, Math.round(size / 9)),
+    stroke: '#140d0b',
+    strokeThickness: Math.max(2, Math.round(size / 20)),
   });
-  t.setShadow(0, 0, 'rgba(255,122,42,0.45)', Math.round(size / 3), false, true);
+  t.setShadow(0, 0, 'rgba(0,0,0,0.55)', Math.round(size / 8), false, true);
   const gradient = t.context.createLinearGradient(0, 0, 0, t.height);
-  gradient.addColorStop(0.15, '#fff1c4');
-  gradient.addColorStop(0.55, '#e3b45a');
-  gradient.addColorStop(1, '#9a6a22');
+  gradient.addColorStop(0.15, '#fff9e9');
+  gradient.addColorStop(0.55, '#ffe8bd');
+  gradient.addColorStop(1, '#c79155');
   t.setFill(gradient);
   return t;
 }
@@ -339,10 +341,10 @@ export function makeButton(
   const size = Math.round(Math.min(Math.max(h * 0.42, UI.size.small), UI.size.heading + 4));
   const t = scene.add
     .text(0, 0, text, {
-      fontFamily: style === 'primary' ? UI.headingFont : UI.bodyFont,
+      fontFamily: UI.bodyFont,
       fontStyle: 'bold',
       fontSize: `${size}px`,
-      color: style === 'primary' ? '#fff1c4' : UI.text,
+      color: UI.text,
       stroke: '#120a04',
       strokeThickness: style === 'primary' ? 3 : 0,
     })
@@ -463,7 +465,7 @@ export function pinToScreen<T extends Phaser.GameObjects.GameObject>(obj: T, dep
 /** Procedural icons for square icon buttons (gold line art like the full screen toggle). */
 export type IconName = 'pause' | 'talents';
 
-const ICON_GOLD = 0xf3d58a;
+const ICON_GOLD = 0xffe4a4;
 const ICON_GOLD_HOVER = 0xfff0c0;
 
 /** Draws `icon` centred at (0, 0) into `g`, sized for a `size` px button. */
@@ -505,4 +507,41 @@ export function makeIconButton(scene: Phaser.Scene, x: number, y: number, size: 
   drawIcon(g, icon, size);
   bg.on('pointerover', () => drawIcon(g, icon, size, ICON_GOLD_HOVER)).on('pointerout', () => drawIcon(g, icon, size));
   return button;
+}
+
+/** Round bronze settings for combat actions. Same padding as rectangular frames for input. */
+export function actionFrameTexture(scene: Phaser.Scene, size: number, variant: 'secondary' | 'secondaryHover' | 'danger' = 'secondary'): string {
+  const key = `action:${variant}:${size}`;
+  if (scene.textures.exists(key)) return key;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size + 2 * FRAME_PAD;
+  const ctx = canvas.getContext('2d')!;
+  const r = size / 2;
+  const look = LOOKS[variant];
+  ctx.translate(r + FRAME_PAD, r + FRAME_PAD);
+  const rim = ctx.createLinearGradient(0, -r, 0, r);
+  rim.addColorStop(0, look.border[0]);
+  rim.addColorStop(0.45, look.border[1]);
+  rim.addColorStop(0.8, '#3c2014');
+  rim.addColorStop(1, look.border[0]);
+  const body = ctx.createRadialGradient(0, -r / 3, 0, 0, 0, r);
+  body.addColorStop(0, look.top);
+  body.addColorStop(1, look.bottom);
+  ctx.shadowColor = '#000';
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+  ctx.fillStyle = body;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = rim;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 4, 0, Math.PI * 2);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = look.border[1];
+  ctx.stroke();
+  scene.textures.addCanvas(key, canvas);
+  return key;
 }

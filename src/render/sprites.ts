@@ -17,6 +17,7 @@ export interface AnimDef {
 type SpriteSet = Partial<Record<string, AnimDef>>;
 
 export const SPRITE_SETS = manifest.characters as Record<string, SpriteSet>;
+export const SIT_SCALE = manifest.sitScale;
 export const FRAME_SIZE = manifest.frameSize;
 export const ORIGIN_Y = manifest.originY / manifest.frameSize;
 

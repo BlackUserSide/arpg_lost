@@ -73,12 +73,12 @@ export function buildCraftPanel(scene: Phaser.Scene, parent: Phaser.GameObjects.
     const leftW = Math.floor((area.w - pad * 3) * 0.46);
     itemBox = { x: area.x + pad, y: area.y + pad, w: leftW, h: area.h - pad * 2 };
     opsBox = { x: itemBox.x + leftW + pad, y: area.y + pad - 4, w: area.w - pad * 3 - leftW, h: area.h - pad * 2 + 4 };
-    parent.add(scene.add.rectangle(opsBox.x - pad / 2, area.y + area.h / 2, 1, area.h - pad * 4, 0x5a4320));
+    parent.add(scene.add.rectangle(opsBox.x - pad / 2, area.y + area.h / 2, 1, area.h - pad * 4, 0x426560));
   } else {
     const opsH = WALLET_H + 5 * 54;
     opsBox = { x: area.x + pad, y: area.y + area.h - pad - opsH, w: area.w - pad * 2, h: opsH };
     itemBox = { x: area.x + pad, y: area.y + pad, w: area.w - pad * 2, h: opsBox.y - 10 - area.y - pad };
-    parent.add(scene.add.rectangle(area.x + area.w / 2, opsBox.y - 5, area.w * 0.8, 1, 0x5a4320));
+    parent.add(scene.add.rectangle(area.x + area.w / 2, opsBox.y - 5, area.w * 0.8, 1, 0x426560));
   }
   buildItem(scene, parent, o, itemBox);
   buildOps(scene, parent, o, opsBox);
@@ -110,13 +110,13 @@ function buildItem(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o:
   const fixedLines = tooltip.lines.filter((l) => l.kind === 'unique' || l.kind === 'effect' || l.kind === 'cost');
   const isUnique = item.unique !== undefined;
   if (isUnique) {
-    parts.push(oneLine(label(scene, cx, y, upper(rarityLabel(tooltip.rarity)), 11, UI.muted).setOrigin(0.5, 0), box.w));
+    parts.push(oneLine(label(scene, cx, y, upper(rarityLabel(tooltip.rarity)), 12, '#b6c9c7').setOrigin(0.5, 0), box.w));
     y += 22;
   } else {
     const count = craftCount(item);
-    parts.push(oneLine(label(scene, cx, y, `${upper(rarityLabel(tooltip.rarity))}  ·  ${t('craft.count', { count })}`, 11, UI.muted).setOrigin(0.5, 0), box.w));
+    parts.push(oneLine(label(scene, cx, y, `${upper(rarityLabel(tooltip.rarity))}  ·  ${t('craft.count', { count })}`, 12, '#b6c9c7').setOrigin(0.5, 0), box.w));
     y += 16;
-    parts.push(oneLine(label(scene, cx, y, t('craft.growth'), 11, '#7a7262').setOrigin(0.5, 0), box.w));
+    parts.push(oneLine(label(scene, cx, y, t('craft.growth'), 12, '#a3b7b9').setOrigin(0.5, 0), box.w));
     y += 20;
   }
   for (const line of isUnique ? fixedLines : []) {
@@ -128,20 +128,21 @@ function buildItem(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o:
   const affixLines = tooltip.lines.filter((l) => l.kind === 'affix');
   const flashes: Phaser.GameObjects.Rectangle[] = [];
   if (affixLines.length === 0 && !isUnique) {
-    parts.push(label(scene, cx, y + 4, t('craft.noAffixes'), UI.size.small, UI.muted).setOrigin(0.5, 0));
+    parts.push(label(scene, cx, y + 4, t('craft.noAffixes'), UI.size.small, '#b6c9c7').setOrigin(0.5, 0));
     y += 28;
   }
   for (const line of affixLines) {
     const index = line.affixIndex ?? -1;
     const selected = index === o.affixIndex;
-    const text = label(scene, box.x + 8, y + 3, line.text, UI.size.small, selected ? UI.goldBrightText : '#8fb3ff', true).setWordWrapWidth(box.w - 16);
-    const detail = line.detail ? label(scene, box.x + 16, y + 3 + text.height, line.detail, 11, '#7a7262') : undefined;
-    const h = text.height + (detail ? detail.height : 0) + 6;
+    const text = label(scene, box.x + 8, y + 3, line.text, UI.size.small, selected ? '#baf6df' : '#b1cdff', true).setWordWrapWidth(box.w - 16);
+    const detail = line.detail && box.h >= 116 + affixLines.length * 41 ? label(scene, box.x + 16, y + 3 + text.height, line.detail, 12, '#a3b7b9') : undefined;
+    const h = Math.max(detail ? 38 : 31, text.height + (detail ? detail.height : 0) + 6);
+    if (!detail) text.setY(y + (h - text.height) / 2);
     // The whole line is the touch target (at least 30 px high for fingers).
     const hit = scene.add
-      .rectangle(box.x + box.w / 2, y + h / 2, box.w, Math.max(h, 30), selected ? 0xd9a94a : 0x000000, selected ? 0.16 : 0.001)
+      .rectangle(box.x + box.w / 2, y + h / 2, box.w, h, selected ? 0x24594e : 0x1f343e, selected ? 0.85 : 0.58)
       .setInteractive({ useHandCursor: true });
-    if (selected) hit.setStrokeStyle(1, 0xd9a94a, 0.8);
+    hit.setStrokeStyle(1, selected ? 0x82daca : 0x395054, 0.9);
     // Only a press that started on the line counts (a release left over from a button tap must not pick).
     let pressed = false;
     hit.on('pointerdown', () => (pressed = true)).on('pointerup', () => {
@@ -149,7 +150,7 @@ function buildItem(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o:
       pressed = false;
     });
     hit.on('pointerout', () => (pressed = false));
-    if (!selected) hit.on('pointerover', () => hit.setFillStyle(0xd9a94a, 0.07)).on('pointerout', () => hit.setFillStyle(0x000000, 0.001));
+    if (!selected) hit.on('pointerover', () => hit.setFillStyle(0x315351, 0.8)).on('pointerout', () => hit.setFillStyle(0x1f343e, 0.58));
     parts.push(hit, text);
     if (detail) parts.push(detail);
     if (o.flash?.lines.includes(index)) {
@@ -157,17 +158,17 @@ function buildItem(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o:
       parts.push(glow);
       flashes.push(glow);
     }
-    y += Math.max(h, 30) + 2;
+    y += h + 3;
   }
   if (affixLines.length > 0 && o.affixIndex === undefined) {
-    const hint = oneLine(label(scene, cx, y + 2, t('craft.affixHint'), 11, UI.goldText).setOrigin(0.5, 0), box.w);
+    const hint = oneLine(label(scene, cx, y + 2, t('craft.affixHint'), 12, UI.goldText).setOrigin(0.5, 0), box.w);
     parts.push(hint);
     y += 18;
   }
   const meta = tooltip.lines.find((l) => l.kind === 'meta');
   if (meta) {
     y += 4;
-    parts.push(oneLine(label(scene, cx, y, meta.text, 11, UI.muted).setOrigin(0.5, 0), box.w));
+    parts.push(oneLine(label(scene, cx, y, meta.text, 12, '#b6c9c7').setOrigin(0.5, 0), box.w));
     y += 16;
   }
 
@@ -221,7 +222,7 @@ function buildOps(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o: 
   const notCraftable = canCraft(o.profile, o.item, 'upgradeRarity', {}, o.data);
   if (notCraftable === 'notCraftable' || notCraftable === 'unknownBase') {
     parent.add(
-      label(scene, box.x + box.w / 2, top + (box.h - WALLET_H) / 2, craftReason(notCraftable, 'upgradeRarity', {}, wallet), UI.size.small, UI.muted)
+      label(scene, box.x + box.w / 2, top + (box.h - WALLET_H) / 2, craftReason(notCraftable, 'upgradeRarity', {}, wallet), UI.size.small, '#b6c9c7')
         .setOrigin(0.5)
         .setAlign('center')
         .setWordWrapWidth(box.w - 20),
@@ -236,21 +237,24 @@ function buildOps(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o: 
   const textW = box.x + box.w - textX;
   CRAFT_OPS.forEach((op, i) => {
     const rowY = top + i * rowH;
-    if (i > 0) parent.add(scene.add.rectangle(box.x + box.w / 2, rowY, box.w, 1, 0x2a2430));
+    if (i > 0) parent.add(scene.add.rectangle(box.x + box.w / 2, rowY, box.w, 1, 0x35494e));
     const args = AFFIX_OPS.has(op) && o.affixIndex !== undefined ? { index: o.affixIndex } : {};
     const cost = craftCost(o.item, op, o.data.crafting);
     const error = canCraft(o.profile, o.item, op, args, o.data);
     const button = makeButton(scene, box.x + buttonW / 2, rowY + rowH / 2, buttonW, buttonH, t(CRAFT_OP_NAME[op]), () => {
       if (!error) o.onCraft(op);
     }, error ? 'secondary' : 'primary');
-    if (error) button.setAlpha(0.5);
+    if (error) button.setAlpha(0.68);
     parent.add(button);
 
     // Effect, cost and (when unavailable) the reason, centred in the row.
-    const lines = error ? 3 : 2;
-    let y = rowY + rowH / 2 - (lines * 15) / 2;
-    parent.add(oneLine(label(scene, textX, y, craftEffect(op, o.item), 12, UI.muted), textW));
-    y += 15;
+    const effect = label(scene, textX, 0, craftEffect(op, o.item), 14, '#b6c9c7');
+    const tailH = error ? 32 : 16;
+    if (effect.width > textW && rowH - tailH >= 32) effect.setWordWrapWidth(textW);
+    if (effect.height > rowH - tailH || effect.width > textW) oneLine(effect.setWordWrapWidth(null), textW);
+    const topY = rowY + (rowH - effect.height - tailH) / 2;
+    parent.add(effect.setY(topY));
+    let y = topY + effect.height;
     let cx = textX;
     const costLine: Phaser.GameObjects.Text[] = [];
     for (const part of costParts(cost)) {
@@ -266,7 +270,7 @@ function buildOps(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, o: 
     if (error) {
       // Affix operations on an item without affixes: say so rather than asking to pick one.
       const reason = error === 'badIndex' && o.item.affixes.length === 0 ? t('craft.noAffixes') : craftReason(error, op, cost, wallet);
-      parent.add(oneLine(label(scene, textX, y, reason, 12, UI.danger), textW));
+      parent.add(oneLine(label(scene, textX, y, reason, 13, error === 'badIndex' ? '#e3c392' : '#ff968e'), textW));
     }
   });
 }
