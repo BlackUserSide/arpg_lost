@@ -15,7 +15,8 @@ export const progression: ProgressionRules = {
     warrior: [
       { after: 1, stat: 'life', kind: 'flat', value: 3 },
       { after: 1, stat: 'armour', kind: 'flat', value: 5 },
-      { after: 10, stat: 'damage', kind: 'flat', damageType: 'physical', tags: ['melee'], value: 1.5 },
+      { after: 10, stat: 'damage', kind: 'flat', damageType: 'physical', tags: ['melee'], value: 2 },
+      { after: 15, stat: 'damage', kind: 'flat', damageType: 'physical', tags: ['melee'], value: 3.5 },
     ],
   },
 };
