@@ -14,6 +14,16 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 }
 
 describe('settings store', () => {
+  it('resumes the tutorial and keeps completion independent of other settings', () => {
+    const storage = memoryStorage();
+    for (const tutorial of ['combat', 'loot', 'talents', 'next', 'done', 'start'] as const) {
+      saveSettings(storage, { language: 'uk', tutorial });
+      expect(loadSettings(storage)).toEqual({ language: 'uk', tutorial });
+    }
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ version: 1, settings: { language: 'uk', tutorial: 42 } }));
+    expect(loadSettings(storage)).toEqual({ language: 'uk' });
+  });
+
   it('is empty when nothing is stored', () => {
     expect(loadSettings(memoryStorage())).toEqual({});
   });

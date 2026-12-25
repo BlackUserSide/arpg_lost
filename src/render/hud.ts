@@ -474,6 +474,10 @@ export class Hud {
     return this.buttons;
   }
 
+  actionBounds(index: number): Pick<Slot, 'x' | 'y' | 'size'> | undefined {
+    return this.slots[index];
+  }
+
   /** Touch layout: top edge of the button cluster (screen px), so other controls stay clear of it. */
   touchClusterTop(): number {
     return this.clusterTop;

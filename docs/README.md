@@ -29,6 +29,7 @@ Read only the documents relevant to the current task.
 | Maps and enemies | design/maps.md, design/mobs.md |
 | Endgame | design/endgame.md |
 | UI and UX | design/ui-style.md, design/controls.md |
+| First-run tutorial | design/tutorial.md |
 | Art and assets | design/art.md |
 | Audio | design/sound.md |
 | Accounts | design/account.md |

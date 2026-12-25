@@ -7,8 +7,11 @@ import type { KeyValueStorage } from '../platform/platform';
 
 export const SETTINGS_KEY = 'arpg.settings';
 export const SETTINGS_VERSION = 1;
+const stages = ['start', 'combat', 'loot', 'talents', 'next', 'done'] as const;
+export type TutorialStage = typeof stages[number];
 
 export interface Settings {
+  tutorial?: TutorialStage;
   audio?: Partial<Record<'master' | 'music' | 'effects' | 'ambience', number>>;
   /** Manually chosen UI language (a locale code such as "uk"); absent = follow the browser / portal language. */
   language?: string;
@@ -30,6 +33,7 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     const file = JSON.parse(raw) as Partial<SettingsFile> | null;
     if (typeof file !== 'object' || file === null || typeof file.settings !== 'object' || file.settings === null) return {};
     const settings: Settings = { ...file.settings };
+    if (settings.tutorial !== undefined && !stages.includes(settings.tutorial)) delete settings.tutorial;
     if (settings.language !== undefined && typeof settings.language !== 'string') delete settings.language;
     if (settings.qa !== undefined && typeof settings.qa !== 'boolean') delete settings.qa;
     return settings;
