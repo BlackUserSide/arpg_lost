@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { getApp } from './app';
 import { phoneLayout } from '../data/controls';
 import { t } from '../i18n';
 import { BODY_FONT, HEADING_FONT } from './fonts';
@@ -299,6 +300,7 @@ function onPress(target: Phaser.GameObjects.GameObject, onClick: () => void): vo
     .on('pointerup', () => {
       if (!pressed) return;
       pressed = false;
+      getApp(target.scene).audio.play('click');
       onClick();
     });
 }

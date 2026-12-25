@@ -9,6 +9,11 @@ import type { LocaleTable } from '../types';
 
 export const pl: LocaleTable = {
   // ---- Shared ----
+  'sound.title': 'Dźwięk',
+  'sound.master': 'Głośność',
+  'sound.effects': 'Efekty',
+  'sound.music': 'Muzyka',
+  'sound.ambience': 'Otoczenie',
   'common.back': 'Wstecz',
   'common.cancel': 'Anuluj',
   'common.free': 'za darmo',
@@ -29,6 +34,11 @@ export const pl: LocaleTable = {
 
   // ---- Main menu ----
   'menu.play': 'Wejdź do lochu',
+  'chapter.clear': 'Oczyść',
+  'chapter.defend': 'Obrona',
+  'chapter.escort': 'Eskorta',
+  'chapter.boss': 'Boss',
+  'chapter.guard': 'Ochrona',
   'menu.mapN': 'Mapa {map}',
   'menu.maps': 'Mapy',
   'menu.mapsTitle': 'Wybierz mapę',
@@ -189,7 +199,7 @@ export const pl: LocaleTable = {
   'item.critChance': 'Szansa na trafienie krytyczne: {value}%',
   'item.armour': 'Pancerz: {value}',
   'item.energyShield': 'Tarcza energetyczna: {value}',
-  'item.levelLine': 'Poziom przedmiotu {level} · Wymaga poziomu {level}',
+  'item.levelLine': 'Poziom przedmiotu {level} · Wymaga poziomu {required}',
   'item.prefixShort': 'P',
   'item.suffixShort': 'S',
   'item.tierShort': 'T{tier}',

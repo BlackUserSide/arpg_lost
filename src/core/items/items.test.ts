@@ -43,6 +43,8 @@ const data: ItemsData = {
     stashSize: 3,
     overflow: { size: 2, rarities: ['unique', 'legendary'] },
     enforceLevelRequirement: true,
+    maxHeroLevel: 40,
+    maxItemLevelBonus: 3,
     arenaRewards: { killsPerItem: 10, maxItems: 2, wavesPerItemLevel: 2, maxBonusLevels: 3 },
     rareNameWords: { first: ['Grim'], second: ['Bane'] },
   },

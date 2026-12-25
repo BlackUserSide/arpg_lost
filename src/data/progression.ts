@@ -11,4 +11,11 @@ export const progression: ProgressionRules = {
   // No +resource per level (PROPOSAL): the resource sets each class's rhythm, and a flat +1/level stretched Energy
   // bursts by +48% at level 20 but Mana by +19% and only the Rage bank. Resource growth comes from gear and passives.
   perLevel: { life: 4 },
+  classBonuses: {
+    warrior: [
+      { after: 1, stat: 'life', kind: 'flat', value: 3 },
+      { after: 1, stat: 'armour', kind: 'flat', value: 5 },
+      { after: 10, stat: 'damage', kind: 'flat', damageType: 'physical', tags: ['melee'], value: 1.5 },
+    ],
+  },
 };

@@ -4,11 +4,14 @@ import { resolveLocale, setLocale, type Locale } from '../i18n';
 import type { Platform, PlatformUser } from '../platform/platform';
 import { loadProfile, saveProfile } from '../save/profileStore';
 import { loadSettings, saveSettings, type Settings } from '../save/settingsStore';
+import { Soundscape, readLevels, type Levels } from './audio';
 import { loadFonts } from './fonts';
 
 /** Session-wide state shared by scenes (stored in the game registry). */
 export interface App {
   readonly platform: Platform;
+  readonly audio: Soundscape;
+  setAudio(levels: Levels): void;
   user: PlatformUser | null;
   profile: Profile;
   settings: Settings;
@@ -58,6 +61,12 @@ export async function createApp(platform: Platform): Promise<App> {
   let loaded = loadProfile(platform.storage);
   const app: App = {
     platform,
+    audio: new Soundscape(settings),
+    setAudio: (levels) => {
+      app.settings = { ...app.settings, audio: { ...levels } };
+      app.audio.applyLevels(levels);
+      saveSettings(platform.storage, app.settings);
+    },
     user: await platform.getUser(),
     profile: loaded.profile,
     settings,
@@ -71,6 +80,7 @@ export async function createApp(platform: Platform): Promise<App> {
       loaded = loadProfile(platform.storage);
       app.profile = loaded.profile;
       app.settings = loadSettings(platform.storage);
+      app.audio.applyLevels(readLevels(app.settings));
       await applySettings(platform, app.settings);
     },
     setLanguage: async (locale) => {

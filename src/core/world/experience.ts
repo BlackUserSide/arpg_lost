@@ -28,7 +28,7 @@ function levelUpPools(classDef: ClassDef, player: PlayerState): void {
 
 /** Permanent modifiers = loadout (gear, passives) + level stats. */
 function rebuildModifiers(player: PlayerState, rules: ProgressionRules): void {
-  player.levelModifiers = levelModifiers(player.level, rules);
+  player.levelModifiers = levelModifiers(player.level, rules, player.classId);
   player.modifiers = [...player.gearModifiers, ...player.levelModifiers];
 }
 

@@ -111,3 +111,16 @@ describe('item text', () => {
     expect(describeItem(rare, itemsData).lines[1]!.text).toBe('+12 життя');
   });
 });
+
+it('distinguishes generation level and required level in every locale', () => {
+  const item: Item = { id: 'test', baseId: 'iron_cap', level: 23, requiredLevel: 20, rarity: 'normal', name: '', affixes: [] };
+  try {
+    for (const locale of ['en', 'uk', 'de', 'pl'] as const) {
+      setLocale(locale);
+      const meta = describeItem(item, itemsData).lines.find(l => l.kind === 'meta');
+      expect(meta?.text).toMatch(/23.*20/);
+    }
+  } finally {
+    setLocale('en');
+  }
+});

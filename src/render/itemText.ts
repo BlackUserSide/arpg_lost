@@ -1,4 +1,5 @@
 import { tierOf, uniqueDefOf } from '../core/items/generate';
+import { requiredHeroLevel } from '../core/items/equipment';
 import type { AffixDef, Item, ItemsData, StatLine, ValueRange } from '../core/items/types';
 import type { Modifier } from '../core/stats/types';
 import { content } from '../data';
@@ -92,7 +93,7 @@ export function describeItem(item: Item, data: ItemsData, resourceId?: string): 
     for (const text of uniqueEffectLines(unique, content, resourceId)) lines.push({ text, kind: 'effect' });
     for (const text of formatModifiers(unique.costs ?? [], resourceId)) lines.push({ text: t('item.cost', { text }), kind: 'cost' });
   }
-  lines.push({ text: t('item.levelLine', { level: item.level }), kind: 'meta' });
+  lines.push({ text: t('item.levelLine', { level: item.level, required: requiredHeroLevel(item, data) }), kind: 'meta' });
   const title = itemName(item);
   // Base type under a rare's or a unique's own name (not under a unique id without text, which shows the base).
   const subtitle = base && (item.rarity === 'rare' || item.unique) && title !== baseName(base.id) ? baseName(base.id) : undefined;

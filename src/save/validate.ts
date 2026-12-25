@@ -1,3 +1,4 @@
+import { requiredWins } from '../core/run/chapters';
 import { craftCount } from '../core/items/craft';
 import { canEquip, type Equipment } from '../core/items/equipment';
 import { hasAffixRules, salvageValue, tierOf, uniqueTierAt } from '../core/items/generate';
@@ -192,7 +193,14 @@ function normalizeSkills(raw: unknown, rules: SkillLevelRules): Record<string, S
  */
 function normalizeMaps(raw: unknown, check: MapValidation): MapProgress {
   const record = isRecord(raw) ? raw : {};
-  return { ...record, unlocked: clamp(wholeAtLeast(record.unlocked, 1, 1), 1, Math.max(1, check.maxLinearMap)) };
+  const unlocked = clamp(wholeAtLeast(record.unlocked, 1, 1), 1, Math.max(1, check.maxLinearMap));
+  const maps: MapProgress = { ...record, unlocked };
+  const p = record.chapter;
+  if (isRecord(p) && p.target === unlocked) {
+    maps.chapter = { target: unlocked, wins: Math.min(requiredWins(unlocked), wholeAtLeast(p.wins, 0, 0)),
+      timeouts: Math.min(2, wholeAtLeast(p.timeouts, 0, 0)), complete: unlocked === 40 && p.complete === true };
+  } else delete maps.chapter;
+  return maps;
 }
 
 /** Fills a partial or malformed allocation with defaults (missing / non-array fields become empty). */
@@ -333,6 +341,10 @@ export function normalizeItem(item: Item, data: ItemsData): Item {
   delete rest.crafts;
   const base = data.bases[item.baseId];
   const level = wholeAtLeast(raw.level, 1, 1);
+  const required = raw.requiredLevel;
+  if (!isFiniteNumber(required) || !Number.isInteger(required) || required < Math.max(1, level - data.rules.maxItemLevelBonus) || required > level) {
+    delete rest.requiredLevel;
+  }
   const rawAffixes = Array.isArray(raw.affixes) ? (raw.affixes as unknown[]) : [];
   const unique =
     'unique' in item && (raw.rarity === 'unique' || raw.rarity === 'legendary' || !RARITIES.includes(raw.rarity as Rarity))

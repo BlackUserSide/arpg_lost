@@ -1,4 +1,5 @@
 // End-of-run rewards (docs/design/maps.md «Нагорода»), map ladder, and finishRun on the real game data.
+import { canEquip } from '../items/equipment';
 import { describe, expect, it } from 'vitest';
 import { content } from '../../data/index';
 import { itemsData } from '../../data/items';
@@ -55,6 +56,7 @@ describe('reward planning', () => {
   it('chest: more and better items the more time is left; item level = map + boss + speed, never above map + 3', () => {
     // The boss was killed: the first chest item has the boss unique weight multiplier.
     expect(planRunRewards(won(0.1), rules)).toEqual({
+      mapLevel: 10,
       items: [{ itemLevel: 11, luck: 0, uniqueWeightMultiplier: 3 }, { itemLevel: 11, luck: 0 }],
       shards: 6,
       essence: 0.9,
@@ -72,9 +74,9 @@ describe('reward planning', () => {
 
   it('consolation: shards per room cleared, +1 map-level item if the boss room was reached, elite essence only', () => {
     const fail = { won: false, mapLevel: 7, timeLeftFraction: 0.6, roomsCleared: 2, reachedBossRoom: false, elitesKilled: 3, bossKilled: false };
-    expect(planRunRewards(fail, rules)).toEqual({ items: [], shards: 4, essence: 0.3 });
-    expect(planRunRewards({ ...fail, roomsCleared: 3, reachedBossRoom: true }, rules)).toEqual({ items: [{ itemLevel: 7, luck: 0 }], shards: 6, essence: 0.3 });
-    expect(planRunRewards({ ...fail, roomsCleared: 0, elitesKilled: 0 }, rules)).toEqual({ items: [], shards: 0, essence: 0 });
+    expect(planRunRewards(fail, rules)).toEqual({ mapLevel: 7, items: [], shards: 4, essence: 0.3 });
+    expect(planRunRewards({ ...fail, roomsCleared: 3, reachedBossRoom: true }, rules)).toEqual({ mapLevel: 7, items: [{ itemLevel: 7, luck: 0 }], shards: 6, essence: 0.3 });
+    expect(planRunRewards({ ...fail, roomsCleared: 0, elitesKilled: 0 }, rules)).toEqual({ mapLevel: 7, items: [], shards: 0, essence: 0 });
   });
 
   it('essence: 0.1 per elite + 0.5 per boss, without float noise; fractions accumulate on the profile', () => {
@@ -150,7 +152,7 @@ describe('uniques and legendaries in the chest', () => {
     const profile = createProfile();
     const got = grantRunRewards(profile, createRng(42), plan, withLegend);
     expect(got.items.map((i) => i.id)).toEqual(['i1', 'i2', 'i3']);
-    expect(got.items[2]).toMatchObject({ rarity: 'legendary', level: 31, baseId: 'amber_amulet', unique: { id: 'test_legend' } });
+    expect(got.items[2]).toMatchObject({ rarity: 'legendary', level: 31, requiredLevel: 30, baseId: 'amber_amulet', unique: { id: 'test_legend' } });
     expect(got.legendaryId).toBe('i3');
     const without = grantRunRewards(createProfile(), createRng(42), { ...base, legendary: { itemLevel: 31, chance: 0 } }, withLegend);
     expect(without.items).toEqual(got.items.slice(0, 2));
@@ -296,7 +298,7 @@ describe('finishRun', () => {
     run.status = 'failed';
     run.failReason = 'death';
     const summary = finishRun(profile, character.id, run, { maps: mapsData, items: itemsData, classes: content.classes, supports: supportsData })!;
-    expect(summary.plan).toEqual({ items: [{ itemLevel: 3, luck: 0 }], shards: 6, essence: essenceFor(run.elitesKilled, false, mapsData.rewards) });
+    expect(summary.plan).toEqual({ mapLevel: 3, items: [{ itemLevel: 3, luck: 0 }], shards: 6, essence: essenceFor(run.elitesKilled, false, mapsData.rewards) });
     expect(summary.rewards.items.map((i) => i.level)).toEqual([3]);
     expect(summary.supports).toBeUndefined();
     expect(character.supports).toEqual([]);
@@ -317,7 +319,7 @@ describe('finishRun', () => {
     run.world.supportDrops.push({ defId: Object.keys(supportsData.supports)[0]!, tier: 1 });
     const summary = finishRun(profile, character.id, run, { maps: mapsData, items: itemsData, classes: content.classes, supports: supportsData })!;
     expect(run).toMatchObject({ status: 'failed', failReason: 'abandoned', recorded: true });
-    expect(summary.plan).toEqual({ items: [], shards: 0, essence: 0 });
+    expect(summary.plan).toEqual({ mapLevel: 1, items: [], shards: 0, essence: 0 });
     expect(summary.supports).toBeUndefined();
     expect(character.stats.deaths).toBe(0);
   });
@@ -327,7 +329,7 @@ describe('unique weapons for the run hero, stash overflow (designer decisions 20
   const onlyUniques = (d: ItemsData): ItemsData => ({ ...d, rules: { ...d.rules, rarityWeights: { normal: 0, magic: 0, rare: 0, unique: 1 } } });
   // Weapon bases only: every chest item is a weapon, and only weapon uniques can be picked.
   const weaponsOnly = (d: ItemsData): ItemsData => ({ ...d, bases: Object.fromEntries(Object.entries(d.bases).filter(([, b]) => b.slot === 'weapon')) });
-  const chest = (count: number, itemLevel = 30): RewardPlan => ({ items: Array.from({ length: count }, () => ({ itemLevel, luck: 0 })), shards: 2, essence: 0 });
+  const chest = (count: number, itemLevel = 30): RewardPlan => ({ mapLevel: itemLevel, items: Array.from({ length: count }, () => ({ itemLevel, luck: 0 })), shards: 2, essence: 0 });
 
   it('a unique weapon in the chest is always of the hero weapon type; without a type any class weapon drops', () => {
     const items = onlyUniques(weaponsOnly(itemsData));
@@ -382,4 +384,23 @@ describe('unique weapons for the run hero, stash overflow (designer decisions 20
     expect(profile.stash.overflow.map((i) => i.id)).toEqual(summary.rewards.items.slice(2).map((i) => i.id));
     expect(summary.rewards.overflowIds).toEqual(summary.rewards.items.slice(2).map((i) => i.id));
   });
+});
+
+it('uses the map level for all timed chest items, including legendary drops', () => {
+  for (let level = 1; level <= content.progression.maxLevel; level++) {
+    for (const [bonus, fraction] of [0, 0.2, 0.4].entries()) {
+      const plan = planRunRewards(won(fraction, { mapLevel: level }), mapsData.rewards);
+      const forced = plan.legendary ? { ...plan, legendary: { ...plan.legendary, chance: 1 } } : plan;
+      const loot = grantRunRewards(createProfile(), createRng(level), forced, itemsData);
+      expect(loot.items.length).toBe(2 + bonus + Number(level >= 30));
+      for (const item of loot.items) {
+        expect(item).toMatchObject({ level: level + bonus + 1, requiredLevel: level });
+        const base = itemsData.bases[item.baseId]!;
+        const slot = base.slot === 'ring' ? 'ring1' : base.slot;
+        const weaponType = base.weapon?.type ?? 'sword';
+        expect(canEquip(item, slot, { level, weaponType }, itemsData)).toBeNull();
+        expect(canEquip(item, slot, { level: level - 1, weaponType }, itemsData)).toBe('level');
+      }
+    }
+  }
 });

@@ -1,3 +1,4 @@
+import { chaptersEnabled } from '../experiment';
 import { createAllocation } from '../core/passives/allocation';
 import { createProfile, type Profile } from '../core/progression/profile';
 import type { KeyValueStorage } from '../platform/platform';
@@ -11,7 +12,7 @@ export type { MapValidation, SaveValidation } from './validate';
 // Every save is signed ({data, sig}, see integrity.ts) and written twice: the save and its backup (the last honest
 // save). Loading: signature check → migrations → validation (validate.ts); signing happens on every write.
 
-export const SAVE_KEY = 'arpg.profile';
+export const SAVE_KEY = chaptersEnabled ? 'arpg.chapters.profile' : 'arpg.profile';
 export const SAVE_VERSION = 8;
 
 interface SaveFile {

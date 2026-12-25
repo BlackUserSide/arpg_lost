@@ -7,6 +7,11 @@ import type { Message } from '../types';
 
 export const en = {
   // ---- Shared ----
+  'sound.title': 'Sound',
+  'sound.master': 'Master',
+  'sound.effects': 'Effects',
+  'sound.music': 'Music',
+  'sound.ambience': 'Ambience',
   'common.back': 'Back',
   'common.cancel': 'Cancel',
   'common.free': 'free',
@@ -27,6 +32,11 @@ export const en = {
 
   // ---- Main menu ----
   'menu.play': 'Enter the dungeon',
+  'chapter.clear': 'Clear',
+  'chapter.defend': 'Defend',
+  'chapter.escort': 'Escort',
+  'chapter.boss': 'Boss',
+  'chapter.guard': 'Guard',
   'menu.mapN': 'Map {map}',
   'menu.maps': 'Maps',
   'menu.mapsTitle': 'Choose a map',
@@ -187,7 +197,7 @@ export const en = {
   'item.critChance': 'Critical Strike Chance: {value}%',
   'item.armour': 'Armour: {value}',
   'item.energyShield': 'Energy Shield: {value}',
-  'item.levelLine': 'Item level {level} · Requires level {level}',
+  'item.levelLine': 'Item level {level} · Requires level {required}',
   'item.prefixShort': 'P',
   'item.suffixShort': 'S',
   'item.tierShort': 'T{tier}',

@@ -31,7 +31,9 @@ async function boot(): Promise<void> {
   const app = await createApp(platform);
   preloaderAppReady();
 
+  app.audio.install();
   const game = new Phaser.Game({
+    audio: { noAudio: true }, // Soundscape owns the Web Audio context.
     type: Phaser.AUTO,
     parent: 'game',
     backgroundColor: '#0b0a0e',
@@ -43,6 +45,7 @@ async function boot(): Promise<void> {
     callbacks: { preBoot: (g) => g.registry.set(APP_KEY, app) },
   });
 
+  game.events.once(Phaser.Core.Events.DESTROY, () => app.audio.destroy());
   keepViewportFit(game);
   // Phones play in landscape only: a cover asks to turn the phone while it is held upright.
   installOrientationGate(game);

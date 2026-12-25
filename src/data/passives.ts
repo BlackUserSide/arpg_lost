@@ -1,3 +1,4 @@
+import { chaptersEnabled, earlyCold } from '../experiment';
 import type { PassiveMechanic, PassiveNodeDef, PassiveNodePos, PassiveNodeType, PassiveTreeData, SpecBranchDef } from '../core/passives/types';
 import type { Modifier, StatId, Tag } from '../core/stats/types';
 
@@ -433,6 +434,7 @@ const specDefs: SpecSpec[] = [
     nodes: {
       entry: {
         mechanics: [
+          ...(earlyCold ? [{ kind: 'skillParams', skillIds: ['wand_bolt'], addOnHit: [{ status: 'slow', duration: 2, magnitude: 0.2 }] } as const] : []),
           { kind: 'freezeSlowed', skillIds: ['frost_nova'], duration: 1, bossDuration: 0.3 },
           // Only the nova's slow is extended (the design says "сповільнення нови"), not the freeze.
           { kind: 'skillParams', skillIds: ['frost_nova'], statusDurations: [{ status: 'slow', increased: 0.4 }] },
@@ -445,7 +447,7 @@ const specDefs: SpecSpec[] = [
         ],
       },
       a1: { modifiers: [inc('freezeDuration', 0.5)] },
-      a2: { mechanics: [{ kind: 'skillParams', skillIds: ['wand_bolt'], addOnHit: [{ status: 'slow', duration: 2, magnitude: 0.2 }] }] },
+      a2: { mechanics: [{ kind: 'skillParams', skillIds: ['wand_bolt'], addOnHit: [{ status: 'slow', duration: earlyCold ? 3 : 2, magnitude: earlyCold ? 0.3 : 0.2 }] }] },
       b1: { modifiers: [dmg(0.2, 'cold'), inc('energyShield', 0.1)] },
       b2: {
         mechanics: [
@@ -491,7 +493,7 @@ export const passiveTree: PassiveTreeData = {
   nodes: Object.fromEntries([...wheel, ...specNodes].map((n) => [n.id, n])),
   edges: [...wheelEdges, ...specEdges],
   specs,
-  points: { perLevel: 1, specMilestones: [6, 14, 22, 30, 40] },
+  points: { perLevel: 1, specMilestones: chaptersEnabled ? [6, 14, 22, 28, 36] : [6, 14, 22, 30, 40] },
   respec: {
     currency: 'shards',
     freeBelowLevel: 10,

@@ -8,6 +8,15 @@ export type Equipment = Partial<Record<EquipSlot, Item>>;
 
 export type EquipError = 'wrong-slot' | 'level' | 'weapon-type' | 'unknown-base' | 'unique-duplicate';
 
+/** Item level still controls bases and affix tiers, including during crafting. */
+export function requiredHeroLevel(item: Item, data: ItemsData): number {
+  return Math.min(item.requiredLevel ?? item.level, data.rules.maxHeroLevel);
+}
+
+export function levelTooLow(item: Item, level: number, data: ItemsData): boolean {
+  return data.rules.enforceLevelRequirement && level < requiredHeroLevel(item, data);
+}
+
 export function slotOf(item: Item, data: ItemsData): Slot | undefined {
   return data.bases[item.baseId]?.slot;
 }
@@ -44,8 +53,7 @@ export function canEquip(
   if (!base) return 'unknown-base';
   const allowed: readonly EquipSlot[] = base.slot === 'ring' ? ['ring1', 'ring2'] : [base.slot];
   if (!allowed.includes(target)) return 'wrong-slot';
-  // Requirement ≈ item level (docs/design/items.md).
-  if (data.rules.enforceLevelRequirement && item.level > character.level) return 'level';
+  if (levelTooLow(item, character.level, data)) return 'level';
   if (base.weapon && base.weapon.type !== character.weaponType) return 'weapon-type';
   const uniqueId = item.unique?.id;
   if (uniqueId !== undefined && character.equipment) {

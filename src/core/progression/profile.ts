@@ -51,6 +51,7 @@ export interface CharacterRecord {
  * (docs/design/endgame.md) will be a separate field.
  */
 export interface MapProgress {
+  chapter?: { target: number; wins: number; timeouts: number; complete: boolean };
   unlocked: number;
 }
 

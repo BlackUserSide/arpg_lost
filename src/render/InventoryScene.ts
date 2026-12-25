@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { applyCraft, ESSENCE_CURRENCY, type CraftData, type CraftOp } from '../core/items/craft';
-import { equippedWeapon } from '../core/items/equipment';
+import { equippedWeapon, levelTooLow, requiredHeroLevel } from '../core/items/equipment';
 import { claimOverflow, equipFromStash, fillStashFromOverflow, salvageFromStash, SALVAGE_CURRENCY, unequipToStash, type InventoryError } from '../core/items/inventory';
 import type { EquipSlot, Item } from '../core/items/types';
 import { heroMechanics, heroModifiers } from '../core/progression/hero';
@@ -419,10 +419,10 @@ export class InventoryScene extends Phaser.Scene {
     this.root.add(card);
     const base = itemsData.bases[item.baseId];
     // Items above the hero's level are dimmed and show the required level.
-    const tooHigh = item.level > (this.character?.level ?? 1);
+    const tooHigh = levelTooLow(item, this.character?.level ?? 1, itemsData);
     if (base && item.rarity === 'legendary') this.root.add(legendaryGlow(this, x, y, size - 10));
     if (base) this.root.add(this.add.image(x, y, itemIcon(this, base, item.rarity)).setDisplaySize(size - 10, size - 10).setAlpha(tooHigh ? 0.4 : 1));
-    if (tooHigh) this.root.add(label(this, x - size / 2 + 4, y + size / 2 - 16, String(item.level), 11, UI.danger, true).setStroke('#000', 3));
+    if (tooHigh) this.root.add(label(this, x - size / 2 + 4, y + size / 2 - 16, String(requiredHeroLevel(item, itemsData)), 11, UI.danger, true).setStroke('#000', 3));
     this.markItem(item, x, y, size, selected);
   }
 
@@ -505,7 +505,7 @@ export class InventoryScene extends Phaser.Scene {
     lifeRegen: string;
   } {
     const classDef = getClass(content, character.classId);
-    const levelMods = levelModifiers(character.level, content.progression);
+    const levelMods = levelModifiers(character.level, content.progression, character.classId);
     const mods = [...heroModifiers(character, itemsData, passiveTree), ...levelMods];
     const mechanics = heroMechanics(character, passiveTree, itemsData);
     const source: StatSource = { baseStats: classDef.baseStats, modifiers: mods, levelModifiers: levelMods, mechanics };
@@ -539,7 +539,7 @@ export class InventoryScene extends Phaser.Scene {
 
   private buildStats(character: CharacterRecord, x: number, y: number, w: number): void {
     const classDef = getClass(content, character.classId);
-    const levelMods = levelModifiers(character.level, content.progression);
+    const levelMods = levelModifiers(character.level, content.progression, character.classId);
     const mods = [...heroModifiers(character, itemsData, passiveTree), ...levelMods];
     const mechanics = heroMechanics(character, passiveTree, itemsData);
     // Keystones (Blood Magic, Crystal Shell, ...) change derived stats; core owns that math.
@@ -649,6 +649,7 @@ export class InventoryScene extends Phaser.Scene {
       return;
     }
     this.app.save();
+    this.app.audio.play('craft');
     const crafted = result.item;
     const lines = op === 'rerollAffix' || op === 'rerollValues' ? (index === undefined ? [] : [index]) : changedAffixes(item.affixes, crafted.affixes);
     this.craftFlash = { lines, title: crafted.rarity !== item.rarity, spent: result.cost };
@@ -739,7 +740,7 @@ export class InventoryScene extends Phaser.Scene {
           y += phone ? 3 : 10;
         }
         lastKind = line.kind;
-        const tooHigh = line.kind === 'meta' && item.level > (this.character?.level ?? 1);
+        const tooHigh = line.kind === 'meta' && levelTooLow(item, this.character?.level ?? 1, itemsData);
         const tone = tooHigh ? UI.danger : line.kind === 'meta' ? UI.muted : (LINE_TONE[line.kind] ?? UI.text);
         const bold = line.kind === 'affix' || line.kind === 'unique' || line.kind === 'effect';
         const text = label(this, linesX, y, line.text, line.kind === 'meta' ? 13 : phone ? 14 : 16, tone, bold).setWordWrapWidth(linesW);
@@ -891,6 +892,7 @@ export class InventoryScene extends Phaser.Scene {
     } else {
       this.message = '';
       this.selection = undefined;
+      this.app.audio.play('coin', 0.7, 0.8);
       this.app.save();
     }
     this.build();
