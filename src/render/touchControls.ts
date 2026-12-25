@@ -50,6 +50,10 @@ interface Press {
   cancel: boolean;
 }
 
+function insideButton(button: TouchButton, x: number, y: number): boolean {
+  return Math.hypot(x - button.x, y - button.y) <= button.r;
+}
+
 /** A skill button let go: `dir` is the drag on screen (direction and length) for manual aim, undefined for a tap. */
 export interface SkillRelease {
   /** HUD slot: 1..3 = skills. */
@@ -204,7 +208,7 @@ export class TouchControls {
     press.x = pointer.x;
     press.y = pointer.y;
     if (press.button.slot === 0) return;
-    const onButton = Math.hypot(press.x - press.button.x, press.y - press.button.y) <= press.button.r;
+    const onButton = insideButton(press.button, press.x, press.y);
     if (!press.dragging && !onButton && Math.hypot(press.x - press.startX, press.y - press.startY) >= this.tuning.aimDragThreshold) press.dragging = true;
     if (!press.dragging) return;
     const cancel = onButton;
@@ -223,6 +227,8 @@ export class TouchControls {
     this.onButtonState(slot, 'idle');
     // A cancelled touch (Phaser reports touchcancel as a pointer up) is dropped like a cancelled aim.
     if (!this.enabled || slot === 0 || press.cancel || pointer.wasCanceled) return;
+    // Touchend can carry a return to the button without a final move. Keep the last preview for other releases.
+    if (press.dragging && insideButton(press.button, pointer.x, pointer.y)) return;
     this.releases.push({ slot, dir: press.dragging ? vec(press.x - press.startX, press.y - press.startY) : undefined });
   }
 
