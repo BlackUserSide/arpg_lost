@@ -6,6 +6,24 @@ import type { Message } from '../types';
 // gains an id without text here. Terms: docs/i18n-glossary.md.
 
 export const en = {
+  'guide.rage': 'Land basic attacks to build Rage for your skills.',
+  'guide.title': 'First steps',
+  'guide.skip': 'Skip',
+  'guide.finish': 'Finish',
+  'guide.create': 'Choose your style. A warrior fights up close, a ranger shoots from afar and a mage casts spells. Pick a class and name your hero.',
+  'guide.enter': 'Defeat each wave and follow the open doors. The clock starts when you move.',
+  'guide.move.keys': 'Move with WASD to start.',
+  'guide.move.touch': 'Drag on the left to move and start.',
+  'guide.attack.keys': 'Aim with the mouse. Hold the left button to attack.',
+  'guide.attack.touch': 'Hold the large attack button on the right to auto-aim.',
+  'guide.skill.keys': 'Right-click to use your first skill.',
+  'guide.skill.touch': 'Tap your first skill or drag to aim.',
+  'guide.dodge.keys': 'Aim at open ground and press {key} to reposition.',
+  'guide.dodge.touch': 'Drag the movement skill toward open ground and release.',
+  'guide.door': 'Clear the room, then walk through the open door.',
+  'guide.loot': 'Rewards go to your stash. Select an item to compare it with your gear, then equip it if it suits your hero.',
+  'guide.talents': 'You have talent points. Select a connected node in the tree and confirm to unlock its bonus.',
+  'guide.next': 'Enter the dungeon again to progress. Once more maps unlock, you can replay earlier ones. Use ? in camp to repeat this guide.',
   // ---- Shared ----
   'sound.title': 'Sound',
   'sound.master': 'Master',

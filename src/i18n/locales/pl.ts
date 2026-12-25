@@ -8,6 +8,24 @@ import type { LocaleTable } from '../types';
 // Rare item names are "noun + genitive noun" ({second} {first}: "Korona Krwi"), so no gender agreement is needed.
 
 export const pl: LocaleTable = {
+  'guide.rage': 'Trafiaj atakiem podstawowym, by zdobyć furię na umiejętności.',
+  'guide.title': 'Pierwsze kroki',
+  'guide.skip': 'Pomiń',
+  'guide.finish': 'Zakończ',
+  'guide.create': 'Wojownik walczy z bliska, łowca strzela z daleka, a mag rzuca zaklęcia. Wybierz klasę i nadaj imię bohaterowi.',
+  'guide.enter': 'Pokonuj fale wrogów i przechodź przez otwarte drzwi. Czas ruszy, gdy się poruszysz.',
+  'guide.move.keys': 'Rusz za pomocą WASD.',
+  'guide.move.touch': 'Przeciągnij po lewej, aby ruszyć.',
+  'guide.attack.keys': 'Celuj myszą i przytrzymaj lewy przycisk.',
+  'guide.attack.touch': 'Przytrzymaj duży przycisk ataku po prawej, by celować automatycznie.',
+  'guide.skill.keys': 'Użyj pierwszej umiejętności prawym przyciskiem myszy.',
+  'guide.skill.touch': 'Dotknij pierwszej umiejętności lub przeciągnij, by celować.',
+  'guide.dodge.keys': 'Celuj w wolne miejsce i naciśnij {key}, aby wykonać unik.',
+  'guide.dodge.touch': 'Przeciągnij umiejętność ruchu na wolne miejsce i puść.',
+  'guide.door': 'Pokonaj wrogów i przejdź przez otwarte drzwi.',
+  'guide.loot': 'Nagrody trafiają do schowka. Wybierz przedmiot, porównaj z wyposażeniem i załóż, jeśli pasuje.',
+  'guide.talents': 'Masz punkty talentów. Wybierz połączony węzeł i potwierdź, aby otrzymać premię.',
+  'guide.next': 'Wróć do lochu. Po odblokowaniu kolejnych map możesz wracać na poprzednie. Przycisk ? w obozie powtarza samouczek.',
   // ---- Shared ----
   'sound.title': 'Dźwięk',
   'sound.master': 'Głośność',

@@ -35,6 +35,7 @@ import { mapsData } from '../data/maps';
 import { content } from '../data';
 import { passiveTree } from '../data/passives';
 import { getApp } from './app';
+import { combatHint, setStage, type Lesson } from './tutorial';
 import { combatAudio } from './combatAudio';
 import { soundButton } from './soundPanel';
 import { CombatFx, STUN_BAR_FLASH, statusLook } from './combatFx';
@@ -381,6 +382,37 @@ export class RunScene extends Phaser.Scene {
   private runHud!: RunHud;
   private overlay: Phaser.GameObjects.GameObject[] | undefined;
   private paused = false;
+  private lesson: Lesson | undefined;
+  private hint: Phaser.GameObjects.Container | undefined;
+  private needsRage = false;
+
+  private needsBasicHits(): boolean {
+    if (this.classId !== 'warrior' || (this.lesson !== 'skill' && this.lesson !== 'dodge')) return false;
+    const player = this.world.player;
+    const skill = player.actions.skills[this.lesson === 'skill' ? 0 : 1];
+    return !!skill && !canAfford(player, skill);
+  }
+
+  private teach(lesson?: Lesson): void {
+    this.hint?.destroy();
+    this.hint = undefined;
+    this.lesson = lesson;
+    if (!lesson) return;
+    const mobility = this.world.player.actions.skills.findIndex(s => s.delivery.kind === 'dash' || s.delivery.kind === 'teleport');
+    this.needsRage = this.needsBasicHits();
+    this.hint = combatHint(this, this.needsRage ? 'rage' : lesson, this.touch, mobility === 1 ? 'Q' : 'E', () => {
+      setStage(getApp(this), 'done');
+      const waiting = this.lesson === 'move';
+      this.teach();
+      if (waiting) this.setGameplay(true);
+    });
+    const index = this.needsRage || lesson === 'attack' ? 0 : lesson === 'skill' ? 1 : lesson === 'dodge' ? mobility + 1 : -1;
+    const slot = this.hud.actionBounds(index);
+    if (slot) {
+      const ring = this.add.circle(slot.x - this.hint.x, slot.y - this.hint.y, slot.size / 2 + 3).setStrokeStyle(3, UI.gold);
+      this.hint.add(ring.setScrollFactor(0));
+    }
+  }
   /** Sprite sets of this run: loaded with the scene (start) and in the background (boss). */
   private spriteSets: RunSpriteSets = { start: [], boss: [] };
   /** The boss's sheets were asked for (loadBossSprites); from then on they are re-requested until they land. */
@@ -697,10 +729,12 @@ export class RunScene extends Phaser.Scene {
     this.zoomView = new ZoomedWorldView(this);
     this.layoutUi();
     this.refreshBanner();
+    this.teach(getApp(this).settings.tutorial === 'combat' ? 'move' : undefined);
     const relayout = (): void => {
       // Rotation / resize mid-press: the buttons moved, so drop every finger (no casts) instead of keeping stale spots.
       this.touchControls?.reset();
       this.layoutUi();
+      this.teach(this.lesson);
       // Paused (pause menu, tree): update() draws nothing, so redraw the view for the new size once now (the full
       // screen toggle in the pause menu resizes while paused). Visual only, no simulation step.
       this.redrawStill();
@@ -727,7 +761,7 @@ export class RunScene extends Phaser.Scene {
     };
     this.game.events.on(ORIENTATION_BLOCKED, turned);
 
-    this.setGameplay(true);
+    this.setGameplay(!this.lesson);
     // Started while the cover is up (it went up during the scene switch): begin paused.
     if (orientationBlocked()) autoPause();
     this.zoomView.fadeIn(SCREEN_FADE, 10, 9, 12);
@@ -938,6 +972,7 @@ export class RunScene extends Phaser.Scene {
    * changes (EventGuardPlatform), so repeats here are harmless.
    */
   private setGameplay(active: boolean): void {
+    if (this.lesson === 'move') active = false;
     const { platform, audio } = getApp(this);
     audio.duck(!active);
     if (active) platform.gameplayStart();
@@ -1205,6 +1240,8 @@ export class RunScene extends Phaser.Scene {
   private recordRun(): void {
     if (this.summary !== undefined) return;
     const app = getApp(this);
+    this.teach();
+    if (app.settings.tutorial === 'combat') setStage(app, 'loot');
     this.setGameplay(false);
     this.summary = finishRun(app.profile, this.characterId, this.run, { maps: mapsData, items: itemsData, classes: this.content.classes, ...(this.content.supports ? { supports: this.content.supports } : {}) });
     app.save();
@@ -1214,6 +1251,7 @@ export class RunScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     const ended = this.ended();
+    this.hint?.setVisible(!this.paused && !this.treeOpen && !ended);
     // Touch controls only during live play: paused, in the tree or after the run every finger is dropped.
     if (this.touchControls) {
       this.touchControls.setEnabled(!this.paused && !this.treeOpen && !ended && this.overlay === undefined);
@@ -1243,11 +1281,21 @@ export class RunScene extends Phaser.Scene {
     let steps = 0;
     while (this.accumulator >= DT && steps < MAX_STEPS_PER_FRAME) {
       this.snapshotPositions();
-      this.handleEvents(stepRun(this.run, this.readInput(), this.content, mapsData, DT));
+      const input = this.readInput();
+      if (this.lesson === 'move') {
+        if (!input.move.x && !input.move.y) {
+          this.accumulator = 0;
+          break;
+        }
+        this.teach('attack');
+        this.setGameplay(true);
+      }
+      this.handleEvents(stepRun(this.run, input, this.content, mapsData, DT));
       this.accumulator -= DT;
       steps++;
     }
     if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0;
+    if (this.lesson && this.needsBasicHits() !== this.needsRage) this.teach(this.lesson);
     this.loadBossSprites();
 
     // Render between the last two sim states so motion is smooth at any refresh rate.
@@ -1510,12 +1558,14 @@ export class RunScene extends Phaser.Scene {
   private onRunEvent(event: RunEvent): void {
     switch (event.type) {
       case 'roomEnter':
+        if (this.lesson === 'door') this.teach();
         this.enterRoom();
         if (event.kind === 'boss') this.announce(t('run.bossRoom'), t('run.bossRoomLine'));
         break;
       case 'waveStart':
         break;
       case 'roomCleared':
+        if (this.lesson) this.teach('door');
         this.room.openDoor();
         this.announce(t('run.roomCleared'), t('run.roomClearedLine'));
         break;
@@ -1591,6 +1641,12 @@ export class RunScene extends Phaser.Scene {
       case 'action': {
         // Consume the buffered press so a tap fires the skill once.
         const slot = this.world.player.actions.skills.findIndex((s) => s.id === event.actionId);
+        if (this.lesson === 'attack' && event.actionId === this.world.player.actions.basicAttack.id) this.teach('skill');
+        else if (this.lesson === 'skill' && slot === 0) this.teach('dodge');
+        else if (this.lesson === 'dodge') {
+          const kind = this.world.player.actions.skills[slot]?.delivery.kind;
+          if (kind === 'dash' || kind === 'teleport') this.teach('door');
+        }
         if (slot >= 0) this.skillBuffer[slot] = 0;
         if (event.actionId === 'battle_cry') this.heroFx.battleCry(toScreen(this.world.player.pos));
         this.hero.facing = event.facing;

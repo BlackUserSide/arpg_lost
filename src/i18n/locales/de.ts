@@ -7,6 +7,24 @@ import type { LocaleTable } from '../types';
 // Rare item names are one compound noun: "{first}{second}" → "Blut" + "krone" = "Blutkrone" (no gender agreement).
 
 export const de: LocaleTable = {
+  'guide.rage': 'Triff mit Basisangriffen, um Wut für Fähigkeiten zu sammeln.',
+  'guide.title': 'Erste Schritte',
+  'guide.skip': 'Überspringen',
+  'guide.finish': 'Fertig',
+  'guide.create': 'Krieger kämpfen im Nahkampf, Waldläufer schießen aus der Ferne und Magier zaubern. Wähle eine Klasse und einen Namen.',
+  'guide.enter': 'Besiege alle Wellen und folge den offenen Türen. Die Zeit läuft, sobald du dich bewegst.',
+  'guide.move.keys': 'Mit WASD loslaufen.',
+  'guide.move.touch': 'Zum Start links ziehen.',
+  'guide.attack.keys': 'Ziele mit der Maus und halte die linke Maustaste gedrückt.',
+  'guide.attack.touch': 'Halte die große Angriffstaste rechts zum automatischen Zielen.',
+  'guide.skill.keys': 'Rechtsklick für die erste Fähigkeit.',
+  'guide.skill.touch': 'Erste Fähigkeit antippen oder zum Zielen ziehen.',
+  'guide.dodge.keys': 'Ziele auf eine freie Stelle und drücke {key} zum Ausweichen.',
+  'guide.dodge.touch': 'Ziehe die Bewegungsfähigkeit auf eine freie Stelle und lass los.',
+  'guide.door': 'Besiege alle Gegner und geh durch die offene Tür.',
+  'guide.loot': 'Belohnungen landen in deiner Truhe. Wähle einen Gegenstand, vergleiche ihn und lege ihn an, wenn er passt.',
+  'guide.talents': 'Du hast Talentpunkte. Wähle einen verbundenen Knoten und bestätige, um den Bonus zu erhalten.',
+  'guide.next': 'Betritt erneut den Dungeon. Sobald weitere Karten frei sind, kannst du frühere wiederholen. Mit ? im Lager startest du die Anleitung erneut.',
   // ---- Shared ----
   'sound.title': 'Ton',
   'sound.master': 'Gesamt',

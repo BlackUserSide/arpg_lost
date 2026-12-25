@@ -11,6 +11,7 @@ import { passiveTree } from '../data/passives';
 import { profileRules } from '../data/profile';
 import { getLocale, LOCALE_NAMES, LOCALES, t, type Locale } from '../i18n';
 import { getApp, type App } from './app';
+import { guideDialog, setStage } from './tutorial';
 import { className } from './contentText';
 import { loadGlyphs } from './fonts';
 import { soundButton } from './soundPanel';
@@ -160,6 +161,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.qaLines = [];
     this.versionTaps = [];
     // Mail items take any stash room freed since they arrived (oldest first).
+    if (this.app.settings.tutorial === undefined) setStage(this.app, this.app.profile.characters.length ? 'done' : 'start');
     const moved = fillStashFromOverflow(this.app.profile, itemsData);
     if (moved.length > 0) this.app.save();
     this.build();
@@ -325,6 +327,12 @@ export class MainMenuScene extends Phaser.Scene {
       this.root.add(fullscreen);
       rowLeft += fsSize + rowGap;
     }
+    const helpX = welcome ? soundX - fsSize - rowGap : rowLeft + fsSize / 2;
+    this.root.add(makeButton(this, helpX, rowY, fsSize, fsSize, '?', () => {
+      setStage(this.app, 'start');
+      this.build();
+    }));
+    if (!welcome) rowLeft += fsSize + rowGap;
     if (__QA_MODE__ && this.app.settings.qa === true) {
       // Narrow portrait phones: no room left in the title row, the QA button goes left of the account line below it.
       const fits = !welcome && rowLeft + s.qaW <= width - (compact ? 8 : 16);
@@ -335,6 +343,37 @@ export class MainMenuScene extends Phaser.Scene {
     this.buildLanguageSwitcher(switcherLeft, rowY, compact);
     if (selected && this.mapsOpen) this.buildMapList(selected, compact);
     if (__QA_MODE__ && this.qaOpen && this.app.settings.qa === true) this.buildQa(selected, compact);
+    this.showGuide(selected);
+  }
+
+  private showGuide(hero: CharacterRecord | undefined): void {
+    const stage = this.app.settings.tutorial;
+    const finish = (): void => {
+      setStage(this.app, 'done');
+      this.build();
+    };
+    if (stage === 'start' || stage === 'combat') {
+      if (!hero) {
+        this.root.add(guideDialog(this, t('guide.create'), t('menu.createHero'), () => this.scene.start('create-character'), finish));
+      } else {
+        this.root.add(guideDialog(this, t('guide.enter'), t('menu.play'), () => {
+          setStage(this.app, 'combat');
+          this.play(hero.id);
+        }, finish));
+      }
+    } else if (hero && stage === 'loot') {
+      this.root.add(guideDialog(this, t('guide.loot'), t('menu.inventory'), () => {
+        setStage(this.app, 'talents');
+        this.scene.start('inventory', { characterId: hero.id });
+      }, finish));
+    } else if (hero && stage === 'talents' && unspentPoints(passiveTree, hero).points > 0) {
+      this.root.add(guideDialog(this, t('guide.talents'), t('menu.talents'), () => {
+        setStage(this.app, 'next');
+        this.openTree(hero.id);
+      }, finish));
+    } else if (stage === 'next' || stage === 'talents') {
+      this.root.add(guideDialog(this, t('guide.next'), t('guide.finish'), finish));
+    }
   }
 
   /**
