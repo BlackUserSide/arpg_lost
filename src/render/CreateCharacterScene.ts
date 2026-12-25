@@ -85,8 +85,12 @@ export class CreateCharacterScene extends Phaser.Scene {
     fadeIn(this);
     const rebuild = (): void => this.build();
     this.scale.on('resize', rebuild);
+    window.visualViewport?.addEventListener('resize', rebuild);
+    window.visualViewport?.addEventListener('scroll', rebuild);
     this.events.once('shutdown', () => {
       this.scale.off('resize', rebuild);
+      window.visualViewport?.removeEventListener('resize', rebuild);
+      window.visualViewport?.removeEventListener('scroll', rebuild);
       this.nameInput?.remove();
       this.nameInput = undefined;
     });
@@ -107,7 +111,15 @@ export class CreateCharacterScene extends Phaser.Scene {
   private build(): void {
     this.root?.destroy();
     this.root = this.add.container(0, 0);
-    const { width, height } = this.scale;
+    // The keyboard can pan or shrink the visual viewport without resizing Phaser.
+    const { width, height: canvasH } = this.scale;
+    const viewport = window.visualViewport;
+    const rect = this.game.canvas.getBoundingClientRect();
+    const scale = canvasH / (rect.height || canvasH);
+    const offset = viewport ? Math.max(0, viewport.offsetTop - rect.top) * scale : 0;
+    const height = viewport ? Math.min(canvasH, (viewport.offsetTop + viewport.height - rect.top) * scale) - offset : canvasH;
+    this.root.y = offset;
+    const split = height < 290;
     const compact = width < 900 || height < 600;
     const phone = densityOf(width, height, compact) === 'phone';
     const touch = touchControlsOn(this.game);
@@ -126,27 +138,31 @@ export class CreateCharacterScene extends Phaser.Scene {
     side.fillStyle(UI.bg, 0.86).fillRect(sceneW + edge / 2, 0, width - sceneW, height);
     side.lineStyle(1, UI.gold, 0.48).lineBetween(sceneW + edge / 2, 0, sceneW + edge / 2, height);
     this.root.add(side);
-    this.root.add(heading(this, edge + 5, edge, t('create.title'), phone ? 24 : compact ? 30 : UI.size.display));
-    this.buildSkills(sceneW, height, compact);
+    if (!split) {
+      this.root.add(heading(this, edge + 5, edge, t('create.title'), phone ? 24 : compact ? 30 : UI.size.display));
+      this.buildSkills(sceneW, height, compact);
+    }
 
-    const headerH = short ? 29 : compact ? 35 : 60;
+    const cardX = split ? sceneW / 2 : panelX;
+    const headerH = height < 175 ? 0 : short ? 29 : compact ? 35 : 60;
     this.root.add(makeFrame(this, panelX, height / 2, panelW, panelH, 'panel'));
-    this.root.add(heading(this, panelX, top + headerH / 2, t('create.chooseClass'), compact ? 20 : 28).setOrigin(0.5));
+    if (headerH) this.root.add(heading(this, cardX, top + headerH / 2, t('create.chooseClass'), compact ? 20 : 28).setOrigin(0.5));
 
     const rowW = panelW - (compact ? 22 : 36);
-    const left = panelX - rowW / 2;
+    const left = cardX - rowW / 2;
     const buttonH = phone ? 40 : compact ? 42 : 52;
     const buttonsY = bottom - (short ? 5 : compact ? 9 : 20) - buttonH / 2;
-    const inputH = short ? 32 : compact ? 36 : 46;
+    const inputH = compact ? 40 : 46;
     const inputY = buttonsY - buttonH / 2 - inputH - (short ? 5 : compact ? 9 : 22);
     // The validation message replaces the field caption without moving the keyboard target.
     const captionH = compact ? 38 : 50;
     const gap = short ? 4 : compact ? 5 : 12;
-    const rowH = Math.max(40, Math.floor((inputY - captionH - top - headerH - (CLASS_LOOKS.length - 1) * gap) / CLASS_LOOKS.length));
+    const cardsBottom = split ? bottom : inputY - captionH;
+    const rowH = Math.max(40, Math.floor((cardsBottom - top - headerH - (CLASS_LOOKS.length - 1) * gap) / CLASS_LOOKS.length));
     for (const [i, look] of CLASS_LOOKS.entries()) {
       const y = top + headerH + rowH / 2 + i * (rowH + gap);
       const selected = look.classId === this.classId;
-      this.root.add(makeCard(this, panelX, y, rowW, rowH, selected, () => this.select(look.classId)));
+      this.root.add(makeCard(this, cardX, y, rowW, rowH, selected, () => this.select(look.classId)));
       const size = Math.min(rowH - 8, compact ? 64 : 90);
       const portrait = this.add
         .sprite(left + size / 2 + 7, y + size * 0.39, textureKey(look.sprite, 'idle'), spriteFrame(look.sprite, 'idle', 6, 0))
@@ -171,9 +187,10 @@ export class CreateCharacterScene extends Phaser.Scene {
       if (!touch) this.root.add(label(this, markX, markY, String(i + 1), 14, selected ? UI.goldBrightText : UI.muted, true).setOrigin(0.5));
     }
 
-    const caption = label(this, left + 2, inputY - captionH / 2, this.errorText || t('create.nameLabel'), compact ? 14 : 17, this.errorText ? '#ff9689' : UI.goldBrightText, true);
+    const formLeft = panelX - rowW / 2;
+    const caption = label(this, formLeft + 2, inputY - captionH / 2, this.errorText || t('create.nameLabel'), compact ? 14 : 17, this.errorText ? '#ff9689' : UI.goldBrightText, true);
     this.root.add(caption.setOrigin(0, 0.5).setWordWrapWidth(rowW - 4));
-    this.positionInput(left, inputY, rowW, inputH);
+    this.positionInput(formLeft, offset + inputY, rowW, inputH);
     this.root.add(makeButton(this, panelX + rowW / 4 + 6, buttonsY, rowW / 2 - 6, buttonH, t('create.create'), () => this.submit(), 'primary'));
     this.root.add(makeButton(this, panelX - rowW / 4 - 6, buttonsY, rowW / 2 - 6, buttonH, t('common.back'), () => this.back()));
   }
@@ -195,7 +212,12 @@ export class CreateCharacterScene extends Phaser.Scene {
       this.root.add(this.add.image(x, y, actionFrameTexture(this, size)));
       this.root.add(this.add.image(x, y, skillIcon(this, skill.id)).setDisplaySize(size - 8, size - 8));
       const name = label(this, x, top + (compact ? 79 : 120), skillName(skill.id), compact ? 14 : 17, UI.text, true).setOrigin(0.5);
-      this.root.add(fitText(name, stride - 6, compact ? 35 : 42));
+      if (compact) {
+        name.setWordWrapWidth(stride - 6, true).setAlign('center');
+        this.root.add(name);
+      } else {
+        this.root.add(fitText(name, stride - 6, 42));
+      }
     });
   }
 

@@ -85,16 +85,16 @@ interface MenuSizes {
 
 const MENU_SIZES: Readonly<Record<Density, MenuSizes>> = {
   phone: {
-    edge: 8, titleX: 12, titleY: 6, title: 24,
-    listW: 230, listShare: 0.32, listTop: 46, rowH: 44, rowGap: 4, listHeaderH: 26, listTitle: 16, rowName: UI.size.small, rowLine: UI.size.small, rowDelete: 30,
-    playW: 176, playH: 42, playSub: 12, sideW: 96, modW: 112, sideH: 34, gap: 6, mapsW: 68, playFromBottom: 29,
+    edge: 8, titleX: 8, titleY: 6, title: 22,
+    listW: 230, listShare: 0.35, listTop: 46, rowH: 44, rowGap: 4, listHeaderH: 26, listTitle: 16, rowName: UI.size.small, rowLine: UI.size.small, rowDelete: 30,
+    playW: 176, playH: 42, playSub: 14, sideW: 96, modW: 128, sideH: 40, gap: 6, mapsW: 68, playFromBottom: 29,
     nameAbove: 33, nameSize: UI.size.body, bannerAbove: 32, bannerH: 30,
-    switcherW: 100, switcherH: 30, fullscreen: 30, qaW: 44, titleRowGap: 6, avatar: 26, accountY: 22,
+    switcherW: 100, switcherH: 30, fullscreen: 30, qaW: 44, titleRowGap: 10, avatar: 26, accountY: 22,
   },
   compact: {
     edge: 12, titleX: 16, titleY: 10, title: 30,
     listW: 250, listShare: 0.4, listTop: 72, rowH: 50, rowGap: 6, listHeaderH: 28, listTitle: 18, rowName: UI.size.body, rowLine: UI.size.small, rowDelete: 32,
-    playW: 200, playH: 48, playSub: 12, sideW: 108, modW: 120, sideH: 40, gap: 8, mapsW: 84, playFromBottom: 40,
+    playW: 200, playH: 48, playSub: 14, sideW: 108, modW: 120, sideH: 40, gap: 8, mapsW: 84, playFromBottom: 40,
     nameAbove: 38, nameSize: UI.size.body, bannerAbove: 38, bannerH: 34,
     switcherW: 112, switcherH: 32, fullscreen: 32, qaW: 48, titleRowGap: 8, avatar: 30, accountY: 30,
   },
@@ -231,6 +231,9 @@ export class MainMenuScene extends Phaser.Scene {
     const title = welcome
       ? heading(this, cx, cy - 56 * scale, 'ARPG LOST', Math.round(69 * scale)).setOrigin(0.5).setColor(UI.text).setLetterSpacing(2)
       : heading(this, s.titleX, s.titleY, 'ARPG Lost', s.title).setColor(UI.text);
+    if (density === 'phone' && !portrait && !welcome) {
+      fitText(title, sceneW - s.switcherW - 3 * TOUCH_MIN - s.titleX - 12);
+    }
     this.root.add(title);
     this.buildAccountWidget(width, compact, portrait ? PORTRAIT_ACCOUNT_Y : undefined);
     const listTop = portrait ? PORTRAIT_LIST_TOP : s.listTop;
@@ -268,6 +271,9 @@ export class MainMenuScene extends Phaser.Scene {
       } else {
         // Too narrow: the three build screens in a row above the play button and the map selector.
         const w3 = Math.min(compact ? 136 : modW, (room - gap * 2) / 3);
+        // The supports label is longer than its neighbours in German and Ukrainian.
+        const supportW = density === 'phone' ? Math.max(w3, Math.min(modW, w3 * 1.2)) : w3;
+        const otherW = (3 * w3 - supportW) / 2;
         const left = Math.max(8, sceneW / 2 - (w3 * 3 + gap * 2) / 2);
         groupX = left + (w3 * 3 + gap * 2) / 2;
         const bigW = Math.min(playW + 40, room - mapsGap - mapsW);
@@ -275,9 +281,9 @@ export class MainMenuScene extends Phaser.Scene {
         const sideY = playY - playH / 2 - gap - sideH / 2;
         this.addPlayButton(selected, playX, playY, bigW, playH, compact);
         if (multiMap) this.addMapsButton(playX + bigW / 2 + mapsGap + mapsW / 2, playY, mapsW, playH);
-        this.addBuildButton(left + w3 / 2, sideY, w3, sideH, 'inventory', openInventory);
-        this.addBuildButton(left + w3 * 1.5 + gap, sideY, w3, sideH, 'talents', () => this.openTree(selected.id));
-        this.addBuildButton(left + w3 * 2.5 + gap * 2, sideY, w3, sideH, 'supports', () => this.openSupports(selected.id));
+        this.addBuildButton(left + otherW / 2, sideY, otherW, sideH, 'inventory', openInventory);
+        this.addBuildButton(left + otherW * 1.5 + gap, sideY, otherW, sideH, 'talents', () => this.openTree(selected.id));
+        this.addBuildButton(left + otherW * 2 + supportW / 2 + gap * 2, sideY, supportW, sideH, 'supports', () => this.openSupports(selected.id));
         nameY = sideY - sideH / 2 - (compact ? 14 : 21);
       }
       const name = fitText(label(this, groupX, nameY, selected.name, s.nameSize, UI.goldBrightText, true).setOrigin(0.5), room - 60);
@@ -313,7 +319,7 @@ export class MainMenuScene extends Phaser.Scene {
     if (density === 'phone' && !portrait && !welcome) this.buildVersionLabel(title.x, title.y + title.height, 0);
     else this.buildVersionLabel(12, height - 8, 1);
     const switcherLeft = welcome ? width - (compact ? 240 : 290) - s.switcherW - s.fullscreen : title.x + title.width + (compact ? 12 : 20);
-    const rowY = welcome ? s.accountY : title.y + title.height / 2;
+    const rowY = welcome ? s.accountY : Math.max(TOUCH_MIN / 2, title.y + title.height / 2);
     const rowGap = s.titleRowGap;
     // Full screen toggle and (QA mode) the QA button right of the language switcher; built before it, so the
     // language list draws over them.
@@ -382,7 +388,7 @@ export class MainMenuScene extends Phaser.Scene {
    * __QA_MODE__ (the CrazyGames release) have no unlock.
    */
   private buildVersionLabel(x: number, y: number, originY: number): void {
-    const version = label(this, x, y, `v${__APP_VERSION__}`, 12, UI.muted).setOrigin(0, originY).setAlpha(0.6);
+    const version = label(this, x, y, `v${__APP_VERSION__}`, this.sizes === MENU_SIZES.wide ? 12 : UI.size.small, UI.muted).setOrigin(0, originY).setAlpha(0.6);
     const pad = 12;
     if (__QA_MODE__) {
       version.setInteractive(new Phaser.Geom.Rectangle(-pad, -pad, version.width + pad * 2, version.height + pad * 2), Phaser.Geom.Rectangle.Contains);
@@ -668,10 +674,11 @@ export class MainMenuScene extends Phaser.Scene {
     const characters = this.app.profile.characters;
     const slots = profileRules.maxCharacters;
     const s = this.sizes;
-    const rowH = s.rowH;
-    const gap = s.rowGap;
     const rows = Math.min(slots, characters.length + 1);
     const headerH = s.listHeaderH;
+    const available = Math.floor((bottom - top - headerH - 6) / rows);
+    const gap = Math.max(0, Math.min(s.rowGap, available - TOUCH_MIN));
+    const rowH = Math.max(TOUCH_MIN, Math.min(s.rowH, available - gap));
     const inset = compact ? 16 : 24;
     const panelH = Math.min(bottom - top, headerH + rows * (rowH + gap) + (compact ? 12 : 16));
     this.root.add(makeFrame(this, x, top + panelH / 2, w, panelH, 'panel'));
@@ -717,12 +724,23 @@ export class MainMenuScene extends Phaser.Scene {
     }
     const s = this.sizes;
     const textX = left + h + (compact ? 2 : 6);
-    // Text stops before the delete button of the selected row (long class names in some languages shrink instead).
+    // Reserve space for the selected row's delete button.
     const delX = x + w / 2 - s.rowDelete / 2 - (compact ? 6 : 8);
     const textW = (isSelected ? delX - s.rowDelete / 2 - 6 : x + w / 2 - 10) - textX;
     // Name above the row's centre line, class and level below it.
-    this.root.add(fitText(label(this, textX, y + (compact ? 3 : 2), character.name, s.rowName, isSelected ? UI.goldBrightText : UI.text, true).setOrigin(0, 1), textW));
-    this.root.add(fitText(label(this, textX, y + (compact ? 1 : 6), t('menu.heroLine', { class: className(character.classId), level: character.level }), s.rowLine, UI.muted), textW));
+    const name = label(this, textX, y + (compact ? 3 : 2), character.name, s.rowName, isSelected ? UI.goldBrightText : UI.text, true).setOrigin(0, 1);
+    const heroClass = className(character.classId);
+    const line = label(this, textX, y + (compact ? 1 : 6), t('menu.heroLine', { class: heroClass, level: character.level }), s.rowLine, UI.muted);
+    if (compact) {
+      if (line.width > textW) line.setText(`${heroClass} · ${character.level}`);
+      if (line.width > textW) line.setText(t('common.level', { level: character.level }));
+      const letters = Array.from(character.name);
+      while (name.width > textW && letters.length) {
+        letters.pop();
+        name.setText(letters.join('') + '…');
+      }
+    }
+    this.root.add([fitText(name, textW), fitText(line, textW)]);
     if (isSelected) {
       const del = makeButton(this, delX, y, s.rowDelete, s.rowDelete, '✕', () =>
         confirmDialog(this, t('menu.deleteConfirm', { name: character.name }), t('menu.delete'), () => {
