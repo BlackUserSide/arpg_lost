@@ -35,6 +35,10 @@ description: Manage GitHub issues, project tasks, development status and task ha
 
 ## CLI
 
+Fetch required GitHub fields, options and IDs in one compact query where possible. Reuse results throughout the task. Batch field updates where supported by the CLI or `gh api graphql`. Verify final metadata in one query without reading back each change.
+
+Fetch required GitHub fields, options and IDs in one compact query where possible. Reuse results throughout the task. Batch field updates where supported by the CLI or `gh api graphql`. Verify final metadata in one query without reading back each change.
+
 - Read issue:
   gh issue view NUMBER --repo BlackUserSide/arpg_lost --json number,title,body,state,labels
 
@@ -57,11 +61,35 @@ description: Manage GitHub issues, project tasks, development status and task ha
 
 ## Task metadata
 
+Avoid separate Issues for routine bug documentation unless necessary. Classify each new Issue independently. Set all five GitHub Project fields. Size and Area may be preliminary estimates.
+
 - Priority: P0, P1, P2, P3.
 - Size: S, M, L, XL.
 - Task Type: Feature, Bug, Balance, Refactor, Design, Chore.
 - Area: Core, UI, Content, Audio, Platform, Tooling.
-- Use milestones for release versions.
+- Status: follow the transitions in Task lifecycle.
+
+Apply relevant existing repository labels. Never create labels without permission. Avoid duplicating project fields with labels unless necessary. Set a milestone only when the target release version is known.
+
+## Issue body
+
+Write the title and body in English. Keep the description concise, specific and sufficient for implementation in a new thread. Never invent missing details, bug causes or diagnostic findings.
+
+Use these sections in order for Bug Issues:
+
+- Description
+- Environment (if known)
+- Actual behavior
+- Expected behavior
+- Steps to reproduce (if known)
+- Acceptance criteria
+
+For all other task types:
+
+- Goal
+- Requirements
+- Acceptance criteria
+- Constraints (if needed)
 
 ## Handoff
 
