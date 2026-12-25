@@ -163,7 +163,7 @@ describe('support rules', () => {
     const resolved = resolveAction(cleave, sets);
     expect(resolved.resourceCost).toBeCloseTo(cleave.resourceCost * 1.82, 10);
     expect(resolved.delivery).toEqual({ kind: 'arc', radius: 95 * 1.5, angleDeg: 150 });
-    expect(resolved.modifiers).toEqual([{ stat: 'damage', kind: 'more', value: 0.3 }]);
+    expect(resolved.modifiers).toEqual([...(cleave.modifiers ?? []), { stat: 'damage', kind: 'more', value: 0.3 }]);
   });
 
   it('the Stun support uses its stunBar variant when the hero has the stun bar mechanic (Guardian)', () => {

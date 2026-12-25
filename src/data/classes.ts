@@ -10,7 +10,7 @@ export const classes: Record<string, ClassDef> = {
     weaponType: 'sword',
     baseStats: {
       life: 120,
-      lifeRegen: 1.5,
+      lifeRegen: 2,
       resource: 100,
       resourceRegen: 0,
       armour: 60,
@@ -30,12 +30,13 @@ export const classes: Record<string, ClassDef> = {
       regenOnlyInCombat: true,
     },
     weapon: {
-      damage: { physical: { min: 8, max: 13 } },
+      damage: { physical: { min: 13, max: 19 } },
       attacksPerSecond: 1.6,
       critChance: 0.05,
     },
     basicAttack: {
       id: 'warrior_strike',
+      modifiers: [{ stat: 'damage', kind: 'more', value: -0.5 }],
       tags: ['attack', 'melee'],
       resourceCost: 0,
       cooldown: 0,
@@ -45,6 +46,7 @@ export const classes: Record<string, ClassDef> = {
     skills: [
       {
         id: 'cleave',
+        modifiers: [{ stat: 'damage', kind: 'more', value: -0.5 }],
         tags: ['attack', 'melee', 'area'],
         resourceCost: 6,
         cooldown: 0,
@@ -53,6 +55,7 @@ export const classes: Record<string, ClassDef> = {
       },
       {
         id: 'shield_charge',
+        modifiers: [{ stat: 'damage', kind: 'more', value: -0.5 }],
         tags: ['attack', 'melee'],
         resourceCost: 10,
         cooldown: 4,
@@ -67,7 +70,7 @@ export const classes: Record<string, ClassDef> = {
         cooldown: 12,
         castTime: 0.4,
         delivery: { kind: 'self' },
-        selfEffects: [{ kind: 'buff', id: 'battle_cry', duration: 6, modifiers: [{ stat: 'damage', kind: 'increased', value: 0.4 }] }],
+        selfEffects: [{ kind: 'buff', id: 'battle_cry', duration: 6, modifiers: [{ stat: 'damage', kind: 'increased', value: 0.4 }, { stat: 'damageTaken', kind: 'more', value: -0.4 }] }],
       },
     ],
   },
