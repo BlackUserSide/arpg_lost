@@ -11,3 +11,7 @@ art_src/*
 !art_src/rigged/
 art_src/rigged/*
 !art_src/rigged/*.blend
+
+# Generated simulation results
+/docs/simulations/*.csv
+/docs/simulations/*.json
