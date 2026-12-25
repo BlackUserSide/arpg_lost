@@ -55,7 +55,7 @@ Interface in the spirit of dark fantasy, readable on mobile and not overwhelming
 - On phone: fields 8, header 38 (header 20, button bar 32), action buttons 36, text 14 (minimum style guide), item and node headers 16.
 - **Touch target ≥ 40 px** (`TOUCH_MIN`): buttons and cards, drawn smaller, accept touch on a square at least 40×40. Button label is not smaller than 14 px.
 - Battle on phone: attack button 70, skills 50, potion 46 (touch zone still +10), bullets 24; timer 24. The battle field occupies a larger portion of the screen.
-- Inventory on phone: cells slightly smaller, so item description has its own column next to the storage (doesn't overlap it); skill rows hide earlier than text shrinks.
+- Inventory on phone: reserve 80 px per equipment column for translated captions. Keep the 6×5 stash and show details alongside it when at least 260 px remain. If the column is narrower or the selected item's main properties do not fit vertically, open an overlay. Base stats and level requirements sit under the name in the split overlay. Optional tier ranges yield space before actions or primary properties.
 
 Designer's Decision (2026-10-27):
 - Battle on phone: world camera with scale **0.65** (`data/controls.ts` phoneLayout.runZoom); HUD does not scale (separate camera); world text (damage numbers, elite names) keeps screen size; auto-target radius — same screen portion.
