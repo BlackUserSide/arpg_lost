@@ -254,10 +254,12 @@ function updatePlayer(ctx: Ctx, dt: number): void {
   const speed = playerStat(classDef, player, 'movementSpeed');
   movePlayer(player, clampToArena(add(player.pos, scale(move, speed * dt)), player.radius, world));
 
-  const aimDir = normalize(sub(input.aim, player.pos));
+  const action = player.actionTimer > 0 ? undefined : pickAction(ctx);
+  const target = action === player.actions.basicAttack && input.basicTargetId !== undefined
+    ? world.mobs.find((mob) => mob.id === input.basicTargetId && mob.life > 0)
+    : undefined;
+  const aimDir = normalize(sub(target?.pos ?? input.aim, player.pos));
   if (aimDir.x !== 0 || aimDir.y !== 0) player.facing = aimDir;
 
-  if (player.actionTimer > 0) return;
-  const action = pickAction(ctx);
   if (action) performAction(ctx, action);
 }

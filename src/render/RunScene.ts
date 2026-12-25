@@ -74,6 +74,7 @@ import { SOUL_GREEN, SOUL_VIOLET, SoulFx } from './soulFx';
 import { ClockFx, ENEMY_FX_DEPTH, HERO_STOP_DEPTH } from './clockFx';
 import { soulsMax } from '../core/world/souls';
 import { AllyFx } from './allyFx';
+import { desktopTarget } from './desktopAim';
 import { phoneLayout, touchControls as touchTuning, type TouchControlsTuning } from '../data/controls';
 import { ZoomedWorldView } from './worldCamera';
 import { makeFullscreenButton } from './fullscreen';
@@ -364,6 +365,7 @@ export class RunScene extends Phaser.Scene {
   private prevPositions = new Map<number, Vec2>();
   private keys!: Keys;
   private hero!: Actor;
+  private desktopLock: number | undefined;
   private mobs = new Map<number, Actor>();
   /** Raised allies (Eye of the Abyss) by core ally id. */
   private allies = new Map<number, AllyView>();
@@ -635,6 +637,7 @@ export class RunScene extends Phaser.Scene {
     this.run = createRun(this.content, mapsData, this.classId, (Math.random() * 2 ** 32) >>> 0, loadout, target, mission);
     if (chaptersEnabled && !mission) this.run.chapterTarget = target;
     this.beacon = mission?.duration ? this.add.graphics().setDepth(1) : undefined;
+    this.desktopLock = undefined;
     this.world = this.run.world;
     this.summary = undefined;
     this.legendaryCelebrated = false;
@@ -1404,7 +1407,11 @@ export class RunScene extends Phaser.Scene {
     if (this.touchControls) return this.readTouchInput(this.touchControls);
     const k = this.keys;
     const pointer = this.input.activePointer;
-    const aim = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const camera = this.cameras.main;
+    const aim = camera.getWorldPoint(pointer.x, pointer.y);
+    if (this.classId === 'mage' || this.classId === 'ranger') {
+      this.desktopLock = desktopTarget(this.world.mobs, this.mobs, aim, camera.worldView, camera.zoom, BODY_PX, this.desktopLock);
+    }
     const screenMove = vec((k.D.isDown ? 1 : 0) - (k.A.isDown ? 1 : 0), (k.S.isDown ? 1 : 0) - (k.W.isDown ? 1 : 0));
     const held = [pointer.rightButtonDown(), k.Q.isDown, k.E.isDown];
     // A quick tap during an attack would be lost; keep it buffered for a short while.
@@ -1424,6 +1431,7 @@ export class RunScene extends Phaser.Scene {
       move: screenDirToWorld(screenMove),
       // Aim at ground level under the cursor; sprites stand on their feet.
       aim: toWorld(vec(aim.x, aim.y)),
+      basicTargetId: this.desktopLock,
       basicAttack: pointer.leftButtonDown() && !this.uiPress,
       skills,
       interact,

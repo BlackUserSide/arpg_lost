@@ -575,6 +575,8 @@ export interface PlayerInput {
   readonly move: Vec2;
   /** World point to aim at. */
   readonly aim: Vec2;
+  /** Optional enemy for basic attacks only. Skills always use aim. */
+  readonly basicTargetId?: number | undefined;
   readonly basicAttack: boolean;
   /** Skill slots 1..3. */
   readonly skills: readonly boolean[];

@@ -49,3 +49,5 @@ export const phoneLayout: PhoneLayoutTuning = {
   maxShortSide: 480,
   runZoom: 0.65,
 };
+
+export const desktopAim = { acquirePx: 30, retainPx: 50 } as const;
