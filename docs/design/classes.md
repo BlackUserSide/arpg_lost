@@ -1,121 +1,121 @@
-# Класи
+# Classes
 
-**Статус:** draft
-**Етап:** M1 (воїн), M2 (усі три класи)
+**Status:** draft
+**Stage:** M1 (Warrior), M2 (all three classes)
 
-## Мета
-Три чітко різні стилі гри: ближній бій (воїн), снаряди (рейнджер), заклинання (маг). Клас визначає стартову точку дерева пасивок, базові стати, тип зброї та набір скілів.
+## Goal
+Three clearly distinct playstyles: melee (Warrior), ranged (Ranger), magic (Mage). Class determines the starting point on the passive tree, base stats, weapon type, and skill set.
 
-## Правила
+## Rules
 
-### Базові стати
-- **Різні на клас:** у воїна більше життя й броні, у мага більше мани та ЕЩ, рейнджер посередині.
-- Конкретні значення задаються в `src/data/` (balance-analyst).
+### Base Stats
+- **Different per class:** Warriors have more life and armor, Mages have more mana and ES, Rangers are in between.
+- Specific values are defined in `src/data/` (balance-analyst).
 
-### Базова атака
-- У кожного класу є **базова атака** на ЛКМ. Це **не скіл**: без кулдауну, без слотів модифікаторів, без власного рівня. Частоту визначає швидкість атаки.
-- Урон базової атаки береться зі зброї; росте лише від зброї, пасивок і афіксів.
-- Воїн: удар по одній цілі перед собою. Рейнджер: один болт з арбалета. Маг: магічний снаряд із жезла (це **атака зброєю**, не заклинання).
+### Base Attack
+- Every class has a **base attack** on LMB. This is **not a skill**: no cooldown, no modifier slots, no skill level. Attack frequency is determined by attack speed.
+- Base attack damage is taken from the weapon; it only grows from weapon, passives, and affixes.
+- Warrior: strike at a single target directly in front. Ranger: one bolt from a crossbow. Mage: a magical projectile from a staff (this is a **weapon attack**, not a spell).
 
-### Скіли
-- У кожного класу **3 власні скіли**. Скіли інших класів у MVP недоступні. У кожного 2 слоти модифікаторів.
-- **Без кулдауну** (обмежує тільки мана): скіли-атаки (рублячий удар, віяло стріл) і вогняна куля (основний урон мага). Частоту визначає швидкість атаки / касту.
-- **З кулдауном**: крижана нова, вибухова пастка, ривок, бойовий клич, перекат, телепорт.
-- Урон пастки береться зі скіла, не з арбалета.
-- Усі скіли коштують **ресурс класу** (див. нижче). Де в документах написано «мана» для воїна чи рейнджера — читати як «ресурс».
+### Skills
+- Each class has **3 unique skills**. Other classes’ skills are unavailable in the MVP. Each skill has 2 modifier slots.
+- **No cooldown** (limited only by resource): attack skills (crushing strike, arrow shot) and fireball (main damage for the Mage). Frequency is determined by attack speed / cast speed.
+- **With cooldown**: frost nova, explosive trap, rush, battle cry, roll, teleport.
+- Trap damage is taken from the skill, not from the crossbow.
+- All skills cost the **class resource** (see below). Where documents say "mana" for a Warrior or Ranger — read as "resource".
 
-### Ресурс класу (інтерв'ю 2026-10-22)
-У кожного класу свій ресурс, як у Diablo — різний ритм бою:
-| Клас | Ресурс | Як працює |
+### Class Resource (interview 2026-10-22)
+Each class has its own resource, like in Diablo — different combat rhythm:
+| Class | Resource | How it works |
 |---|---|---|
-| Воїн | **Лють** | починає з 0; набирається від базової атаки та отриманого урону; поза боєм повільно згасає |
-| Рейнджер | **Енергія** | малий запас, швидко відновлюється сама |
-| Маг | **Мана** | великий запас, повільна регенерація |
-- Усе, що стосувалося мани, стає «ресурсом» і діє на ресурс будь-якого класу: афікси «+ресурс» / «+регенерація ресурсу», «+% вартості ресурсу» у модифікаторів скілів, ключовий вузол «Кровова жертва» (скіли коштують життя замість ресурсу). У підказках показується назва ресурсу саме цього героя.
-> PROPOSAL (agent): Лють за удар і за отриманий урон, швидкість згасання, запаси й регенерація Енергії та Мани — числа в data, підбирає balance-analyst. Під «Кров'ю замість мани» воїн Лють не набирає.
+| Warrior | **Rage** | starts at 0; gains from base attack and damage taken; slowly decays outside combat |
+| Ranger | **Energy** | small reserve, quickly regenerates on its own |
+| Mage | **Mana** | large pool, slow regeneration |
+- Everything related to mana becomes a "resource" and functions as a resource for any class: affixes " +resource" / " +regeneration of resource", "% resource cost" in skill modifiers, key node "Blood Magic" (skills cost life instead of resource). In tooltips, the name of the resource for this hero is displayed.
+> PROPOSAL (agent): Rage for damage dealt and damage taken, decay speed, energy and mana reserves — numbers in data, assigned to balance-analyst. Under "Life instead of mana", Warrior Rage does not gain.
 
-Поточні числа (`src/data/classes.ts`, PROPOSAL):
-| Ресурс | Запас | Реген/с | Старт | Набір і згасання |
+Current values (`src/data/classes.ts`, PROPOSAL):
+| Resource | Pool | Regen/s | Start | Gain and decay |
 |---|---|---|---|---|
-| Лють | 100 (не росте з рівнем) | 0 (бонуси регену — лише в бою) | 0, на новому рівні не відновлюється | +5 за кожного враженого базовою атакою (до 3 за удар); +50 за втрату всього запасу життя+ЕЩ (пропорційно); після 2.5 с без ударів −10/с |
-| Енергія | 40 | 10 | повна | — |
-| Мана | 150 | 7.5 | повна | — |
+| Rage | 100 (does not grow with level) | 0 (regen bonuses — only in combat) | 0, does not restore on new level | +5 per base attack hit (up to 3 targets per hit); +50 upon full life + ES loss (proportional); after 2.5 s without attacks — -10/s |
+| Energy | 40 | 10 | full | — |
+| Mana | 150 | 7.5 | full | — |
 
-- **Рішення (2026-10-22):** Лють за удар — за кожну вражену ціль, максимум 3 цілі за один удар. Контратака (Вартовий) теж дає Лють.
-- **Рішення (2026-10-22):** Лють від отриманого урону — пропорційно частці втраченого запасу (життя + ЕЩ), тож однаково з Кришталевим панциром і без нього.
-- **Рішення (2026-10-22):** «У бою» = за останні 2.5 с герой завдав або отримав удар. Регенерація ресурсу (з предметів і пасивок) для Люті працює **лише в бою**; поза боєм Лють тільки згасає. На старті забігу герой поза боєм.
-- **Рішення (2026-10-22):** максимум Люті фіксований (100), ресурс за рівень не росте в жодного класу.
-- **Рішення (2026-10-22):** при зміні пасивок / спорядження посеред забігу ресурс зберігає частку заповнення (і Лють теж).
-- «+% вартості ресурсу» — разом із модифікаторами скілів (пізніше).
-- **Рішення (2026-10-22):** ключовий вузол Берсерка перейменовано з «Лють» на **«Безумство»**, щоб не плутати з ресурсом воїна.
+- **Decision (2026-10-22):** Rage for damage dealt — for each hit on a target, maximum 3 targets per attack. Counterattack (Guardian) also grants Rage.
+- **Decision (2026-10-22):** Rage from damage taken — proportional to the portion of life + ES lost, thus identical to Crystal Armor with or without it.
+- **Decision (2026-10-22):** "In combat" = if the hero dealt or took damage in the last 2.5 s. Resource regeneration (from items and passives) for Rage works **only in combat**; outside combat, Rage only decays. At the start of a run, the hero is outside combat.
+- **Decision (2026-10-22):** Rage maximum is fixed (100), resource does not grow with level in any class.
+- **Decision (2026-10-22):** When changing passives or gear during a run, the resource retains its fill percentage (and Rage as well).
+- «+% resource cost» — together with skill modifiers (later).
+- **Decision (2026-10-22):** The Berserker keystone has been renamed from «Rage» to **«Madness»**, to avoid confusion with the warrior's resource.
 
-### Рівні скілів
-- **Скіли мають власний рівень і досвід** (як камені в PoE). Рівень скіла збільшує його урон та ефекти.
-- Досвід скіл отримує **від усіх вбивств**, поки він стоїть на панелі.
-- **Максимальний рівень скіла: 3.** Не залежить від рівня персонажа.
-- Темп: рівень 2 приблизно за 3–5 забігів, рівень 3 приблизно за 10–15.
-- Кожен рівень помітно підсилює числа. **Рівень 3 додає новий ефект** (наприклад +1 снаряд, більша зона, довше оглушення). Ефект 3-го рівня задається для кожного скіла окремо.
+### Skill Levels
+- **Skills have their own level and experience** (like in PoE). The skill level increases its damage and effects.
+- Skill experience is gained **from all kills** while the character is on the panel.
+- **Maximum skill level: 3.** Does not depend on character level.
+- Progression rate: level 2 approximately every 3–5 runs, level 3 approximately every 10–15.
+- Each level significantly boosts the numbers. **Level 3 adds a new effect** (for example, +1 projectile, larger area, longer stun). The level 3 effect is set individually for each skill.
 
-### Зброя
-- Кожен клас носить свій тип зброї.
-- **Атаки** (воїн, рейнджер) беруть урон від зброї. Базова атака воїна, рублячий удар і ривок мають множник ×0,5 до шкоди з урахуванням плоских бонусів.
-- **Заклинання** (маг) беруть урон від самого скіла та його рівня.
+### Weapons
+- Each class has its own weapon type.
+- **Melee attacks** (Warrior, Ranger) take damage from the weapon. The warrior's basic attack, swing strike, and charge attack have a ×0.5 damage multiplier, considering flat bonuses.
+- **Spell attacks** (Mage) take damage from the skill itself and its level.
 
-| Клас | Зброя | Базова атака | Скіл 1 | Скіл 2 | Скіл 3 |
+| Class | Weapon | Basic Attack | Skill 1 | Skill 2 | Skill 3 |
 |---|---|---|---|---|---|
-| Воїн | Меч / сокира | Удар по цілі | Рублячий удар по дузі | Ривок з оглушенням | Бойовий клич: баф урону та захисту |
-| Рейнджер | Арбалет | Один болт | Віяло стріл | Вибухова пастка | Перекат із прискоренням |
-| Маг | Жезл | Магічний снаряд | Вогняна куля з вибухом | Крижана нова, сповільнення | Телепорт |
+| Warrior | Sword / Katana | Strike | Swing strike to a line | Charge with stun | Battle Cry: buff to damage and defense |
+| Ranger | Crossbow | One bolt | Volley | Explosive Trap | Roll with speed boost |
+| Mage | Staff | Magic Missile | Fireball with explosion | Frost Nova, slow | Teleport |
 
-### Ефекти 3-го рівня (інтерв'ю 2026-10-22)
-| Скіл | Ефект рівня 3 |
+### Level 3 Effects (interview 2026-10-22)
+| Skill | Level 3 Effect |
 |---|---|
-| Рублячий удар | кожен 3-й удар — коло 360° |
-| Ривок зі щитом | приземлення б'є й оглушує всіх поруч (удар по області в кінці) |
-| Бойовий клич | баф дає ще й +швидкість атаки |
-| Віяло стріл | болти пробивають 1 ворога (складається з модифікатором «Пробиття») |
-| Вибухова пастка | після вибуху лишається вогняна калюжа на 3 с |
-| Перекат | на місці старту лишається приманка-фантом, вороги атакують її 2 с |
-| Вогняна куля | вибух розкидає 3 малі вогняні кулі |
-| Крижана нова | лишає крижане поле на 3 с, що сповільнює ворогів (заморозка — лише Кріомант) |
-| Телепорт | 2 заряди |
-> PROPOSAL (agent): числа ефектів (урон малих куль і калюжі, сила сповільнення поля, життя приманки) підбирає balance-analyst.
+| Cleave | every 3rd hit — full 360° |
+| Shield Charge | Landing strike hits and stuns all nearby enemies (area attack at the end) |
+| Battle Cry | Buff also grants +attack speed |
+| Volley | Bolts pierce 1 enemy (stacks with the Pierce modifier) |
+| Explosive Trap | after explosion leaves a pool of fire for 3 s |
+| Roll | at the start position leaves a phantom lure; enemies attack it for 2 s |
+| Fireball | explosion scatters 3 small burning balls |
+| Frost Nova | leaves an icy field for 3 s, slowing enemies (freeze — only for Cryomancer) |
+| Teleport | 2 charges |
+> PROPOSAL (agent): effect values (damage of small balls and mud pool, strength of field slowdown, lure life) to be selected by balance-analyst.
 
-Реалізація (цифри в `src/data/skillLevels.ts`, усі PROPOSAL):
+Implementation (numbers in `src/data/skillLevels.ts`, all PROPOSAL):
 
-| Скіл | Рівень 3 |
+| Skill | Level 3 |
 |---|---|
-| Рублячий удар | кожен 3-й удар — коло 360° |
-| Ривок зі щитом | удар при приземленні: радіус 90, 60% урону ривка, оглушення ривка (1.2 с) |
-| Бойовий клич | баф дає +20% швидкості атаки |
-| Віяло стріл | пробиття +1 |
-| Вибухова пастка | вогняна калюжа: радіус 70, 3 с, 4–6 вогню кожні 0.5 с (≈30 за весь час) |
-| Перекат | приманка 2 с, притягує ворогів у радіусі 300; боса — лише першу 1 с |
-| Вогняна куля | 3 малі кулі віялом 90° вперед, кожна 35% урону, вибух радіус 40, дальність 160 |
-| Крижана нова | крижане поле: радіус 150, 3 с, сповільнення 30% |
-| Телепорт | 2 заряди |
+| Cleave | every 3rd hit — full 360° |
+| Shield Charge | hit on landing: radius 90, 60% damage of dash, knockback (1.2 s) |
+| Battle Cry | buff grants +20% attack speed |
+| Volley | penetration +1 |
+| Explosive Trap | pool of fire: radius 70, 3 s, 4–6 burns every 0.5 s (≈30 per full duration) |
+| Roll | lure for 2 s, pulls enemies into radius 300; boss — only first 1 s |
+| Fireball | 3 small balls shot in 90° forward arc, each with 35% damage, explosion radius 40, range 160 |
+| Frost Nova | icy field: radius 150, 3 s, 30% slowdown |
+| Teleport | 2 charges |
 
-Рішення (2026-10-23):
-- [x] Калюжа — це урон з часом (як підпал): без крита, без вампіризму, без люті, не заповнює шкалу оглушення. Підпалює лише якщо в героя є джерело підпалу.
-- [x] Приманка не має життя (живе лише свій час), поглинає снаряди мобів. Бос теж іде на приманку, але лише першу 1 с.
-- [x] Малі кулі летять віялом 90° вперед, 35% урону кожна; куля розколюється й тоді, коли вибухає в кінці дальності.
-- [x] Приземлення ривка б'є й тих, кого ривок уже зачепив дорогою.
-- [x] Лічильник ударів Рублячого удару рахує весь забіг (не скидається).
-- [x] Калюжа й крижане поле мають власний радіус: модифікатори «більша область» їх не збільшують.
+Decision (2026-10-23):
+- [x] Mud pool is damage-over-time (like a burn): no crit, no vampirism, no rage, does not fill stun gauge. Burns only if hero has a burn source.
+- [x] Lure has no life (exists only for its duration), absorbs enemy projectiles. Boss also moves toward lure, but only for first 1 s.
+- [x] Small balls fly in 90° forward arc, each with 35% damage; balls explode and then when reaching end of range.
+- [x] Shield dash hits both the target and those already hit by the dash during its path.
+- [x] Iron strike hit counter counts entire run (does not reset).
+- [x] Kaluzha and icy field have their own radius: "larger area" modifiers do not increase it.
 
-## Реалізація M2 (цифри в `src/data/classes.ts`, усі PROPOSAL)
-| Скіл | Як працює зараз |
+## Implementation of M2 (numbers in `src/data/classes.ts`, all PROPOSAL)
+| Skill | How it works currently |
 |---|---|
-| Рублячий удар | дуга 150°, урон зброї ×1.0, 6 люті |
-| Ривок зі щитом | ривок ~230, б'є всіх на шляху (×0.8), оглушення 1.2 с, КД 4 с |
-| Бойовий клич | +40% урону (increased) і множник отриманої шкоди ×0,6 на 6 с, КД 12 с |
-| Віяло стріл | 5 болтів у секторі 50°, кожен ×0.65 урону зброї, 10 енергії |
-| Вибухова пастка | кидок до 300, зведення 0.5 с, вибух радіус 110, вогонь 22–32, КД 5 с, 14 енергії |
-| Перекат | ривок ~200, невразливість 0.25 с, +30% швидкості руху на 2 с, КД 3 с |
-| Вогняна куля | снаряд, вибух радіус 80, вогонь 18–26, каст 0.6 с |
-| Крижана нова | коло радіус 150, холод 12–18, сповільнення 40% на 2.5 с, КД 3 с |
-| Телепорт | до 350 у точку прицілу, невразливість 0.2 с, КД 4 с |
+| Cleave | 150° arc, ×1.0 weapon damage, 6 Rage |
+| Shield Charge | Dash ~230, hit all enemies in the path (×0.8), stun for 1.2 s, 4 s cooldown |
+| Battle Cry | +40% increased damage and ×0.6 damage taken for 6 s, 12 s cooldown |
+| Volley | 5 bolts in a 50° cone, each dealing ×0.65 weapon damage, 10 Energy |
+| Explosive Trap | Throw up to 300, arms in 0.5 s, blast radius 110, 22–32 fire damage, 5 s cooldown, 14 Energy |
+| Roll | Dash ~200, 0.25 s invulnerability, +30% movement speed for 2 s, 3 s cooldown |
+| Fireball | Projectile, blast radius 80, 18–26 fire damage, 0.6 s cast time |
+| Frost Nova | Radius 150, 12–18 cold damage, 40% slow for 2.5 s, 3 s cooldown |
+| Teleport | Move up to 350 toward the target, 0.2 s invulnerability, 4 s cooldown |
 
-## Відкриті питання
-- [x] Ефект 3-го рівня для кожного з 9 скілів.
-- [ ] Перевірити відчуття й цифри скілів після плейтесту.
+## Open questions
+- [x] Level 3 effect for each of the 9 skills.
+- [ ] Check how the skills feel and review their numbers after playtesting.

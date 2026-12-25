@@ -1,21 +1,21 @@
-# Баланс классов и противников · 24 декабря 2026
+# Class balance and enemy balance · December 24, 2026
 
-Аудит боевой логики проекта на базе ae77777. Игровые параметры не менялись. [114 серий в CSV](../simulations/balance-runs.csv) · [Симулятор](../../tools/sim/classAudit.sim.ts) · [Графики](../visualizations/balance-growth.svg)
+Audit of combat logic based on ae77777. Game parameters remained unchanged. [114 series in CSV](../simulations/balance-runs.csv) · [Simulator](../../tools/sim/classAudit.sim.ts) · [Graphs](../visualizations/balance-growth.svg)
 
-## Что исправлять первым
+## What to fix first
 
-1. **P0. Победа на последней карте гарантирует непригодную для экипировки награду.** Максимальный уровень героя 40, сундук выдаёт вещи 41–43. Это касается и легендарного предмета, если он выпадет. На картах 38–39 быстрая победа тоже может испортить награду.
-2. **P1. Берсерк теряет забег в волнах.** На карте 40 с отборными редкими вещами, двумя камнями и рывком он добрался до босса 4 раза из 24, выиграл один раз. Дальний снайпер и пиромант выиграли все 24. Увеличение притока ярости в отдельном опыте проблему не сняло.
-3. **P1. Сила рейнджера особенно зависит от управления.** На той же карте и редких вещах перекат изменил результат дальнего снайпера с 2 до 24 побед. Вблизи «Залп» наносит кратно больше урона, но контакт с толпой опасен.
-4. **P2. Общая правка роста мобов затрагивает классы по-разному.** Более плавный рост дал дальним классам 21–23 победы на карте 40, берсерку только 2. Сначала стоит проверить защиту ближнего боя и доступность вещей.
+1. **P0. Winning on the last map guarantees an uncraftable reward.** Maximum character level is 40, and the chest drops items at levels 41–43. This applies to legendary items as well if they drop. On maps 38–39, a quick win can also ruin the reward.
+2. **P1. Berserker loses run advantage in waves.** On map 40 with rare drops, two stones, and a dash, the berserker reached the boss 4 times out of 24, winning only once. The long-range sniper and pyromancer won all 24. Increasing rage flow in a separate experiment did not resolve the issue.
+3. **P1. Ranger's performance is especially dependent on control.** On the same map and with rare items, a shift in strategy changed the long-range sniper's win rate from 2 to 24 wins. In melee, "Barrage" deals significantly more damage, but contact with crowds is risky.
+4. **P2. General mob growth adjustment affects classes differently.** A smoother growth curve gave long-range classes 21–23 wins on map 40, while the berserker only achieved 2. First, check melee defense and item availability.
 
-Все доли ниже относятся к боту, по 24 попытки на сочетание условий. Один исход меняет долю на 4,2 п. п. Разницу в одну-две победы считаю неопределённой.
+All percentages below refer to the bot, with 24 attempts per condition combination. One outcome changes the percentage by 4.2 pp. A one- to two-win difference is considered indeterminate.
 
-## 1. Карты, опыт и доступность добычи
+## 1. Maps, experience, and loot availability
 
-![Слева рост HP противников и расчётного DPS главного умения. Справа уровень героя после каждой карты](../visualizations/balance-growth.svg)
+![Left: enemy HP growth and calculated DPS of the main skill. Right: character level after each map](../visualizations/balance-growth.svg)
 
-| Карта | HP врагов × | Урон × | HP босса | Герой после победы без повторов | Забегов до одноимённого уровня при фарме |
+| Map | Enemy HP × | Damage × | Boss HP | Hero level after win without repeats | Runs until same level achieved during farming |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 1,00 | 1,00 | 600 | 2 | 0 |
 | 5 | 2,93 | 1,46 | 1 756 | 4 | 6 |
@@ -27,30 +27,30 @@
 | 35 | 39,89 | 8,61 | 23 931 | 14 | 431 |
 | 40 | 52,57 | 10,79 | 31 544 | 15 | ≈577 |
 
-Два разных маршрута. В первой модели герой гипотетически выигрывает каждую карту с первого раза. Считаем ожидаемый XP за три комнаты, 75 обычных мобов, 4,5 элиты, босса и бонус 7%. Во второй модели герой повторяет карту своего уровня до повышения. До уровня 40 получается примерно 38,5 часа при четырёх минутах на забег без меню. Поражения тоже сохраняют заработанный опыт, а штраф начинается на картах на два уровня ниже героя. Это ориентиры, фактическая скорость зависит от маршрута.
+Two different routes. In the first model, the hero hypothetically wins each map on the first try. We calculate expected XP for three rooms, 75 regular mobs, 4.5 elites, the boss, and a bonus of 7%. In the second model, the hero repeats maps of his current level until leveling up. Until level 40, it takes approximately 38.5 hours with four minutes per run without menu. Losses also retain earned experience, and penalties start on maps two levels below the hero's level. These are benchmarks; actual speed depends on the route.
 
-[Дизайн](../design/progression.md) предполагает длительную прокачку. [Карты](../../src/core/run/progress.ts) открываются за победу независимо от уровня. Уже при быстром первом прохождении карты 1 герой обычно получает уровень 2 и вещи уровня 4. Возникает стимул замедлять прохождение ради доступной экипировки.
+[Design](../design/progression.md) assumes long-term leveling. [Maps](../../src/core/run/progress.ts) open upon victory, regardless of level. Already during a fast first run through map 1, the hero typically reaches level 2 and gets gear of level 4. This creates a motivation to slow down progression for access to better equipment.
 
-### Проверка сундука
+### Chest check
 
-Числа — уровень всех обычных предметов в сундуке. Жирным выделены недостижимые требования. Время дано при лимите 300 с.
+Numbers — levels of all regular items in the chest. Bolded are unattainable requirements. Time is given with a 300-second limit.
 
-| Карта | >240 с, 2 вещи | >180 и ≤240 с, 3 вещи | ≤180 с, 4 вещи |
+| Map | >240 s, 2 items | >180 and ≤240 s, 3 items | ≤180 s, 4 items |
 |---:|---:|---:|---:|
 | 37 | 38 | 39 | 40 |
 | 38 | 39 | 40 | **41** |
 | 39 | 40 | **41** | **42** |
 | 40 | **41** | **42** | **43** |
 
-Проверено через [planRunRewards](../../src/core/run/rewards.ts), [generateItem](../../src/core/items/generate.ts) и [canEquip](../../src/core/items/equipment.ts). При поражении в комнате босса на карте 40 утешительная вещь имеет уровень 40. Её можно надеть при подходящем классе. При победе остаются разбор и хранение.
+Verified through [planRunRewards](../../src/core/run/rewards.ts), [generateItem](../../src/core/items/generate.ts) and [canEquip](../../src/core/items/equipment.ts). Upon defeat in the boss room on map 40, a consolation item of level 40 is obtained. It can be equipped with a suitable class. Upon victory, loot and storage remain.
 
-**Предложение.** Отделить требование к герою от уровня генерации. Ограничить требование значением min(уровень вещи, 40), сохранить уровень генерации и бонус скорости. Применить к уже сохранённым вещам, интерфейсу и проверке надевания. Проверить 12 ячеек таблицы, легендарные предметы и сохранение после перезапуска. Отдельно испытать требование по уровню карты для обычной добычи из сундука, чтобы скорость не откладывала использование вещи. Кривую опыта пока оставить.
+**Suggestion.** Separate the hero requirement from generation level. Limit the requirement to min(item level, 40), keep the generation level and speed bonus. Apply this to already saved items, interface, and equipment wearing checks. Verify 12 table cells, legendary items, and persistence after restart. Individually test the map level requirement for normal loot from a chest to prevent speed delay in item usage. Keep the experience curve as is.
 
-## 2. Игровые прогоны
+## 2. Game Runs
 
-В каждой ячейке победы из 24 и медианное время успешного забега в секундах. На этих сериях герои используют обычное движение, атакующие умения и зелья. Камни и умения перемещения выключены для сравнения. На уровнях 1 и 5 специализаций ещё нет. Начиная с уровня 6 выбраны берсерк, снайпер и пиромант.
+In each win cell from 24 and the median time of successful run in seconds. In these runs heroes use normal movement, attack skills, and potions. Movement stones and skills are disabled for comparison. At levels 1 and 5, specialization skills are not available. Starting at level 6, Berserker, Sniper, and Pyromancer are selected.
 
-| Карта | Воин | Рейнджер вдали | Рейнджер вблизи | Маг |
+| Map | Warrior | Ranger (distant) | Ranger (close) | Mage |
 |---:|---:|---:|---:|---:|
 | 1 | 24 · 130 | 24 · 127 | 22 · 100 | 24 · 76 |
 | 5 | 17 · 159 | 22 · 149 | 20 · 101 | 24 · 127 |
@@ -60,138 +60,138 @@
 | 30 | 0 | 1 · 147 | 0 | 3 · 108 |
 | 40 | 0 | 0 | 0 | 0 |
 
-Карта 5 вводит щитоносца. К 10-й в модели у всех открыты эффекты третьего уровня навыков и новые базы оружия. На 15-й добавляется могильщик. На 20-й снайпер вдали дошёл до босса 20 раз и победил 5, берсерк дошёл только дважды. В первом случае нужно изучать босса, во втором — прохождение комнат. Короткое время редких побед на старших картах отражает отбор удачных забегов.
+Map 5 introduces a shieldbearer. By the 10th level, all characters unlock third-level skill effects and new base weapons. At level 15, a gravekeeper is added. At level 20, the distant sniper reaches the boss 20 times and wins 5 times, while the Berserker reaches the boss only twice. In the first case, the boss must be studied, in the second — room traversal. Short times of rare victories on higher maps reflect the selection of lucky runs.
 
-### Влияние билда и управления
+### Influence of build and control
 
-Камни во всех строках — «Чистая сила» и «Вампиризм» II на первом умении. Стандартный подбор берёт лучшую из шести доступных вещей на слот, усиленный — из 25 редких. В обеих группах уровень вещи равен уровню героя. У рейнджера здесь дальняя тактика.
+Stones in all rows — "Pure Power" and "Vampirism II" on the first skill. Standard selection takes the best of six available items on a slot, enhanced selection takes from 25 rare items. In both groups, item level equals hero level. Here, the ranger uses distant tactics.
 
-| Условия | Воин 20 / 40 | Рейнджер 20 / 40 | Маг 20 / 40 |
+| Conditions | Warrior 20 / 40 | Ranger 20 / 40 | Mage 20 / 40 |
 |---|---:|---:|---:|
-| Стандартный подбор | 3 / 0 | 8 / 0 | 21 / 1 |
-| Стандартный + перемещение | 8 / 0 | 21 / 9 | 24 / 9 |
-| Усиленный подбор | 23 / 1 | 22 / 2 | 24 / 22 |
-| Усиленный + перемещение | 23 / 1 | 24 / 24 | 24 / 24 |
-| Стандартный + перемещение + смягчённый рост | 16 / 2 | 24 / 21 | 24 / 23 |
+| Standard selection | 3 / 0 | 8 / 0 | 21 / 1 |
+| Standard + movement | 8 / 0 | 21 / 9 | 24 / 9 |
+| Enhanced selection | 23 / 1 | 22 / 2 | 24 / 22 |
+| Enhanced + movement | 23 / 1 | 24 / 24 | 24 / 24 |
+| Standard + movement + softened growth | 16 / 2 | 24 / 21 | 24 / 23 |
 
-На 40-й со стандартным подбором и перемещением у рейнджера 9 смертей и 6 тайм-аутов, у мага 13 и 2, у воина 24 и 0. Удлинение таймера оставит основную причину поражений воина. На усиленном подборе с перемещением медиана боя с боссом у снайпера 35 с, у пироманта 40,6 с. У ближнего снайпера 19,1 с, но только 12 побед.
+On 40th with standard selection and movement, the ranger has 9 deaths and 6 timeouts, the mage has 13 and 2, and the warrior has 24 and 0. Extending the timer will leave the main cause of warrior's losses. On enhanced selection with movement, the median battle time against a boss for the sniper is 35 seconds, for the pyromancer 40.6 seconds. For the melee sniper it's 19.1 seconds, but only 12 wins.
 
-**Опыт с ростом врагов.** В копии правил изменены только экспоненциальные коэффициенты HP с 3 до 2% и урона с 2,5 до 1,2% на ступень. На 40-й это примерно −32% HP и −39% урона. Такую общую правку целиком вводить рискованно. Она почти убирает поражения дальних классов при стандартном подборе.
+**Experience with enemy growth.** In the copy of the rules, only exponential HP coefficients have been changed from 3% to 2% and damage from 2.5% to 1.2% per level. At level 40 this amounts to approximately −32% HP and −39% damage. Introducing such a general patch entirely is risky. It nearly eliminates losses for ranged classes under standard selection.
 
-## 3. Классы и умения
+## 3. Classes and skills
 
-### Одиночная цель
+### Single target
 
-Неподвижная мишень радиуса 26 без брони, оружие класса, без вещей и камней. В основной ротации используется первый навык и базовая атака, когда нет ресурса. Сравнение с одной базовой атакой. Один фиксированный поток случайных чисел, поэтому десятые доли не стоит трактовать как точную разницу.
+A stationary target with radius 26, no armor, weapon of class, no gear or stones. In the main rotation, the first skill and base attack are used, when no resource is available. Comparison with one base attack. One fixed stream of random numbers, so tenths should not be interpreted as precise differences.
 
-| Герой и дистанция | DPS первых 10 с, ур. 1 | DPS на 30–120 с, ур. 1 | Только базовая, ур. 1 | DPS на 30–120 с, ур. 20 | Только базовая, ур. 20 |
+| Hero and distance | DPS in first 10 seconds, level 1 | DPS from 30–120 seconds, level 1 | Only base attack, level 1 | DPS from 30–120 seconds, level 20 | Only base attack, level 20 |
 |---|---:|---:|---:|---:|---:|
-| Воин, 55 | 19,3 | 20,2 | 22,6 | 45,2 | 43,0 |
-| Рейнджер, 55 | 42,0 | 35,8 | 14,1 | 79,0 | 22,9 |
-| Рейнджер, 110 | 25,0 | 23,2 | 14,1 | 50,5 | 22,9 |
-| Рейнджер, 280 | 8,8 | 10,5 | 14,1 | 24,7 | 25,9 |
-| Рейнджер, 480 | 8,8 | 10,6 | 14,0 | 32,4 | 33,5 |
-| Маг, 280 | 34,7 | 25,4 | 12,0 | 65,0 | 13,6 |
+| Warrior, 55 | 19,3 | 20,2 | 22,6 | 45,2 | 43,0 |
+| Ranger, 55 | 42,0 | 35,8 | 14,1 | 79,0 | 22,9 |
+| Ranger, 110 | 25,0 | 23,2 | 14,1 | 50,5 | 22,9 |
+| Ranger, 280 | 8,8 | 10,5 | 14,1 | 24,7 | 25,9 |
+| Ranger, 480 | 8,8 | 10,6 | 14,0 | 32,4 | 33,5 |
+| Mage, 280 | 34,7 | 25,4 | 12,0 | 65,0 | 13,6 |
 
-**Воин.** Базовый удар имеет 130% эффективности оружия против 100% у «Рассечения». На старте выгодно бить одиночную цель обычной атакой. На третьем уровне навыка 1,2 × 1,2 даёт 144% и каждый третий взмах охватывает круг. За базовое попадание даётся 5 ярости, «Рассечение» стоит 6. Лимит трёх начислений обычно недостижим, базовая атака задевает одну цель. «Боевой крик» даёт прибавку в общей сумме increased на 6 с при перезарядке 12 с. Пока воин копит 15 ярости, он конкурирует за ресурс с рывком и «Рассечением».
+**Warrior.** Basic attacks have 130% weapon effectiveness compared with 100% for Cleave. Basic attacks are better against a single target early on. At the third skill level, 1.2 × 1.2 gives 144%, and every third swing covers a full circle. Each basic hit grants 5 Rage and Cleave costs 6. The three-gain cap rarely matters because basic attacks hit one target. Battle Cry adds to the increased damage total for 6 s on a 12 s cooldown. Saving 15 Rage for it competes with Shield Charge and Cleave.
 
-| Отдельное изменение относительно серии с перемещением | Победы на 20, стандарт | На 40, стандарт | На 40, усиленный |
+| Separate change regarding the series with movement | Wins at 20, standard | At 40, standard | At 40, enhanced |
 |---|---:|---:|---:|
-| Контроль | 8 | 0 | 1 |
-| Ярость за удар 5 → 7 | 9 | 0 | не проверялось |
-| До трёх целей базовой атаки | 7 | 0 | 0 |
-| Движение вокруг цели | 8 | 0 | 1 |
-| Входящий урон ×0,8 | 15 | 0 | 5 |
+| Control | 8 | 0 | 1 |
+| Rage per hit 5 → 7 | 9 | 0 | not tested |
+| Up to three targets for basic attack | 7 | 0 | 0 |
+| Movement around target | 8 | 0 | 1 |
+| Incoming damage ×0.8 | 15 | 0 | 5 |
 
-Защита показала наибольший эффект в середине игры. На 40-й даже при снижении урона и сильной экипировке до босса дошли 8 из 24. Следующий эксперимент — раздельно проверить радиус «Рассечения» 95 → 115 и защиту на 2 с после рывка с множителем входящего урона 0,7. До проверки не объединять их. Сравнивать число дошедших до босса, расход зелий и время комнаты.
+Defense showed the greatest effect in the mid-game. At level 40, even with reduced damage and strong gear, 8 out of 24 reached the boss. The next experiment — separately test the "Cleave" radius 95 → 115 and defense at 2 seconds after a rush with incoming damage multiplier ×0.7. Do not combine them during testing. Compare the number of survivors to the boss, potion consumption, and room time.
 
-**Рейнджер.** «Залп» выпускает пять болтов по 65% оружия с независимыми попаданиями. На расстояниях 55 / 110 / 280 / 480 в босса попадает 5 / 3 / 1 / 1. Максимальный бонус снайпера +50% на большой дистанции не компенсирует пятикратную разницу в числе попаданий. В группах пробивание на уровне 3 позволяет превысить пять попаданий за применение. Ближняя тактика в полных забегах также меняет частоту ловушек. Для проверки роли снайпера стоит испытать 100 / 70 / 40 / 40 / 40% обычного урона по одной и той же цели за один залп, сохранив полный урон по новым целям. Сначала перепроверить время боя вблизи. Общий урон болтов пока оставить.
+**Ranger.** "Burst" fires five bolts dealing 65% of weapon damage with independent hits. At distances of 55 / 110 / 280 / 480, it hits 5 / 3 / 1 / 1 bosses. The maximum sniper bonus of +50% at long range does not compensate for the fivefold difference in hit count. In groups, level 3 penetration allows exceeding five hits per application. Melee tactics in full runs also alter trap frequency. To test the sniper role, try 100 / 70 / 40 / 40 / 40% normal damage from a single burst against the same target, while preserving full damage on new targets. First, recheck battle time in close range. Total bolt damage remains unchanged.
 
-**Маг.** У «Огненного шара» сильный старт, радиус взрыва 80 и три вторичных снаряда по 35% с уровня 3. Взрывы горящих целей пироманта наносят 30% максимальной жизни жертвы по области, поэтому их ценность растёт вместе с HP мобов. Одиночный DPS эту часть силы не отражает. Щит 40 восстанавливается на 4/с даже в бою. Телепорт на третьем уровне имеет два заряда. Снижение базового урона ударит и по криоманту. Сначала отдельно проверить долю урона от цепочек взрывов и восстановления от камней.
+**Mage.** Fireball starts strong with a blast radius of 80 and three secondary projectiles dealing 35% each from level 3. Burning enemies explode for 30% of their maximum life as area damage for Pyromancers, so the effect scales with mob HP. Single-target DPS misses this benefit. The 40-point shield regenerates at 4/s even in combat. Teleport has two charges at the third skill level. A base damage nerf would also hurt Cryomancers. First measure damage from chain explosions and recovery from gems separately.
 
-### Шесть специализаций
+### Six specializations
 
-На карте 20 в базовом сценарии берсерк и страж выиграли 0 и 0, снайпер и ловчий вдали 5 и 6, пиромант и криомант 21 и 14. На 40-й криомант выиграл один раз из 24 со стандартным подбором. При одной вещи на слот не победила ни одна ветка.
+On map 20 in the base scenario, Berserker and Guardian won 0 and 0, Sniper and Trapper at distance won 5 and 6, Pyromancer and Cryomancer won 21 and 14. At level 40, Cryomancer won once out of 24 with standard selection. No specialization won when only one item is on a slot.
 
-- Страж получает шкалу оглушения, у босса заполнение вдвое медленнее, оглушение длится 0,4 с. Берсерку для максимальных +45% нужно потерять 75% здоровья. Одинаковое число поражений не доказывает равенство веток.
-- У ловчего три заряда, цепное срабатывание и зависимость от попадания в радиус ловушки после взведения. Бот не планирует цепочки. По этим данным оснований усиливать ветку нет.
-- Криоманту нужна замедленная цель для заморозки. Бот применяет «Кольцо льда» рядом с тремя и более врагами, не готовит комбинацию заранее. Сравнение благоприятствует пироманту.
-- Пассивка k_precise фиксирует критический множитель 1,3 и шанс 100%. После неё бонусы шанса и множителя теряют прямой эффект. Проверить предупреждение при выборе. k_crystal оставляет 1 HP и переводит восстановление в щит. Сравнение по одному HP искажает выживаемость.
+- Guardian gains a stun scale; boss fill-up is half as fast, stun lasts 0.4 seconds. For Berserker to achieve maximum +45%, it must lose 75% of health. Equal hit counts do not prove equal specialization performance.
+- The trap has three charges, chain reaction, and dependency on hitting the trap radius after activation. The bot does not plan chains. Based on this data, there is no basis for strengthening this branch.
+- The cryomancer requires a slowed target to freeze. The bot applies "Ring of Ice" near three or more enemies, does not prepare combinations in advance. The comparison favors the pyromancer.
+- The passive k_precise fixes a critical multiplier of 1.3 and a 100% chance. After that, bonuses to chance and multiplier lose direct effect. Check the warning when selecting. k_crystal leaves 1 HP and converts healing into a shield. The comparison based on HP alone distorts survivability.
 
-## 4. Мобы, элиты и босс
+## 4. Monsters, elites, and bosses
 
-Карта 40, одна исходная цель в 280 единицах от неподвижного героя, стандартный подбор без камней. Герой не бьёт в ответ. HP и щит восполняются каждый тик, чтобы измерить урон сверх смертельного. В ячейках медианный урон за 12 с / максимальную скользящую секунду, в процентах от начальной суммы HP и щита. Оба показателя рассчитаны отдельно по 24 наборам. Снаряды и метки здесь намеренно не обходятся.
+Map 40, one initial target at 280 units from a stationary hero, standard selection without stones. The hero does not retaliate. HP and shield are replenished every tick to measure damage beyond lethal. In cells, the median damage per 12 seconds / maximum sliding second, in percentages of initial HP and shield. Both metrics are calculated separately from 24 sets. Ammo and tags are intentionally omitted here.
 
-| Противник | С карты | Скорость | HP на 40 | Воин, % | Рейнджер, % | Маг, % |
+| Enemy | From map | Speed | HP on 40 | Warrior, % | Ranger, % | Mage, % |
 |---|---:|---:|---:|---:|---:|---:|
-| Зомби | 1 | 75 | 841 | 43 / 8 | 62 / 11 | 57 / 10 |
-| Бегун | 1 | 150 | 473 | 35 / 7 | 52 / 10 | 51 / 10 |
-| Лучник | 1 | 90 | 631 | 39 / 9 | 54 / 13 | 49 / 11 |
-| Щитоносец | 5 | 60 | 1 157 | 60 / 12 | 83 / 17 | 76 / 15 |
-| Костемёт | 10 | 85 | 736 | 35 / 13 | 50 / 18 | 45 / 16 |
-| Могильщик | 15 | 85 | 946 | 58 / 25 | 79 / 34 | 70 / 29 |
-| Культист с призывом | 20 | 80 | 946 | 79 / 18 | 113 / 29 | 99 / 26 |
-| Некромант с призывом, фаза 1 | 1 | 80 | 31 544 | 158 / 35 | 232 / 51 | 198 / 43 |
+| Zombie | 1 | 75 | 841 | 43 / 8 | 62 / 11 | 57 / 10 |
+| Runner | 1 | 150 | 473 | 35 / 7 | 52 / 10 | 51 / 10 |
+| Archer | 1 | 90 | 631 | 39 / 9 | 54 / 13 | 49 / 11 |
+| Shieldbearer | 5 | 60 | 1 157 | 60 / 12 | 83 / 17 | 76 / 15 |
+| Bonebreaker | 10 | 85 | 736 | 35 / 13 | 50 / 18 | 45 / 16 |
+| Necromancer | 15 | 85 | 946 | 58 / 25 | 79 / 34 | 70 / 29 |
+| Cultist with summon | 20 | 80 | 946 | 79 / 18 | 113 / 29 | 99 / 26 |
+| Necromancer with summon, phase 1 | 1 | 80 | 31 544 | 158 / 35 | 232 / 51 | 198 / 43 |
 
-**Обычные волны.** Зомби задаёт базовую угрозу. Бегун первым связывает героя боем, его скорость с модификатором fast достигает 195 при базовой скорости воина 200. Лучник вынуждает сокращать дистанцию. На карте 20 и далее пять из одиннадцати долей пула приходятся на щитоносцев и три новых типа, включая два веса щитоносца. В среднем за забег появляется около 7,2 культиста, распределённых между волнами.
+**Normal waves.** Zombies set a baseline threat. The runner first links the hero in combat; his speed with the fast modifier reaches 195 from a warrior's base speed of 200. The archer is forced to reduce distance. On the map at 20 and beyond, five out of eleven portions of the pool go to shield bearers and three new types, including two shield bearer weights. On average, about 7.2 cultists appear per run, distributed across waves.
 
-**Щитоносец** единственный с ненулевой бронёй. На карте 5 у него 77 брони. Физический удар на 20 теряет около 44%, на 80 — 16%. У всех мобов нулевые сопротивления стихиям. Это асимметрия между мелкими физическими попаданиями и стихийным уроном. Предлагаю пока сохранить роль щитоносца и отдельно сравнить вес 2 → 1 на картах 5–9.
+**Shield Bearer** is the only unit with non-zero armor. On map 5, he has 77 armor. Physical damage at 20 loses about 44%, at 80 — 16%. All mobs have zero resistance to elements. This asymmetry exists between small physical hits and elemental damage. I suggest keeping the shield bearer role for now and separately comparing weight 2 → 1 on maps 5–9.
 
-**Костемёт и могильщик.** Веер из трёх снарядов опаснее в упор. Метка могильщика даёт секунду на выход после установки, её максимальный урон на карте 40 равен 194 до брони, у элиты 291. При совпадении нескольких зон важнее отслеживать их суммарный урон за секунду, чем средний удар.
+**Bone thrower and gravekeeper.** A three-throw volley is more dangerous in close range. The gravekeeper's mark grants a second to exit after placement; its maximum damage on map 40 is 194 before armor, 291 for elites. When multiple zones coincide, it's more important to track their total damage per second than the average hit.
 
-**Культист** поднимает двух зомби за раз, максимум четыре живых. Они исчезают со смертью хозяина, не дают опыта, камней и зарядов зелья. При отключении призыва на 20-й победы берсерка / дальнего снайпера / пироманта изменились с 0 / 5 / 21 до 1 / 5 / 18. Удаление призыва не решает проблему. В тесте меняются цели и последующие случайные события, поэтому разницу у мага нельзя однозначно объяснить взрывами.
+**Cultist** spawns two zombies at once, with a maximum of four living ones. They disappear upon the host's death and do not grant experience, stones, or potion charges. When the summon is disabled on 20th victory, the berserker/far-range sniper/pyromancer win changes from 0/5/21 to 1/5/18. Disabling the summon does not resolve the issue. In the test, targets change and subsequent random events occur, so the mage's difference cannot be definitively attributed to explosions.
 
-### Элитные модификаторы
+### Elite modifiers
 
-В каждой боевой комнате 1–2 элиты. Общие множители — HP ×4, урон ×1,5, опыт ×5, радиус ×1,3. Четыре равновероятных модификатора доступны с карты 1.
+1–2 elites appear in each combat room. Overall multipliers — HP ×4, damage ×1.5, experience ×5, radius ×1.3. Four equally probable modifiers are available from map 1.
 
-| Модификатор | Риск и действие |
+| Modifier | Risk and action |
 |---|---|
-| fast | Скорости движения и действий ×1,3. Предупреждение способности сохраняет длительность. Не сокращать её. |
-| fat | Итоговые HP ×12. Щитоносец на 40-й имеет около 13 880 HP, 44% здоровья босса, плюс 361 брони. Проверить ×3 → ×2,5 для модификатора, если время комнаты сильно зависит от этого сочетания. |
-| fiery | Полная конверсия в огонь, 25% шанс поджога на 3 с. Обычная броня не защищает от огня. Поджог не складывается сам с собой. |
-| explosive | Взрыв радиуса 90 через 1 с, максимум 291 огненного урона на 40-й до защиты. Для героя в центре нужно пройти примерно 108 единиц с учётом радиуса тела. При скорости 200 остаётся около 0,46 с на реакцию. |
+| fast | Movement and action speed ×1.3. The duration of the ability warning is preserved. Do not reduce it. |
+| fat | Final HP ×12. The shield bearer at level 40 has approximately 13,880 HP, 44% of the boss's health, plus 361 armor. Check ×3 → ×2.5 for the modifier if room time heavily depends on this combination. |
+| fiery | Complete conversion to fire, 25% chance of burning for 3 seconds. Normal armor does not protect against fire. Burning does not stack on itself. |
+| explosive | Explosion with radius 90 after 1 second, maximum 291 fire damage at level 40 before defense. For a hero at the center, approximately 108 units must be traversed, taking into account the body radius. At speed 200, about 0.46 seconds remain for reaction. |
 
-### Некромант
+### Necromancer
 
-После потери половины HP наступает 1 с неуязвимости, затем множитель новых перезарядок и восстановления равен 0,75. Призыв даёт до шести одновременно живых помощников. Нова применяется при зазоре до 90 и поражает в радиусе 150 плюс радиус героя. Максимум на карте 40 — 324 урона холодом до защиты или 81 при сопротивлении 75%.
+After losing half HP, 1 second of invulnerability occurs, then the multiplier for new recharge and recovery is 0.75. The summon provides up to six simultaneously living allies. Nova activates at a gap of up to 90 and deals damage in a radius of 150 plus the hero's radius. Maximum on map 40 — 324 cold damage before defense or 81 with 75% resistance.
 
-[Веер](../../src/core/world/abilities.ts) против неподвижного воина на дистанциях 45 / 55 / 90 / 110 / 280 дал 5 / 3 / 3 / 1 / 1 попаданий. Пять максимальных копий на карте 40 — до 755 физического урона до брони. Броня считается по каждому копью. Во второй фазе три круга могут пересечься, каждый до 281 урона до брони. Совпадение трёх даёт верхнюю границу 842 по неокруглённым значениям. Это оценка риска залпа, частоту смертей от него не измеряли.
+[Fan](../../src/core/world/abilities.ts) against a stationary warrior at distances 45 / 55 / 90 / 110 / 280 gives 5 / 3 / 3 / 1 / 1 hits. Five maximum copies on map 40 — up to 755 physical damage before armor. Armor is calculated per copy. In the second phase, three circles may intersect, each dealing up to 281 damage before armor. Intersection of three gives an upper bound of 842 by unrounded values. This is an estimate of the risk of a burst; the frequency of deaths from it was not measured.
 
-Перед ослаблением босса проверить в телеметрии долю смертей за 0,5 с от одной способности. Кандидат для проверки — второе и последующие копья одного веера по герою наносят 50%. Для берсерка приоритет остаётся у волн.
+Before the boss weakens, check in telemetry the percentage of deaths within 0.5 seconds from a single ability. A candidate for checking — the second and subsequent copies of one fan hitting the hero deal 50%. For a berserker, wave priority remains.
 
-## 5. Ресурсы, камни и крафт
+## 5. Resources, stones and crafting
 
-| Класс | Базовый запас и восстановление | Стартовая ротация без вещей, до опустошения полного запаса | Устойчивое покрытие расхода на ур. 20 с типичными вещами |
+| Class | Base reserve and regeneration | Starting rotation without gear, until full reserve is depleted | Steady coverage of consumption at level 20 with typical gear |
 |---|---|---:|---:|
-| Воин | 100, старт 0, +5 за базовое попадание | 8 с при искусственно полном старте | 47% |
-| Рейнджер | 40, +10/с | 5 с | 66% |
-| Маг | 150, +7,5/с | 13 с | 43% |
+| Warrior | 100, start 0, +5 per base hit | 8 seconds with artificially full start | 47% |
+| Ranger | 40, +10 per second | 5 seconds | 66% |
+| Mage | 150, +7.5 per second | 13 seconds | 43% |
 
-Это сценарий [resource.sim.ts](../../tools/sim/resource.sim.ts) со всей ротацией. Воин дополнительно получает до 50 ярости за потерю полного запаса HP и щита от ударов. При повышении уровня все восстанавливают HP и щит, рейнджер и маг также восполняют ресурс. Поздние карты лишаются этого частого раннего восстановления.
+This scenario [resource.sim.ts](../../tools/sim/resource.sim.ts) includes the full rotation. The Warrior additionally gains up to 50 rage per full HP and shield loss from attacks. At level-up, all characters restore HP and shield, and Rangers and Mages also replenish resource. Late maps lose this frequent early regeneration.
 
-- **Камни.** [supports.sim.ts](../../tools/sim/supports.sim.ts) на уровне 20 измеряет частоту применений относительно режима без затрат. С дорогой парой она падает с 56 до 39% для «Рассечения» (сила и эхо), с 70 до 38% для «Залпа» (сила и дополнительные снаряды), с 52 до 28% для шара (сила и цепная молния). Это частота, а не итоговый DPS. У ловушки и ледяной новы сильнее ограничение перезарядкой.
-- **Вампиризм.** На плотной группе при неограниченном ресурсе камень III у пироманта восстанавливал до 30% HP/с против 5% у берсерка в сцене с окружающей толпой и 5% у снайпера на плотной группе. Геометрия сцен различается. На одиночной дальней цели маг получал 4%, снайпер 1%. Камень сам по себе не вводит лимит. Пассивка k_leech даёт 5% вампиризма, ограничивает общее восстановление от него 20%/с, отключает регенерацию жизни и вдвое снижает эффективность зелий. Проверить отдельно вариант с общим пределом 20%/с и компенсацией пассивки.
-- **Доступность.** За полную карту математическое ожидание 75 × 0,003 + 4,5 × 0,03 + 0,2 = 0,56 камня любого вида. С карты 15 около 12% имеют III ступень, то есть в среднем один такой камень за 15 полных карт до выбора типа. При смерти камни пропадают, при тайм-ауте сохраняются. Два конкретных камня II — контролируемое условие.
-- **Крафт.** Три зачищенные комнаты дают 6 осколков до разбора, победа приносит в среднем 0,95 эссенции. По [crafting.sim.ts](../../tools/sim/crafting.sim.ts) на кольце уровня 20 доведение редкого предмета с 3 до 6 свойств стоит 30 осколков, обычного до редкого с 6 свойствами — 81. Это 5 и 13,5 полных карт по базовому доходу без разбора. Замена одного свойства после второго пути требует ещё 25 и 3 эссенции. Усиленный подбор из 200 редких предметов за комплект — проверка верхней границы, не прогноз экономики.
-- **Зелья.** Три заряда по 40% за секунду, восполнение за 15 очков, элита даёт 5. Большая часть пополнений приходится на волны. Убийства призванных помощников в бою с боссом не пополняют зелья. Это дополнительно повышает ценность уклонения и восстановления при попаданиях.
+- **Stones.** [supports.sim.ts](../../tools/sim/supports.sim.ts) at level 20 measures application frequency relative to zero-cost mode. With a costly pair, it drops from 56% to 39% for "Splitting" (power and echo), from 70% to 38% for "Barrage" (power and additional projectiles), and from 52% to 28% for the sphere (power and chain lightning). This is frequency, not final DPS. Traps and ice nova have stronger cooldown limitations.
+- **Vampirism.** On dense group with unlimited resource, the III stone for pyromancer restores up to 30% HP per second, compared to 5% for berserker in the crowd scene and 5% for sniper on dense group. Scene geometry differs. On a solo distant target, mage gains 4%, sniper 1%. The stone itself does not introduce a limit. Passive k_leech grants 5% vampirism, caps total regeneration from it at 20% per second, disables life regeneration, and halves the effectiveness of potions. Check separately the variant with a total cap of 20% per second and compensation for the passive.
+- **Accessibility.** For a full map, the expected value is 75 × 0.003 + 4.5 × 0.03 + 0.2 = 0.56 stones of any type. Out of 15 maps, about 12% have III tier, meaning on average one such stone every 15 full maps until type selection. Stones disappear upon death, but are preserved during timeout. Two specific II-tier stones — a controlled condition.
+- **Crafting.** Three cleaned rooms yield 6 fragments upon disassembly; victory brings on average 0.95 ES. According to [crafting.sim.ts](../../tools/sim/crafting.sim.ts), at level 20, upgrading a rare item from 3 to 6 properties costs 30 fragments, and upgrading a common item to rare with 6 properties — 81. This is 5 and 13.5 full maps based on base income without disassembly. Replacing one property after the second path requires an additional 25 and 3 ES. Enhanced selection from 200 rare items per set — checking the upper boundary, not economic forecasting.
+- **Potions.** Three charges of 40% per second, refill takes 15 points, elite grants 5. Most refills occur during waves. Killing summoned allies in boss fights does not refill potions. This further increases the value of dodging and healing on hits.
 
-## 6. Что проверять после правок
+## 6. What to check after edits
 
-1. Сундук — все 12 сочетаний времени и карты, сохранённые вещи 41–43, уникальные и легендарные награды. Цель — ноль недостижимых требований.
-2. Воин — испытать предложенные радиус и защиту по отдельности, затем вместе на картах 10, 20, 30 и 40 в обеих ветках. Первичный ориентир для сильного комплекта — доходить до босса хотя бы в 18 из 24 прогонов без ускорения первой карты более чем на 10%.
-3. Снайпер и пиромант — перепроверить на группах и боссе с ручным прицеливанием и сенсорным управлением. Сравнить число попаданий одним залпом, долю урона от взрывов, лечение в секунду и число тайм-аутов.
-4. После этого пересмотреть рост мобов. Для решения о выпуске повторить сравнение хотя бы на 100 новых начальных значениях и на настоящих прохождениях с накоплением добычи. Предложенные пороги — рабочие ориентиры.
+1. Chest — all 12 combinations of time and map, saved items 41–43, unique and legendary rewards. Goal — zero unreachable requirements.
+2. Warrior — test the proposed radius and defense separately, then together on maps 10, 20, 30, and 40 in both branches. Primary benchmark for a strong build — reaching the boss in at least 18 out of 24 runs without accelerating the first map by more than 10%.
+3. Sniper and pyromancer — verify on groups and boss with manual aiming and touch control. Compare number of hits per volley, damage percentage from explosions, healing per second, and number of cooldowns.
+4. After that, review mob growth. To make a release decision, repeat the comparison on at least 100 new initial values and on actual runs with accumulated loot. Proposed thresholds — working benchmarks.
 
-## Методика и воспроизведение
+## Methodology and reproduction
 
-[Симулятор](../../tools/sim/classAudit.sim.ts) вызывает createRun и stepRun с шагом 1/60 с. В CSV 114 строк по 24 запуска, **2 736 прохождений**. Одинаковые начальные значения 20261224 + 7919 × i, i от 0 до 23. Геометрия и состав волн совпадают для одной карты, дальнейшие действия и случайные числа могут разойтись. Варианты меняют локальные копии данных. Пользовательские сохранения не используются.
+[Simulator](../../tools/sim/classAudit.sim.ts) calls createRun and stepRun with a step of 1/60 s. In CSV there are 114 rows with 24 runs, **2,736 runs**. Identical initial values: 20261224 + 7919 × i, i from 0 to 23. Geometry and wave composition are identical for one map; further actions and random numbers may differ. Variants use local data copies. User saves are not used.
 
-Каждая карта начинается отдельно, уровень героя равен карте, опыт внутри уровня нулевой. Навыки I на 1 и 5, III с 10 в проверенных сериях. Пассивки берутся по маршрутам штатной модели, специализации в порядке entry, key, a1, b1, c1 при наличии очков на уровнях 6, 14, 22, 30, 40. На первой карте вещей нет, на пятой отбор из трёх, затем из шести, кроме явно указанных сценариев. Генератор использует luck 0,15 без уникальных вещей, соблюдает уровень и тип оружия. Оценка предметов приблизительная, учитывает урон, скорость, HP, щит, броню и сопротивления, не оптимизирует конкретные теги и критические удары.
+Each map starts separately, hero level equals map number, experience within level is zero. Skills I at 1 and 5, III at 10 in tested series. Passives are taken by route from standard model, specialization in order entry, key, a1, b1, c1 when points are available at levels 6, 14, 22, 30, 40. On the first map there are no items, on the fifth — selection from three, then from six, except explicitly stated scenarios. The generator uses luck 0.15 without unique items, maintains weapon level and type. Item evaluation is approximate, considers damage, speed, HP, shield, armor, and resistances, does not optimize specific tags or critical hits.
 
-Бот атакует ближайшего, обходит препятствия, выходит из зон и уходит вбок от близкого веера. Зелье проверяет раз в секунду ниже 62% суммарного запаса. При включённой мобильности воин сокращает дистанцию рывком, дальние классы уходят от угрозы в сторону центра комнаты. Вариант near меняет желаемую дистанцию рейнджера с 290 до 60. Бот не гарантирует оптимальную игру, может терять время у препятствий и реагирует на предупреждения без человеческой задержки. Медианы — верхние при чётной выборке. Время побед и боя с боссом считается только для побед. В CSV pool — начальные HP + щит, largestHitPercent — медиана максимального одиночного попадания относительно текущего максимума, hitsPerVolley учитывает все цели.
+Bot attacks the nearest enemy, bypasses obstacles, exits zones, and moves sideways from the close-range cone. The potion checks its reserve level once per second below 62% of total reserve. When mobility is enabled, the warrior reduces distance with a sudden leap; ranged classes retreat from threats toward the center of the room. The near variant changes the desired range of the ranger from 290 to 60. The bot does not guarantee optimal gameplay and may lose time at obstacles, reacting to warnings without human delay. Medians — upper values when the sample size is even. Time of victory and boss battle is counted only for victories. In CSV pool — initial HP + shield, largestHitPercent — median of the maximum single hit relative to the current maximum, hitsPerVolley accounts for all targets.
 
-Коды специализаций bz / gd — берсерк / страж, sn / tr — снайпер / ловчий, py / cr — пиромант / криомант. До выбора специализации код означает будущую ветку. base и early — базовые серии, summons отключает призыв культиста. gems добавляет камни, mobility — камни и перемещение. rare и curve сравниваются с gems, rareMove и curveMove с mobility. Варианты rage, guard, orbit и arc меняют соответственно ярость, входящий урон, движение вокруг врага и число целей базового удара относительно mobility. Суффикс Rare сравнивается с rareMove.
+Specialization codes bz / gd — berserker / guardian, sn / tr — sniper / trapper, py / cr — pyromancer / cryomancer. Until specialization is chosen, the code indicates the future branch. base and early — base series, summons disables summoning of cultist. gems adds gems, mobility — gems and movement. rare and curve are compared with gems, rareMove and curveMove with mobility. Variants rage, guard, orbit and arc change respectively rage, incoming damage, movement around enemies, and number of targets of the base attack relative to mobility. Suffix Rare is compared with rareMove.
 
 ~~~powershell
 $env:AUDIT_N = '24'
@@ -206,4 +206,4 @@ node node_modules/vitest/vitest.mjs run --config tools/sim/vitest.config.ts tool
 Remove-Item Env:AUDIT_CASE,Env:AUDIT_N,Env:SIM_ONLY
 ~~~
 
-[Штатная модель](../../tools/sim/mobScaling.sim.ts) использована для графика роста и оценки темпа, 60 выборок на точку. Она предполагает 2 попадания «Залпа» в босса, 55% времени атаки по боссу и не учитывает исчерпание ресурса в оценке DPS. Профиль geared даёт вещи на три уровня выше карты в обход требований. Для выводов о победах использованы только реальные игровые шаги с допустимыми вещами. Полный перебор пар камней остановлен, проверены отдельные сценарии затрат, выпадения и восстановления. Ручных игровых сессий и статистики игроков в аудите нет.
+[Standard model](../../tools/sim/mobScaling.sim.ts) was used for the growth graph and performance evaluation, with 60 samples per point. It assumes 2 hits of "Volley" on the boss, 55% of attack time directed at the boss, and does not account for resource depletion in DPS evaluation. The geared profile provides gear three levels above the map in bypassing requirements. Win outcomes are based solely on actual in-game actions with allowable gear. Full combination of stone pairs has been halted; individual scenarios of cost, drop, and recovery have been checked. There are no manual gameplay sessions or player statistics from audits.

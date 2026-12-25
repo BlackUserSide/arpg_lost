@@ -1,114 +1,114 @@
-# Восемь глав кампании для первого героя
+# Eight chapters for the first hero
 
-**Проект для проверки в симуляторе.** Правила игры и сохранения пока прежние. Время до первой победы на карте 40 оценивается в **20,52–24,29 часа** при средней паузе 15 секунд. Это прогноз по старым боям. Расчёт опыта сделан отдельно.
+**Project for testing in the simulator.** Game rules and saving remain unchanged. Time until first victory on map 40 is estimated at **20.52–24.29 hours** with an average pause of 15 seconds. This is a forecast based on previous battles. Experience calculation is done separately.
 
-[План всех 40 карт](../simulations/chapter-plan.csv) · [Расчёт для шести специализаций](../simulations/chapter-time.csv) · [Исходный аудит](pace-audit.md)
+[Plan of all 40 maps](../simulations/chapter-plan.csv) · [Calculation for six specializations](../simulations/chapter-time.csv) · [Initial audit](pace-audit.md)
 
-## Что меняется для игрока
+## What changes for the player
 
-Первые две карты знакомят с боем и боссом сразу. Перед третьим боссом герой выбирает первое задание. В дальнейшем победа над боссом открывает следующую карту, а на самой карте путь к первому вызову босса проходит через задания. Босс остаётся отдельным коротким забегом. Всего нужно выиграть **315 заданий и 40 боёв на боссовых картах**. Поражение стоит одной попытки. Пройденные задания и накопленный опыт сохраняются.
+The first two maps introduce combat and boss immediately. Before the third boss, the hero chooses the first quest. Subsequently, victory over the boss unlocks the next map, and on the map, the path to the first boss encounter goes through quests. The boss remains a separate short run. In total, you need to win **315 quests and 40 battles on boss maps**. A loss counts as one attempt. Completed quests and accumulated experience are saved.
 
-Это меняет [действующее правило доступа](../design/maps.md). Сегодня после победы можно сразу идти к следующему боссу. Если все задания оставить добровольными, быстрый герой сможет пропустить их и прогноз на 20–25 часов перестанет работать. Поэтому для проверки предлагается обязательное число побед со свободным выбором задания. Пропускать уже выполненный этап при повторном вызове побеждённого босса можно всегда. Минимального уровня для входа нет.
+This changes the [current access rule](../design/maps.md). Today, after a victory, you can immediately proceed to the next boss. If all quests are left voluntary, a fast hero can skip them and the 20–25 hour forecast will no longer work. Therefore, for testing, a mandatory number of victories with free quest selection is proposed. Skipping already completed stages upon re-engaging a defeated boss is always allowed. There is no minimum level requirement.
 
-## Маршрут
+## Route
 
-В каждой главе по пять боссовых карт. В графе «Заданий» указан объём **на всю главу**. Время задания задаёт ориентир для состава комнат. Таймер каждого забега остаётся 300 секунд. Часы включают прогноз проигранных попыток и паузы.
+Each chapter contains five boss maps. In the "Quests" column, the volume is indicated **for the entire chapter**. Quest time serves as a guideline for room composition. The timer for each run remains 300 seconds. Hours include the forecast for failed attempts and pauses.
 
-| Глава и карты | Основная задача игрока | Заданий | Комнат в задании | Цель на задание | Часы в среднем |
+| Chapter and maps | Player's main task | Quests | Rooms in the quest | Goal on the quest | Average hours |
 |---|---|---:|---:|---:|---:|
-| I · 1–5 · Храм | Освоить алтарь, выбрать оружие, обойти щитоносца | 5 | 5 | 3 мин | 0,45 |
-| II · 6–10 · Храм | Выбрать специализацию, научиться сближаться с метателями | 15 | 6 | 3 мин 30 с | 1,13 |
-| III · 11–15 · Крипта | Разделять группы и выходить из опасной зоны могильщика | 25 | 7 | 3 мин 30 с | 1,77 |
-| IV · 16–20 · Крипта | Прорываться к культисту и прерывать давление подкреплений | 35 | 7 | 3 мин 40 с | 2,47 |
-| V · 21–25 · Храм | Выбирать порядок боя со стрелками и передней линией | 45 | 7 | 3 мин 45 с | 3,23 |
-| VI · 26–30 · Храм | Подбирать защиту против разных сочетаний элит | 55 | 7 | 3 мин 45 с | 3,92 |
-| VII · 31–35 · Крипта | Проверить сборку против быстрых и взрывающихся элит | 70 | 6 | 3 мин 25 с | 4,77 |
-| VIII · 36–40 · Крипта | Использовать последний узел специализации и завершить сборку | 65 | 6 | 3 мин 10 с | 4,63 |
-| **Всего** | **355 побед** | **315** | | | **22,36** |
+| I · 1–5 · Shrine | Master the altar, choose a weapon, bypass the shield bearer | 5 | 5 | 3 min | 0,45 |
+| II · 6–10 · Shrine | Choose specialization, learn to approach archers | 15 | 6 | 3 min 30 s | 1,13 |
+| III · 11–15 · Crypt | Divide groups and exit the dangerous zone of the gravekeeper | 25 | 7 | 3 min 30 s | 1,77 |
+| IV · 16–20 · Crypt | Break through to the cultist and disrupt reinforcements pressure | 35 | 7 | 3 min 40 s | 2,47 |
+| V · 21–25 · Shrine | Choose battle order with archers and front line | 45 | 7 | 3 min 45 s | 3,23 |
+| VI · 26–30 · Shrine | Select defense against various elite combinations | 55 | 7 | 3 min 45 s | 3,92 |
+| VII · 31–35 · Crypt | Test the build against fast and explosive elites | 70 | 6 | 3 min 25 s | 4,77 |
+| VIII · 36–40 · Crypt | Use the final specialization node and complete the build | 65 | 6 | 3 min 10 s | 4,63 |
+| **Total** | **355 wins** | **315** | | | **22,36** |
 
-Пять заданий первой главы распределены перед боссами как 0, 0, 1, 2, 2. Дальше на карту приходится 3, 5, 7, 9, 11, 14 и 13 заданий соответственно. В последних главах комнаты сокращены с семи до шести, чтобы оставался запас на опасные бои. Часть времени перенесена из финала в середину кампании. В исходном плане на последнюю главу приходилось 6 часов.
+The five tasks of the first chapter are distributed before bosses as 0, 0, 1, 2, 2. Later, the map contains 3, 5, 7, 9, 11, 14, and 13 tasks respectively. In later chapters, rooms are reduced from seven to six to leave room for dangerous battles. Part of the time is shifted from the final stage to the middle of the campaign. Originally, the last chapter was planned to take 6 hours.
 
-Используются [нынешние зоны и противники](../../src/data/maps.ts). Щитоносец, костемёт, могильщик и культист появляются на уровнях области 5, 10, 15 и 20. Новых видов после 20 и новых боссов в расчёте нет. Сейчас в игре четыре шаблона обычных комнат и один некромант. Для длинной кампании риск однообразия останется даже при точном попадании в длительность.
+Current zones and enemies are used [current zones and enemies](../../src/data/maps.ts). The shield bearer, bone thrower, gravekeeper, and cultist appear at level areas 5, 10, 15, and 20. No new enemy types after level 20 or new bosses are included. Currently, there are four standard room templates and one necromancer. For a long campaign, monotony risk will remain even with precise duration matching.
 
-## Как устроить выбор заданий
+## How to structure task selection
 
-На каждом шаге доступны два варианта с разными целями и одинаковым вкладом в продвижение. Один из них меняет тип задачи относительно предыдущей победы. Оба варианта показывают состав врагов, награду и число оставшихся заданий. После победы выбор обновляется. После поражения можно сменить вариант без штрафа. Нет платы за вход, сброса серии или бонуса врагам за отставание героя.
+On each step, two options with different objectives and equal contribution to progression are available. One of them changes the type of the task relative to the previous victory. Both options display enemy composition, reward, and remaining mission count. After victory, the choice updates. After defeat, you can switch options without penalty. There is no entry fee, series reset cost, or enemy bonus for hero lag.
 
-| Тип | Решение в бою | Условие победы |
+| Type | Battle Solution | Win Condition |
 |---|---|---|
-| Охота | Выбрать, за какой из двух отмеченных элит идти первой | Уничтожить обе цели и закончить зачистку |
-| Печати | Выбрать порядок двух алтарей. Первый определяет, какая группа выйдет раньше | Активировать обе печати и отбить их волны |
-| Прорыв | Выбрать ветку с плотной передней линией или ветку со стрелками | Пройти выбранную ветку и зачистить выход |
-| Оборона | Выбрать позицию у одного из двух входов и перехватить группы с двух сторон | Пережить последнюю волну и уничтожить нападающих |
+| Hunting | Choose which of the two marked elites to target first | Eliminate both targets and complete the clearing |
+| Seals | Choose the order of the two altars. The first determines which group emerges earlier | Activate both seals and repel their waves |
+| Breakthrough | Choose the branch with a dense front line or the branch with archers | Traverse the selected branch and clear the exit |
+| Defense | Choose a position at one of two entrances and intercept groups from both sides | Survive the final wave and eliminate attackers |
 
-Все действия происходят в пределах заданного числа комнат. Цели выделяются из обычных волн. Дополнительные волны поверх расчётного состава, ожидание по таймеру и союзник с отдельной полосой здоровья не нужны. Для первой проверки суммарное число врагов в ветках одинаковое. Влияние состава и порядка волн на классы проверяется отдельно.
+All actions take place within a set number of rooms. Targets are drawn from regular waves. Additional waves beyond the calculated composition, timer waiting, and allies with separate health bars are not needed. The total number of enemies in branches is equal for the first check. The impact of composition and wave order on classes is tested separately.
 
-**Пример для карты 37.** Предстоит 13 заданий на уровне области 36 и бой на карте 37. Вариант маршрута состоит из трёх групп по четыре задания и заключительного прорыва. В каждой группе игрок чередует охоту, оборону, печати и прорыв в выбранном порядке. За задания 3, 6, 9 и 12 можно подобрать награду на нужный слот. После поражения у босса остаётся повторить только бой на карте 37. Группы нужны для отображения продвижения, сохранение происходит после каждого задания.
+**Example for map 37.** There will be 13 quests on level 36 area and a battle on map 37. The route variant consists of three groups of four quests and a final breakthrough. In each group, the player alternates hunting, defense, sealing, and breakthrough in a selected order. Rewards for quests 3, 6, 9, and 12 can be obtained for the required slot. After losing to the boss, the player must only repeat the battle on map 37. Groups are needed for progress display, and save points are preserved after each quest.
 
-## Развитие персонажа
+## Character Progression
 
-- Оставить [цену уровней](../../src/data/progression.ts) равной округлённой величине `180 × L^1,2 × (1 + 0,15 × (L − 1))`. В предварительном эксперименте с чередованием карт использовалась более дорогая кривая. Задания дают другой объём убийств, поэтому здесь расчёт сделан заново.
-- Перед боссом M задание использует уровень области M − 1. Сам босс и три комнаты перед ним имеют уровень M. Уровень требования вещи равен уровню её области. Сохраняются штрафы за низкую область и ограничение уровня предмета сверху в три уровня сверх области.
-- Проверить очки специализации на уровнях **6, 14, 22, 28, 36** вместо 6, 14, 22, 30, 40. Обычные пассивы выдавать как сейчас. До сравнения классов продолжить маршруты бота после исчерпания его списка из 25–26 обычных узлов.
-- Бонус победы на боссовой карте и в заданиях I–VI равен 7% опыта убийств. В VII–VIII за первое успешное завершение каждого шага предлагается **27%**. Доплата в 20 процентных пунктов касается только опыта героя за данное задание. Она не действует на умения, повтор, поражение или обычный бой с боссом. Например, 2 000 опыта за убийства дают 540 бонуса вместо 140.
+- Set [level cost](../../src/data/progression.ts) equal to the rounded value `180 × L^1,2 × (1 + 0,15 × (L − 1))`. A more expensive curve was used in the preliminary experiment with alternating maps. Quests provide a different amount of kills, so the calculation has been redone here.
+- Before boss M, the quest uses level M − 1. The boss and three rooms before him have level M. The item requirement level equals the area level. Penalties for low area and an upper level limit on item level are set to three levels above the area level.
+- Check specialization points at levels **6, 14, 22, 28, 36** instead of 6, 14, 22, 30, 40. Standard passives are issued as before. Continue bot routes after exhausting its list of 25–26 standard keystones until class comparison is completed.
+- Victory bonus on boss map and in quests I–VI equals 7% of kill experience. In quests VII–VIII, a **27%** bonus is offered for the first successful completion of each step. The additional 20 percentage points applies only to the hero's experience from the current quest. It does not apply to skills, retries, defeats, or regular boss battles. For example, 2,000 kill experience yields 540 bonus instead of 140.
 
-### Что даёт доплата за поздние задания
+### What does late-quest bonus provide
 
-Проверены 1 000 пар расчётных прохождений с одним и тем же составом волн в каждой паре. Во всех попытках герой побеждает. Это проверка доступности награды по уровню без дополнительного опыта от поражений.
+Checked 1,000 pairs of calculated runs with the same wave composition in each pair. In all attempts, the hero wins. This check verifies the availability of rewards by level without additional experience from losses.
 
-| Правило | Уровень после карты 40 | Первые победы, где не хватает уровня для вещей босса |
+| Rule | Level after map 40 | First wins where level is insufficient for boss items |
 |---|---|---:|
-| 7% на всём пути | 999 героев уровня 39, один уровня 38 | 3 830 из 40 000 |
-| 27% в заданиях VII–VIII | 1 000 героев уровня 40 | 0 из 40 000 |
+| 7% along the entire path | 999 heroes at level 39, one at level 38 | 3,830 out of 40,000 |
+| 27% in tasks VII–VIII | 1,000 heroes at level 40 | 0 out of 40,000 |
 
-При обычном бонусе проблема начинается на карте 37. В предложенном варианте средний уровень после карт 5, 10, 15, 20, 25, 30, 35 и 40 составил соответственно 6, 10,92, 16, 21, 25,95, 30,03, 35,99 и 40. Перед первым боссом герой уровня 1, после победы уровня 2. Доступность по уровню не гарантирует подходящее оружие или полезные свойства.
+The problem starts at map 37 with a normal bonus. In the proposed variant, the average level after maps 5, 10, 15, 20, 25, 30, 35, and 40 was respectively 6, 10.92, 16, 21, 25.95, 30.03, 35.99, and 40. Before the first boss, a level 1 hero becomes level 2 after victory. Level availability does not guarantee suitable weapons or useful properties.
 
-## Награды и крафт
+## Rewards and crafting
 
-1. **Боссовые карты.** Оставить [сундук](../../src/core/run/rewards.ts) с 2–4 предметами и нынешними границами 180 и 240 секунд. Сохранить особый шанс уникальной вещи и отдельный шанс легендарной с карты 30. За 11 обязательных побед с 30-й по 40-ю шанс хотя бы одного успешного броска при 0,2% составляет всего 2,18%. Легендарная вещь не должна быть условием прохождения.
-2. **Задания.** После победы дать один предмет уровня области. При времени не выше цели главы плюс 30 секунд добавить второй. При времени не выше цели повысить уровень обоих предметов на один. Пример для главы VI — один предмет за 256–300 секунд, два до 255 секунд включительно, два с повышенным уровнем до 225 секунд включительно. Без особого броска босса. Вещи выдаются при завершении, как и в текущей игре.
-3. **Выбор слота.** Каждое третье задание в пределах карты позволяет выбрать слот первого предмета до входа. Счёт начинается заново перед каждым боссом. За кампанию это 90 целевых предметов, включая 40 в последних двух главах. При выборе оружия учитывается класс. Для целевого предмета использовать обычные, магические и редкие основы с относительными весами 55 / 33 / 11. Редкость и свойства выбираются случайно. Уникальные и легендарные вещи не переделываются и не создаются через выбор слота.
-4. **Поражение.** Сохранить опыт за убийства, осколки за пройденные комнаты и эссенцию за элит. Предмет утешения остаётся только при достижении комнаты босса. Сохранить правила камней поддержки для смерти и истечения времени.
-5. **Проверка экономики.** На прямом пути 2 165 боевых комнат. При двух осколках за комнату получается 4 330 осколков до разбора вещей. При среднем количестве 1,5 элиты на комнату, ставках 0,1 за элиту и 0,5 за босса выходит около 345 эссенции. Поражения добавят доход. Прежний бот почти не тратил ресурсы после заполнения свойств. До изменения цен сравнить его с ботом, который меняет нежелательные свойства на редких вещах и улучшает значения.
+1. **Boss maps.** Leave a [chest](../../src/core/run/rewards.ts) with 2–4 items and current boundaries of 180 and 240 seconds. Preserve a special chance for a unique item and a separate chance for a legendary item on map 30. With 11 mandatory wins from map 30 to map 40, the chance of at least one successful roll at 0.2% totals only 2.18%. A legendary item should not be a requirement for progression.
+2. **Tasks.** After a win, give one item of the region's level. If the time is not above the boss's target plus 30 seconds, give a second item. If the time is not above the target, increase the level of both items by one. Example for boss VI — one item for 256–300 seconds, two items up to 255 seconds inclusive, two items with increased level up to 225 seconds inclusive. No special boss roll. Items are given upon completion, as in the current game.
+3. **Slot selection.** Every third task within the map allows selecting the slot for the first item before entering. The counter resets before each boss. Throughout the campaign, there are 90 target items, including 40 in the last two chapters. When selecting a weapon, the class is taken into account. For target items, use regular, magical, and rare bases with relative weights of 55 / 33 / 11. Rarity and properties are chosen randomly. Unique and legendary items are not reworked or created through slot selection.
+4. **Defeat.** Keep experience from kills, fragments from passed rooms, and essence from elite encounters. The comfort item remains only upon reaching the boss room. Preserve support stone rules for death and time expiration.
+5. **Economic check.** On the direct path, there are 2,165 combat rooms. With two fragments per room, you get 4,330 fragments before item disassembly. With an average of 1.5 elites per room, at stakes of 0.1 per elite and 0.5 per boss, approximately 345 essence is obtained. Defeats will add income. The previous bot hardly spent resources after property completion. Before price changes, compare it with a bot that replaces undesirable properties on rare items and improves values.
 
-По [действующим ценам](../../src/data/crafting.ts) первые три замены свойства на свежей редкой вещи стоят суммарно 38 осколков и 4 эссенции с учётом округления. Даже 20 таких предметов потребуют только 760 осколков и 80 эссенции. Это пример бюджета, а не прогноз трат. Если большая часть поздней добычи сразу уходит в разбор, сначала проверить качество кандидатов для замены и частоту целевых наград. Последний существующий порог свойств — уровень предмета 30.
+According to [current prices](../../src/data/crafting.ts), the first three property changes on a fresh rare item cost a total of 38 fragments and 4 essence, including rounding. Even 20 such items require only 760 fragments and 80 essence. This is a budget example, not a spending forecast. If most late-game loot is immediately sent for disassembly, first check candidate quality for replacement and target reward frequency. The last existing property threshold is item level 30.
 
-## Что получится по классам
+## What will result by class
 
-Прогноз использует скорость и исходы боёв из [журнала чередования карт](../simulations/pace-runs.csv). В числах с паузами учтено по 15 секунд между попытками. Число попыток и поражений округлено по отдельности.
+Prediction uses speed and battle outcomes from the [map rotation log](../simulations/pace-runs.csv). In numerical values, 15-second pauses between attempts are accounted for. The number of attempts and deaths are individually rounded.
 
-| Специализация | Попытки | Смерти | Таймер | Без пауз, ч | С паузами, ч | Из них глава VIII, ч |
+| Specialization | Attempts | Deaths | Timer | Without pauses, h | With pauses, h | Of which Chapter VIII, h |
 |---|---:|---:|---:|---:|---:|---:|
-| Берсерк | 363 | 0 | 8 | 20,11 | 21,62 | 3,36 |
-| Страж | 367 | 0 | 12 | 20,21 | 21,74 | 3,15 |
-| Снайпер | 385 | 30 | 0 | 18,92 | 20,52 | 5,62 |
-| Ловчий | 397 | 39 | 3 | 22,64 | 24,29 | 7,11 |
-| Пиромант | 369 | 4 | 10 | 20,51 | 22,05 | 4,35 |
-| Криомант | 383 | 8 | 19 | 22,39 | 23,98 | 4,22 |
+| Berserker | 363 | 0 | 8 | 20,11 | 21,62 | 3,36 |
+| Guardian | 367 | 0 | 12 | 20,21 | 21,74 | 3,15 |
+| Sniper | 385 | 30 | 0 | 18,92 | 20,52 | 5,62 |
+| Trapper | 397 | 39 | 3 | 22,64 | 24,29 | 7,11 |
+| Pyromancer | 369 | 4 | 10 | 20,51 | 22,05 | 4,35 |
+| Cryomancer | 383 | 8 | 19 | 22,39 | 23,98 | 4,22 |
 
-Общий разброс равен 18,4% по отношению к самому быстрому прохождению. Внутри финала разница гораздо больше. У ловчего оценка в 2,26 раза выше, чем у стража. Нулевые смерти воинов унаследованы от старого журнала. Модель не может предсказать новую причину смерти в длинном задании.
+Overall spread equals 18.4% relative to the fastest completion. Within the final stage, the difference is much greater. The Trapper's estimate is 2.26 times higher than the Guardian's. Zero warrior deaths are inherited from the old log. The model cannot predict a new cause of death in long-term missions.
 
-| Проверка допущений | Диапазон, ч |
+| Assumption Check | Range, h |
 |---|---:|
-| Пауза 10 секунд | 19,98–23,74 |
-| Пауза 15 секунд | 20,52–24,29 |
-| Пауза 20 секунд | 21,05–24,84 |
-| Задания короче на 5%, пауза 15 секунд | 19,62–23,13 |
-| Задания длиннее на 5%, пауза 15 секунд | 21,41–26,25 |
+| Pause 10 seconds | 19,98–23,74 |
+| Pause 15 seconds | 20,52–24,29 |
+| Pause 20 seconds | 21,05–24,84 |
+| Tasks shortened by 5%, pause 15 seconds | 19,62–23,13 |
+| Tasks lengthened by 5%, pause 15 seconds | 21,41–26,25 |
 
-### Как проверить расчёт
+### How to verify the calculation
 
-**Длительность.** Взяты 4 538 строк с политикой `circuit`. Глава определяется по номеру следующей непройденной карты `frontier`. Для каждой главы рассчитано среднее время побед всех специализаций. Для задания длительность каждой исходной попытки умножена на отношение целевого времени задания к этому среднему. Для боссовой карты множитель равен единице. Исходная смерть остаётся смертью, если таймер не истёк раньше. Результат свыше 300 секунд считается поражением на 300-й секунде.
+**Duration.** 4,538 rows with policy `circuit` are taken. The chapter is determined by the number of the next uncompleted map `frontier`. For each chapter, the average time to victory for all specializations is calculated. For each task, the original attempt duration is multiplied by the ratio of the target task duration to this average. For boss maps, the multiplier is one. The original death remains a death if the timer does not expire earlier. A result over 300 seconds is considered a defeat at the 300-second mark.
 
-Внутри каждой пары «глава и специализация» попытки, секунды и поражения умножены на требуемое число побед, делённое на число оставшихся побед в выборке. Расчёт выполнен отдельно для заданий и боссов, затем сложен. Сумма секунд плюс 15 секунд на каждую попытку, кроме первой в кампании, делится на 3 600. В [таблице времени](../simulations/chapter-time.csv) указаны исходный размер выборки, среднее время побед по главе и дробные оценки до округления.
+Within each pair «chapter and specialization» attempts, seconds and defeats are multiplied by the required number of wins divided by the number of remaining wins in the sample. The calculation is performed separately for quests and bosses, then summed. The sum of seconds plus 15 seconds per attempt, except the first in the campaign, is divided by 3600. In the [time table](../simulations/chapter-time.csv) the initial sample size, average win time per chapter, and fractional ratings before rounding are specified.
 
-**Опыт.** В [плане карт](../simulations/chapter-plan.csv) приведены уровень области, комнаты, целевое время, бонус и средние уровни. Столбцы standardLocked и proposedLocked считают случаи нехватки уровня после соответствующего босса из 1 000 маршрутов. Для каждой комнаты случайно выбраны 2–3 волны по 8–12 мобов и 1–2 дополнительные элиты с пятикратным опытом. Применены веса и пороги [пула врагов](../../src/data/maps.ts), [базовый опыт](../../src/data/mobs.ts), 90 за некроманта и [текущие правила роста и штрафа](../../src/core/progression/levels.ts) после каждого убийства. Сначала считаются обычные мобы комнаты, затем элиты. Для обеих серий использован отдельный поток чисел с одинаковым началом 87547 и шагом `x = (1664525 × x + 1013904223) mod 2^32`. Бой, дополнительные призывы, выбор вещей и действия игрока в эту проверку не входят.
+**Experience.** In the [map plan](../simulations/chapter-plan.csv) the area level, room, target time, bonus, and average levels are listed. The columns standardLocked and proposedLocked count cases of level shortage after a corresponding boss from 1,000 routes. For each room, 2–3 waves of 8–12 mobs and 1–2 additional elites with fivefold experience are randomly selected. Weights and thresholds from the [enemy pool](../../src/data/maps.ts), [base experience](../../src/data/mobs.ts), 90 for necromancers, and [current growth and penalty rules](../../src/core/progression/levels.ts) are applied after each kill. Normal room mobs are first calculated, then elites. Separate number streams are used for both series, with the same starting value 87547 and step `x = (1664525 × x + 1013904223) mod 2^32`. Combat, additional summons, item selection, and player actions in this check are not included.
 
-Расчёты опыта и времени независимы. Старые бои проходили с другой кривой опыта и повышенным здоровьем мобов. Новые цели времени подобраны для проектирования. Нет подтверждения, что указанное число комнат даст такую скорость или что игроку будет интересно выполнить 315 заданий. Проверить это можно только на прототипе.
+Experience and time calculations are independent. Previous battles used a different experience curve and higher mob health. New time targets were selected for design purposes. There is no confirmation that the specified number of rooms will achieve such speed or that the player will find 315 quests interesting. This can only be verified on a prototype.
 
-## Порядок проверки до переноса в игру
+## Check order before transfer to game
 
-1. **Сначала главы VII–VIII в симуляторе.** На одинаковом снаряжении и начальных числах сравнить 5, 6 и 7 комнат, три варианта подбора защиты и текущую кривую здоровья мобов с экспериментальной. Считать отдельно смерти, таймер, урон перед гибелью, время у босса и число улучшений. Для ловчего проверить отступление при установке ловушки, для магов — скорость зачистки, для воина — давление дальних атак. Не менять коэффициенты класса по одной серии.
-2. **Затем сквозной маршрут с пустого профиля.** По пять начальных чисел на специализацию, обычный и ориентированный на защиту выбор предметов. Проверить также путь героя с общим складом отдельно от первого героя. Желаемые медианы первого героя — 20–25 часов, 350–400 попыток, финиш на 38–40-м уровне, не менее 95% первых боссовых наград доступны по уровню. Разброс медианного времени по специализациям до 20%. Для последней главы отдельно проверить ориентир до 1,5 раза между крайними медианами. Нынешний прогноз по главе VIII этому условию не соответствует.
-3. **Короткий игровой прототип перед выпуском всех глав.** Проверить первые пять карт и один поздний маршрут. Замерить паузы, частоту смены задач и повторов. Если выбор не меняет движение, приоритет целей или награду, не увеличивать количество заданий ради часов.
-4. **Совместимость.** Прогресс заданий хранить у героя. Только победа над боссом открывает следующую карту. При продолжении старого сохранения оставить доступ ко всем открытым боссам, включая последнего доступного. Старые этапы не оплачивать повторно. Одновременно сохранять номер выполненного шага, опыт и награду, чтобы повторная обработка результата не дублировала выдачу. Проверить загрузку после поражения, смену героя, полный склад и повторную победу на карте 40.
+1. **Start with Chapter VII–VIII in the simulator.** On identical gear and initial stats, compare 5, 6, and 7 rooms, three variants of defense selection, and the current enemy health curve versus the experimental one. Count separately deaths, timer, damage before death, boss fight duration, and number of upgrades. For hunters, check retreat upon trap placement; for mages, check cleanup speed; for warriors, check pressure from ranged attacks. Do not change class coefficients across one series.
+2. **Then the full route with an empty profile.** Five initial stats per specialization, standard and defense-oriented item selection. Also check the hero's path with a shared inventory separately from the first hero. Desired median values for the first hero — 20–25 hours, 350–400 attempts, finish at level 38–40, at least 95% of first boss rewards available by level. Median time variation across specializations up to 20%. For the final chapter, separately verify the benchmark to be within 1.5 times the range between extremes. The current forecast for Chapter VIII does not meet this condition.
+3. **Short gameplay prototype before releasing all chapters.** Check the first five maps and one late route. Measure pauses, task switching frequency, and repetitions. If selection does not affect movement, target priority, or rewards, do not increase task count for the sake of hours.
+4. **Compatibility.** Quest progress is stored in the character. Only defeating a boss opens the next map. When continuing an old save, keep access to all unlocked bosses, including the last available one. Do not re-pay for previous stages. Simultaneously save the number of completed steps, experience, and rewards to prevent duplicate reward distribution upon reprocessing. Verify loading after a defeat, character change, full inventory, and repeated victory on map 40.

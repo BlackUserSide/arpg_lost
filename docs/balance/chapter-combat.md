@@ -1,69 +1,69 @@
-# Боевая проверка глав VII и VIII
+# Combat Check for Chapters VII and VIII
 
-[1 830 боёв](../simulations/chapter-battles.csv) · [122 группы результатов](chapter-combat-summary.csv) · [Симулятор](../../tools/sim/chapters.sim.ts) · [Проект кампании](campaign-chapters.md)
+[1 830 battles](../simulations/chapter-battles.csv) · [122 result groups](chapter-combat-summary.csv) · [Simulator](../../tools/sim/chapters.sim.ts) · [Campaign Project](campaign-chapters.md)
 
-**Для следующего сквозного прогона предлагаю 6 комнат перед картами 31–35 и 5 перед картами 36–40.** Когда на слот было три редкие вещи, сокращение заданий с шести комнат до пяти в главе VIII дало ловчему 14 побед вместо 8 из 15 и криоманту 14 вместо 9. На этапе 39 ловчий с шестью комнатами проиграл все три попытки. Сильные комплекты этот риск скрывают.
+**For the next full run, I suggest 6 rooms before maps 31–35 and 5 before maps 36–40.** When there were three rare items on a slot, reducing the number of rooms from six to five in Chapter VIII gave the Trapper 14 wins instead of 8 out of 15 and to the Cryomancer 14 instead of 9. On stage 39, the Trapper with six rooms lost all three attempts. Strong builds hide this risk.
 
-## Как меняется результат при разной экипировке
+## How results change with different gear setups
 
-В таблице показаны победы из 30 попыток на специализацию за обе главы. Время — среднее за успешное задание из шести комнат при выборе из 12 вещей. Боссовые карты включают три комнаты и некроманта. Для них в таблице показан комплект из трёх кандидатов на слот.
+The table shows wins from 30 attempts per specialization across both chapters. Time is the average duration of a successful task with six rooms and selecting from 12 items. Boss maps include three rooms and a Necromancer. For these, the table shows a set of three candidates for the slot.
 
-| Герой | 6 комнат, 12 вещей на слот | Время, с | 6 комнат, 3 вещи | 5 комнат, 3 вещи | Босс, 3 вещи |
+| Hero | 6 rooms, 12 items on slot | Time, s | 6 rooms, 3 items | 5 rooms, 3 items | Boss, 3 items |
 |---|---:|---:|---:|---:|---:|
-| Берсерк | 30 | 180 | 29 | 29 | 29 |
-| Страж | 30 | 176 | 29 | 29 | 29 |
-| Снайпер | 30 | 153 | 29 | 30 | 29 |
-| Ловчий | 30 | 190 | 23 | 29 | 30 |
-| Пиромант | 30 | 163 | 29 | 29 | 29 |
-| Криомант | 30 | 197 | 21 | 26 | 24 |
+| Berserker | 30 | 180 | 29 | 29 | 29 |
+| Guardian | 30 | 176 | 29 | 29 | 29 |
+| Sniper | 30 | 153 | 29 | 30 | 29 |
+| Trapper | 30 | 190 | 23 | 29 | 30 |
+| Pyromancer | 30 | 163 | 29 | 29 | 29 |
+| Cryomancer | 30 | 197 | 21 | 26 | 24 |
 
-С тремя кандидатами на слот в пяти комнатах было 5 смертей и 3 истечения таймера против 5 и 15 в шести комнатах. Криомант выиграл 24 из 30 боссовых карт, проиграв трижды из-за смерти и трижды по таймеру. Сокращение заданий оставляет этот риск. Следующая проверка для него — урон по одной цели и защита в бою с некромантом. Воин с ограниченным выбором погибал в обеих специализациях. Оснований для общего ослабления защиты воина по этим данным нет.
+With three candidates on the slot in five rooms, there were 5 deaths and 3 timer overruns versus 5 and 15 in six rooms. The Cryomancer won 24 out of 30 boss maps, losing three times due to death and three times due to timer. Reducing the tasks leaves this risk. The next check for him will be damage per target and defense in battle against the Necromancer. The Warrior with limited selection died in both specializations. There is no basis for general weakening of the Warrior's defense based on these data.
 
-## Изменение одного параметра
+## Change of one parameter
 
-Во всех строках ниже по 180 попыток с выбором из 12 редких вещей. Базовый подбор учитывает оружие, урон, скорость и защиту. Среднее время на победу включает секунды неудачных попыток, делённые вместе с успешными на число побед.
+In all rows below, 180 attempts with selection from 12 rare items. Basic selection considers weapon, damage, speed, and defense. Average time to victory includes seconds of failed attempts divided together with successful ones by the number of victories.
 
-| Вариант | Победы | Смерти | Таймер | Секунд на победу |
+| Variant | Victories | Deaths | Timer | Average time to victory |
 |---|---:|---:|---:|---:|
-| 5 комнат | 180 | 0 | 0 | 148 |
-| 6 комнат, базовый | 180 | 0 | 0 | 176 |
-| 7 комнат | 176 | 0 | 4 | 211 |
-| 6, умеренный приоритет защиты | 178 | 1 | 1 | 191 |
-| 6, высокий приоритет защиты | 168 | 2 | 10 | 223 |
-| 6, рост здоровья мобов 0,46 вместо 0,40 | 177 | 1 | 2 | 195 |
-| Боссовая карта | 180 | 0 | 0 | 126 |
+| 5 rooms | 180 | 0 | 0 | 148 |
+| 6 rooms, basic | 180 | 0 | 0 | 176 |
+| 7 rooms | 176 | 0 | 4 | 211 |
+| 6, moderate defense priority | 178 | 1 | 1 | 191 |
+| 6, high defense priority | 168 | 2 | 10 | 223 |
+| 6, enemy health growth 0.46 instead of 0.40 | 177 | 1 | 2 | 195 |
+| Boss map | 180 | 0 | 0 | 126 |
 
-Повышение веса защиты увеличило среднюю сумму здоровья и щита с 735 до 839. Герой дольше находился под огнём и получал в среднем 90 попаданий вместо 73. Максимальный приоритет защиты привёл к пяти поражениям ловчего и шести криоманта. Для первой версии оставляем базовую оценку и текущую кривую здоровья мобов.
+Increasing defense weight raised average health and shield sum from 735 to 839. The hero stayed under fire longer and received on average 90 hits instead of 73. Maximum defense priority led to five defeats of the trapper and six defeats of the cryomancer. For the first version, we keep the basic evaluation and current enemy health curve.
 
-Отдельно проверены 30 попыток ловчего с отступлением до полусекунды при установке ловушки на близком расстоянии. Победы 30 из 30 в обоих вариантах, среднее время 191 против 190 секунд. Преимущество не обнаружено. Вариант с тремя кандидатами для отступления не проверялся.
+Independently tested 30 attempts of the trapper with retreat to half a second when setting a trap at close range. 30 wins out of 30 in both variants, average time 191 versus 190 seconds. No advantage detected. The variant with three retreat candidates was not tested.
 
-## Оценка длительности глав
+## Duration assessment of main chapters
 
-| Герой | VII, 6 комнат, 12 вещей | VIII, 6 комнат, 12 вещей | VII, 6 комнат, 3 вещи | VIII, 6 комнат, 3 вещи | VIII, 5 комнат, 3 вещи |
+| Hero | VII, 6 rooms, 12 items | VIII, 6 rooms, 12 items | VII, 6 rooms, 3 items | VIII, 6 rooms, 3 items | VIII, 5 rooms, 3 items |
 |---|---:|---:|---:|---:|---:|
-| Берсерк | 3,96 | 3,72 | 4,35 | 4,33 | 3,70 |
-| Страж | 3,91 | 3,63 | 4,27 | 4,47 | 3,81 |
-| Снайпер | 3,21 | 3,43 | 3,64 | 5,12 | 4,18 |
-| Ловчий | 3,92 | 4,19 | 4,53 | 9,68 | 5,39 |
-| Пиромант | 3,24 | 3,77 | 4,45 | 4,71 | 4,18 |
-| Криомант | 3,89 | 4,48 | 7,06 | 8,14 | 5,22 |
+| Berserker | 3,96 | 3,72 | 4,35 | 4,33 | 3,70 |
+| Guardian | 3,91 | 3,63 | 4,27 | 4,47 | 3,81 |
+| Sniper | 3,21 | 3,43 | 3,64 | 5,12 | 4,18 |
+| Trapper | 3,92 | 4,19 | 4,53 | 9,68 | 5,39 |
+| Pyromancer | 3,24 | 3,77 | 4,45 | 4,71 | 4,18 |
+| Cryomancer | 3,89 | 4,48 | 7,06 | 8,14 | 5,22 |
 
-Часы рассчитаны отдельно для заданий и боссовых карт по формуле `(секунды всех попыток + 15 × попытки) / победы × нужные победы / 3600`. В VII нужно 70 заданий, в VIII — 65, плюс по пять боссов. Паузы условные. Расчёт усредняет пять этапов главы, поэтому 9,68 часа у ловчего не гарантируют прохождение этапа 39. При пяти комнатах в VIII отношение максимума к минимуму составляет 1,46. В VII с шестью комнатами и тремя кандидатами остаётся 1,94. Общая цель 20–25 часов требует сквозной проверки.
+Times are calculated separately for quests and boss maps using the formula `(seconds of all attempts + 15 × attempts) / wins × required wins / 3600`. In VII there are 70 quests, in VIII — 65, plus five bosses. Pauses are conditional. The calculation averages five stages of a chapter, so 9.68 hours for a trapper do not guarantee passing stage 39. With five rooms in VIII, the ratio of maximum to minimum is 1.46. In VII with six rooms and three candidates, the ratio remains 1.94. The overall target of 20–25 hours requires continuous verification.
 
-## Цена сокращения финала
+## Final Cut Cost
 
-За 65 заданий исчезают 65 комнат, то есть 130 осколков и в среднем 9,75 эссенции. В прототипе можно сохранить доход за первое выполнение, добавив по 2 осколка и 0,15 эссенции за завершение задания VIII. До проверки трат автоматическую компенсацию в игру не вносить.
+Across 65 quests, removing 65 rooms costs 130 shards and an average of 9.75 essences. To preserve first-clear income in the prototype, add 2 shards and 0.15 essence per chapter VIII quest completion. Check spending before adding automatic compensation to the game.
 
-В отдельном [расчёте опыта](campaign-chapters.md) с пятью комнатами в VIII и прежним бонусом 27% все 1 000 героев закончили на уровне 39. Чтобы сохранить ожидаемый опыт за шесть комнат, множитель за пять должен составлять `1,27 × 6 / 5 = 1,524`. С бонусом **52,4% только за первое выполнение задания VIII** все 1 000 достигли уровня 40, закрытых по уровню наград за первые победы у боссов не было. Бонус VII остался 27%. Это расчёт волн без поражений. При повторных попытках герои также получают опыт.
+In a separate [experience calculation](campaign-chapters.md) with five rooms in VIII and the previous bonus of 27%, all 1,000 heroes reached level 39. To maintain the expected experience for six rooms, the multiplier for five rooms should be `1,27 × 6 / 5 = 1,524`. With a bonus of **52.4% only for the first completion of quest VIII**, all 1,000 heroes reached level 40, and there were no closed level rewards from bosses due to first wins. The VII bonus remains at 27%. This calculation covers runs without losses. Heroes also gain experience on repeated attempts.
 
-## Методика и ограничения
+## Methodology and limitations
 
-- Для каждой цели 31–40 взято три начальных числа по формуле `20261224 + 104729 × индекс + 7919 × цель`, индекс 0–2. Герой уровня цели, задание на один уровень ниже, босс на уровне цели. Независимые бои через игровой движок с шагом 1/60 с. В задании засчитывается зачистка последней комнаты до выхода к алтарю. Новые интерактивные цели, перенос добычи, крафт и расход ресурсов между боями отсутствуют.
-- В каждом слоте выбирается лучшая из 12 допустимых редких вещей уровня героя или из первых трёх тех же кандидатов. Это контролируемые комплекты. Их доступность при реальном прохождении ещё предстоит измерить. Варианты защиты добавляют к оценке предмета 0,5 или 1,5 оценки защитных свойств. Разные длины используют одинаковое начальное число, но генератор может выбрать разные комнаты и волны.
-- Все обычные очки потрачены с учётом стоимости узлов. Четыре очка специализации до уровня 36, затем пять. Умения уровня 3, на основном стоят pure_power и vampirism второго тира. Максимальный удар измерен в долях суммы здоровья и щита. lastHit — последнее зарегистрированное попадание, которое могло не быть причиной смерти.
-- В журнале short, base, long соответствуют 5, 6, 7 комнатам. balanced и guard повышают вес защиты, tough меняет здоровье мобов, retreat проверяет ловушку, boss включает босса. scarce, scarceShort и scarceBoss ограничивают выбор вещей. В сводке p90Win — 90-й процентиль времени побед, meanBossWin — средняя продолжительность боя после появления босса в победных забегах.
+- For each target 31–40, three initial numbers are taken according to the formula `20261224 + 104729 × index + 7919 × target`, index 0–2. The hero at the target level, the quest at one level below, and the boss at the target level. Independent battles through the game engine with a step of 1/60 seconds. The quest counts as clearing the last room until reaching the altar. New interactive targets, item transport, crafting, and resource consumption between battles are absent.
+- In each slot, the best of 12 allowed rare items at the hero's level or the first three candidates is selected. These are controlled sets. Their availability during actual gameplay has yet to be measured. Defense variants add 0.5 or 1.5 to the item's evaluation for defensive properties. Different lengths use the same initial number, but the generator may choose different rooms and waves.
+- All regular points are spent taking into account node costs. Four specialization points up to level 36, then five. Skills at level 3: pure_power and vampirism of the second tier stand on the main tier. Maximum damage is measured in fractions of health and armor sum. lastHit — the last recorded hit, which may not have caused death.
+- In the log, short, base, long correspond to 5, 6, 7 rooms. balanced and guard increase defense weight, tough changes monsters' health, retreat checks a trap, boss enables the boss. scarce, scarceShort, and scarceBoss limit item selection. In the summary, p90Win — the 90th percentile of win time, meanBossWin — the average battle duration after boss appearance in winning runs.
 
-Для повторения из корня проекта достаточно выполнить команду ниже. Переменные CH_SPECS, CH_N и CH_TRIAL ограничивают специализации, число серий и вариант соответственно.
+To repeat from the root of the project, it is sufficient to execute the command below. Variables CH_SPECS, CH_N, and CH_TRIAL limit specializations, number of series, and variant respectively.
 
 ```powershell
 node node_modules/vitest/vitest.mjs run --config tools/sim/vitest.config.ts tools/sim/chapters.sim.ts --disable-console-intercept

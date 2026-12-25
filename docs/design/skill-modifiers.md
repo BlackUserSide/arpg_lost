@@ -1,92 +1,92 @@
-# Модифікатори скілів (камені підтримки)
+# Skill modifiers (support stones)
 
-**Статус:** draft
-**Етап:** M3 (версія 0.3)
+**Status:** draft
+**Stage:** M3 (version 0.3)
 
-## Мета
-Друга вісь білда поруч із пасивками й предметами: той самий скіл грається по-різному залежно від двох модифікаторів (більше снарядів, ширша зона, підпал тощо). Модифікатори — лут, тож кожен забіг може дати нову ідею для білда.
+## Goal
+The second axis of builds alongside passives and items: the same skill behaves differently depending on two modifiers (more projectiles, wider area, burning, etc.). Modifiers are loot, so each run can provide a new idea for a build.
 
-## Правила
+## Rules
 
-### Слоти й вставка (інтерв'ю 2026-10-22)
-- У кожного скіла **2 слоти** модифікаторів. Базова атака слотів не має (`classes.md`).
-- Модифікатори **випадають як предмети** й лежать в інвентарі.
-- Модифікатор **вільно вставляється й витягується** без втрат і без ціни. Можна експериментувати з білдом.
-- Модифікатори міняються **лише в хабі**. Забіг — перевірка зібраного білда; знайдений у забігу модифікатор можна спробувати після повернення.
-- **Два однакові модифікатори в один скіл вставити не можна** — лише різні.
-- **Сумісність за тегами:** модифікатор вставляється лише в скіл, який має потрібні теги (наприклад «Додаткові снаряди» — тільки в скіли з тегом `projectile`). Модифікатор, що нічого не дав би скілу, вставити не можна.
+### Slots and insertion (interview 2026-10-22)
+- Each skill has **2 modifier slots**. Base attack slots do not exist (`classes.md`).
+- Modifiers **drop as items** and are stored in the inventory.
+- Modifiers **can be freely inserted and removed** without loss or cost. Players can experiment with builds.
+- Modifiers **change only in the hub**. A run is a check of the assembled build; a modifier found in a run can be tried after returning.
+- **Two identical modifiers cannot be inserted into the same skill** — only different ones.
+- **Tag compatibility:** a modifier can only be inserted into a skill that has the required tags (e.g., "Extra Projectiles" — only in skills with the `projectile` tag). A modifier that provides nothing to a skill cannot be inserted.
 
-### Ціна
-- Кожен модифікатор **підвищує вартість мани** скіла на +X% (орієнтир +20–40%). Два сильні модифікатори вимагають вкладень у ману.
-> PROPOSAL (agent): надбавки двох модифікаторів множаться (×1.3 × 1.4), а не складаються; числа — у даних, підбирає balance-analyst.
+### Cost
+- Each modifier **increases the mana cost of the skill by +X%** (baseline +20–40%). Two strong modifiers require investment in mana.
+> PROPOSAL (agent): the bonuses from two modifiers multiply (×1.3 × 1.4), not add; numbers are in data, selected by balance-analyst.
 
-### Тири
-- Модифікатор має **тир** (1–3), що залежить від рівня карти, як в афіксів. Вищий тир дає сильніший ефект. Рівнів і досвіду в модифікаторів немає.
+### Tiers
+- A modifier has a **tier** (1–3), depending on the map level, as in affixes. Higher tier gives a stronger effect. Levels and experience in modifiers do not exist.
 
-### Зберігання й розбір
-- Модифікатори лежать в **окремій вкладці** (поруч зі скілами), не займають місця в інвентарі.
-- **У кожного героя свій набір** модифікаторів, як і предмети.
-- Зайві модифікатори (дублі, нижчі тири) **розбираються на осколки**, як предмети.
+### Storage and removal
+- Modifiers are stored in a **separate slot** (next to skills), and do not take up inventory space.
+- **Each hero has their own set** of modifiers, just like items.
+- Extra modifiers (duplicates, lower tiers) **are split into fragments**, like items.
 
-### Випадіння
-- Падають **рідко з усіх мобів, частіше з еліт і боса**. Орієнтир: **~1 модифікатор за забіг**.
-> PROPOSAL (agent): тир визначається рівнем карти так само, як тир афіксів; точні шанси — balance-analyst.
+### Drop Rate
+- Drops **rarely from all mobs, more frequently from elites and bosses**. Benchmark: **~1 modifier per run**.
+> PROPOSAL (agent): tier is determined by map level just like affix tiers; exact chances — balance-analyst.
 
-## Контент
-- **10–12 модифікаторів на старт**: по 3–4 на стиль (ближній бій / снаряди / заклинання) плюс загальні.
+## Content
+- **10–12 modifiers at start**: 3–4 per skill type (melee / projectiles / spells) plus general ones.
 
-Стартовий набір (інтерв'ю 2026-10-22) — **14 модифікаторів**, трохи більше орієнтиру 10–12:
+Starting set (interview 2026-10-22) — **14 modifiers**, slightly above the 10–12 benchmark:
 
-| Група | Модифікатор | Ефект (орієнтир) | Потрібні теги |
+| Group | Modifier | Effect (benchmark) | Required tags |
 |---|---|---|---|
-| Ближній бій | Ширший замах | більша дуга / зона удару, трохи менше урону | melee |
-| Ближній бій | Оглушення | шанс оглушити при ударі | melee |
-| Ближній бій | Кровотеча | удар накладає фізичний урон з часом (**новий статус**) | melee |
-| Ближній бій | Відкидання | вороги відлітають від удару | melee |
-| Снаряди | Додаткові снаряди | більше снарядів (віяло 5→7, одиночний 1→2), кожен слабший | projectile |
-| Снаряди | Пробиття | снаряд пролітає крізь 1 ворога | projectile |
-| Снаряди | Швидкі снаряди | вища швидкість польоту й дальність, +урон | projectile |
-| Заклинання | Збільшена область | +радіус вибуху / нови / пастки | area |
-| Заклинання | Підпал при попаданні | шанс підпалити, частина урону → вогонь | spell |
-| Заклинання | Ланцюгова блискавка | попадання випускає блискавку, що стрибає по 2–3 ворогах | spell |
-| Заклинання | Прискорення касту | +швидкість касту / атаки цим скілом; лише скіли без кулдауну | spell, melee, projectile |
-| Загальні | Чиста сила | великий more-урон, дорога мана | будь-який |
-| Загальні | Вампіризм | частина урону цим скілом лікує | будь-який |
-| Загальні | Луна | шанс, що скіл спрацює двічі | будь-який |
+| Melee | Wider Swing | larger swing range / attack zone, slightly less damage | melee |
+| Melee | Stun | chance to stun on hit | melee |
+| Melee | Bleed | hit applies physical damage over time (**new status**) | melee |
+| Melee | Knockback | enemies are pushed back from hit | melee |
+| Projectiles | Extra Projectiles | more projectiles (5→7 for volley, 1→2 for single), each weaker | projectile |
+| Projectiles | Pierce | projectile passes through 1 enemy | projectile |
+| Projectiles | Faster Projectiles | higher flight speed and range, +damage | projectile |
+| Spells | Increased Area | +radius of explosion / AoE / traps | area |
+| Spells | Ignite on Hit | chance to ignite, part of damage → fire | spell |
+| Spells | Chain Lightning | hit launches lightning that jumps over 2–3 enemies | spell |
+| Spells | Faster Casting | +cast speed / attack speed for this skill; only skills without cooldown | spell, melee, projectile |
+| General | Pure Power | high damage, mana cost | any |
+| General | Vampirism | part of damage from this skill heals | any |
+| General | Echo | chance that a skill activates twice | any |
 
-Відкинуто: рикошет, швидке відновлення (−кулдаун).
-> PROPOSAL (agent): «Підпал при попаданні» і «Прискорення касту» допускати й до атак (теги `spell` або `melee`/`projectile` — за змістом), щоб маг не був єдиним власником; остаточні теги й числа — balance-analyst.
+Rejected: ricochet, fast recovery (−cooldown).
+> PROPOSAL (agent): "On-hit burn" and "Cast speed boost" should be allowed for attacks (tags `spell` or `melee`/`projectile` — based on context), so that mages are not the only ones possessing them; final tags and values — balance-analyst.
 
-## Крайні випадки
-> PROPOSAL (agent): модифікатор, що втратив сумісність (теги скіла змінились у даних), повертається у вкладку.
-> PROPOSAL (agent): вставлений модифікатор не можна розібрати, спершу його треба витягти.
+## Edge Cases
+> PROPOSAL (agent): modifier that lost compatibility (skill tags changed in data) is returned to the tab.
+> PROPOSAL (agent): inserted modifier cannot be removed; first, it must be extracted.
 
-## Відкриті питання
-- [ ] Точні числа (надбавка мани, сила ефектів по тирах, шанси випадіння) — balance-analyst, PROPOSAL.
-- [x] «Оглушення» у Стража сильніше наповнює його шкалу оглушення; в інших — шанс оглушити.
-- [x] Ліміт розміру вкладки модифікаторів — 30 (див. рішення нижче).
+## Open Questions
+- [ ] Exact numbers (mana bonus, strength of effects per tier, drop chances) — balance-analyst, PROPOSAL.
+- [x] "Stun" in Guardian fills its stun meter more strongly; in others — stun chance.
+- [x] Maximum modifier tab size — 30 (see solution below).
 
-## Рішення (2026-10-23)
-- [x] Надбавки до вартості ресурсу від двох модифікаторів **множаться** (×1.3 × ×1.4 = ×1.82).
-- [x] «Підпал при попаданні» вставляється в будь-який скіл, що б'є (атаки й заклинання); «Прискорення касту» — у заклинання й атаки.
-- [x] «Луна» не вставляється в скіли руху (ривок, перекат, телепорт) і в бафи. Повтор безкоштовний, із короткою паузою.
-- [x] Вкладка модифікаторів — **30 місць**; що не влізло, автоматично розбирається на осколки (як зі сховищем предметів).
-- [x] Кровотеча: **стаки до 3**, кожен удар додає стак і оновлює таймер.
-- [x] Відкидання **не діє на боса**; еліти відлітають слабше.
-- [x] Ланцюгова блискавка б'є **часткою урону скіла** (як урон блискавкою), тож росте з рівнем скіла й пасивками.
-- [x] Новий герой **не має** стартових модифікаторів — лише лут.
-- [x] Пропозиції агентів прийнято: модифікатор, що втратив сумісність, повертається у вкладку; вставлений модифікатор не можна розібрати, спершу треба витягти.
+## Decisions (2026-10-23)
+- [x] Resource cost bonuses from two modifiers **multiply** (×1.3 × ×1.4 = ×1.82).
+- [x] "On-hit burn" is inserted into any skill that deals damage (attacks and spells); "Cast speed boost" — into spells and attacks.
+- [x] "Luna" is not inserted into movement skills (dash, roll, teleport) or buffs. Free repeat with short delay.
+- [x] Modifier tab — **30 slots**; anything that doesn't fit is automatically split into fragments (like inventory items).
+- [x] Bleeding: **up to 3 stacks**, each hit adds a stack and resets the timer.
+- [x] Ejection **does not affect bosses**; elites recoil less.
+- [x] Chain lightning deals **partial damage of the skill** (like lightning damage), so it scales with skill level and passives.
+- [x] New hero **has no** starting modifiers — only loot.
+- [x] Agent proposals accepted: modifier that lost compatibility is returned to the tab; a inserted modifier cannot be disassembled, first you must extract it.
 
-## Рішення (2026-10-23, друга частина)
-- [x] «Вампіризм» без ключового вузла лікування — **без ліміту** на секунду; з вузлом — спільний ліміт вузла.
-- [x] Кровотеча **ігнорує броню**; 4-й стак витісняє **найстаріший**.
-- [x] «Ширший замах» вставляється й у «Ривок зі щитом» (ширша смуга удару).
-- [x] «Частина урону → вогонь» у «Підпалі» — це **перетворення** частини удару у вогонь, загальний урон не росте.
-- [x] «Ланцюгова блискавка» стартує з **кожного попадання** (кожна мала куля). Ставиться **тільки на заклинання**: на «Віяло стріл» — ні (рішення 2026-10-23).
-- [x] Модифікатори, що випали в забігу, **втрачаються**, якщо герой загинув.
+## Decision (2026-10-23, part two)
+- [x] "Vampirism" without healing keystone — **no limit** per second; with keystone — shared node limit.
+- [x] Bleeding **ignores armor**; 4th stack replaces the **oldest** one.
+- [x] "Wider swing" is applied to "Shielded Rush" (wider attack range).
+- [x] "Part of damage → fire" in "Ignite" — this is **damage transformation** into fire; total damage does not increase.
+- [x] "Chain lightning" starts with **every hit** (each small bullet). Placed **only on spells**: not on "Arrow Blast" (decision 2026-10-23).
+- [x] Modifiers that fell during a run **are lost** if the hero dies.
 
-## Рішення (2026-10-23, баланс за симуляцією)
-Ці рішення замінюють орієнтири з таблиці «Контент» для відповідних модифікаторів.
-- [x] «Пробиття» ослаблено: снаряд пробиває **ще 1** ворога (не 2). «Віяло стріл» по щільній зграї: було +197..256%, тепер ≈ +100..140% (T1..T3); по босу без змін (+0/+10/+20%).
-- [x] «Додаткові снаряди»: «Віяло стріл» **+2**, «Вогняна куля» **+1** (кількість = (база + 1) × 1.2, вниз); розкид +10°; штраф урону −25 / −20 / −15% за тирами.
-- [x] «Прискорення касту» **не вставляється** в скіли з кулдауном, де воно нічого не дає («Ривок зі щитом», «Крижана нова», «Телепорт»). Лишаються «Рублячий удар», «Віяло стріл», «Вогняна куля». Уже вставлені в такі скіли модифікатори повертаються у вкладку при завантаженні.
+## Decision (2026-10-23, simulation balance)
+These decisions replace the guidelines from the "Content" table for corresponding modifiers.
+- [x] Reduced Pierce to **1 additional** enemy (previously 2). Volley against dense packs went from +197..256% to ≈ +100..140% (T1..T3). Boss damage is unchanged (+0/+10/+20%).
+- [x] "Extra projectiles": "Arrow Blast" **+2**, "Fireball" **+1** (count = (base + 1) × 1.2, down); spread +10°; damage penalty −25 / −20 / −15% per tier.
+- [x] "Cast speed boost" **is not inserted** into skills with cooldown where it provides no benefit ("Shielded Rush", "Frost Nova", "Teleport"). Remains "Hammer Strike", "Arrow Blast", "Fireball". Already inserted modifiers are returned to the tab upon loading.

@@ -1,61 +1,61 @@
-# Стати
+# Stats
 
-**Статус:** draft
-**Етап:** M1 (база), M2 (предмети), M3 (пасивки)
+**Status:** draft
+**Stage:** M1 (base), M2 (items), M3 (passives)
 
-## Мета
-Одна прозора система, через яку працюють предмети, пасивки, модифікатори скілів і бафи. Гравець читає «+15% урону снарядами» і розуміє, що це дасть.
+## Goal
+A clear system through which items, passives, skill affixes, and buffs operate. The player reads "+15% damage from projectiles" and understands what it means.
 
-## Правила
+## Rules
 
-### Формула
-`підсумок = (base + flat) × (1 + Σincreased) × Π(1 + more)`
-- **flat**: пряма прибавка (+10 до урону).
-- **increased**: сумуються (+20% і +30% = +50%).
-- **more**: перемножуються. Рідкісні, сильні (ключові вузли, модифікатори скілів).
+### Formula
+`total = (base + flat) × (1 + Σincreased) × Π(1 + more)`
+- **flat**: direct addition (+10 to damage).
+- **increased**: summed (+20% and +30% = +50%).
+- **more**: multiplied. Rare, strong (keystones, skill affixes).
 
-### Теги
-- Стихії: `physical`, `fire`, `cold`, `lightning`.
-- Форма: `melee`, `projectile`, `spell`, `area`.
-- Тип дії: `attack` / `spell` визначає, що діє на частоту: швидкість атаки чи касту. (Технічне доповнення до брифу: стріли рейнджера є `attack + projectile`, вогняна куля `spell + projectile`.)
-- Модифікатор застосовується до скіла або удару, якщо в нього є **всі** теги модифікатора. Наприклад, «+15% урону снарядами» діє на вогняну кулю, якщо в неї є тег `projectile`.
+### Tags
+- Elements: `physical`, `fire`, `cold`, `lightning`.
+- Form: `melee`, `projectile`, `spell`, `area`.
+- Action type: `attack` / `spell` determines frequency: attack speed or cast speed. (Technical addition to the brief: a ranger's arrow is `attack + projectile`, a fire bullet is `spell + projectile`).
+- An affix applies to a skill or hit only if it has **all** of the affix's tags. For example, "+15% damage from projectiles" applies to a fire bullet if it has the `projectile` tag.
 
-### Атрибути
-- **Атрибутів немає** (жодних сили, спритності, інтелекту). Тільки прямі стати. Предмети не мають вимог за атрибутами.
+### Attributes
+- **No attributes** (no strength, dexterity, intelligence). Only direct stats. Items have no attribute requirements.
 
-### Захисні шари
-- **Життя**.
-- **Енергетичний щит (ЕЩ)**: окремий шар захисту, основний для мага (але доступний усім через предмети й пасивки). Поглинає урон **раніше за життя**. Відновлюється **повільно й постійно** (власна регенерація ЕЩ).
-- **Броня**: проти фізичного урону (формула в `combat.md`).
-- **Опори**: вогонь, холод, блискавка, кап 75%, можуть бути від'ємними.
-- **Ухилення: немає в MVP.**
+### Defense Layers
+- **Life**.
+- **Energy Shield (ES)**: a separate defense layer, primary for mages (but available to all via items and passives). Absorbs damage **before life**. Regenerates **slowly and continuously** (own ES regeneration).
+- **Armor**: against physical damage (formula in `combat.md`).
+- **Resistances**: fire, cold, lightning, cap 75%, can be negative.
+- **Dodge: not present in MVP.**
 
-### Відновлення життя
-- **Регенерація життя** є базовим статом персонажа. Росте від предметів (афікси) і пізніше від пасивок.
-- Плюс зілля (див. `combat.md`).
-- Лайфліча й життя за влучання / вбивство в MVP немає.
+### Life Regeneration
+- **Life regeneration** is a base character stat. Increases from items (affixes) and later from passives.
+- Potion bonus (see `combat.md`).
+- Life regeneration from life leech and life gained on hit/kill is not present in MVP.
 
-### Захист на предметах
-- Захист береться **з бази предмета**: кожен шолом, броня, рукавиці, чоботи мають базу з бронею, з ЕЩ або змішану. Афікси підсилюють захист бази.
-- Деталі баз описуються в `items.md`.
+### Protection on items
+- Protection is taken **from the item's base**: each helmet, armor, gloves, boots has a base with armor, ES, or mixed. Affixes enhance the base protection.
+- Base details are described in `items.md`.
 
-### Скіли: частота використання
-- **Базова атака (ЛКМ)** не є скілом і не має кулдауну. Частоту визначає швидкість атаки (див. `classes.md`).
-- **Скіли** мають кулдаун; швидкість атаки / касту впливає на тривалість їхнього застосування. Стат **швидкості відновлення кулдаунів** працює як increased.
-- Усі скіли коштують ману.
+### Skills: usage frequency
+- **Base attack (LMB)** is not a skill and has no cooldown. Its frequency is determined by attack speed (see `classes.md`).
+- **Skills** have cooldowns; attack speed / cast speed affects their duration. The stat **cooldown recovery speed** works as increased.
+- All skills cost mana.
 
-### Конверсія урону
-- **Не в MVP.** Тип урону скіла визначається його тегами й не змінюється.
+### Damage conversion
+- **Not in MVP.** The skill's damage type is determined by its tags and does not change.
 
-## Перелік статів (чернетка)
-> PROPOSAL (agent): стартовий набір статів для MVP; уточнюється по ходу.
-- Життя, регенерація життя, ЕЩ, регенерація ЕЩ, мана, регенерація мани
-- Броня, опори (3)
-- Урон: flat за стихіями, increased за тегами, more (тільки з особливих джерел)
-- Шанс криту, множник криту
-- Швидкість атаки, швидкість касту, відновлення кулдаунів
-- Швидкість руху
-- Заряди зілль / ефективність зілль
+## List of stats (draft)
+> PROPOSAL (agent): initial set of stats for MVP; to be refined during development.
+- Life, life regeneration, ES, ES regeneration, mana, mana regeneration
+- Armor, resistances (3)
+- Damage: flat by elements, increased by tags, more (only from special sources)
+- Crit chance, crit multiplier
+- Attack speed, cast speed, cooldown recovery speed
+- Movement speed
+- Potion charges / potion efficiency
 
-## Відкриті питання
-- [ ] Базові значення статів персонажа (життя, мана, регенерації) задаються на клас чи однакові для всіх. Вирішимо в `classes.md`.
+## Open Questions
+- [ ] Base character stats (life, mana, regenerations) are set per class or are equal for all. To be decided in `classes.md`.

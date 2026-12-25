@@ -1,100 +1,100 @@
-# Кампания на 20–25 часов для первого героя
+# Campaign lasting 20–25 hours for the first hero
 
-[Сравнить сценарии и время в меню](../visualizations/pace.html) · [Сводка](pace-summary.csv) · [Этапы](../simulations/pace-stages.csv) · [Новые забеги](../simulations/pace-runs.csv) · [Исходная серия](../simulations/campaign-runs.csv)
+[Compare scenarios and time in menu](../visualizations/pace.html) · [Summary](pace-summary.csv) · [Stages](../simulations/pace-stages.csv) · [New runs](../simulations/pace-runs.csv) · [Initial series](../simulations/campaign-runs.csv)
 
-**Чередование трёх карт ближе всего к цели, но переносить этот вариант в игру целиком не стоит.** Герои дошли до финала за 19,33–23,41 часа внутри карт. Из 4 538 попыток 4 280 прошли на уже побеждённых картах. На это ушло 118,83 из 126,62 часа, или 93,8% времени.
+**Alternating three maps is closest to the target, but it shouldn't be fully implemented into the game.** Heroes reached the final stage in 19.33–23.41 hours within maps. Out of 4,538 attempts, 4,280 completed on already defeated maps. This took 118.83 out of 126.62 hours, or 93.8% of the time.
 
-Для следующей проверки я бы сохранил требования экипировки, взял за ориентир пятое очко специализации на уровне 36 и проверил сокращение поздних повторов. Прежде чем менять игровые коэффициенты, нужно определить, чем занять игрока между первыми победами. Один рост здоровья мобов и стоимости уровней проблему повторов не решает.
+For the next check, I would keep equipment requirements, take the fifth specialization point at level 36 as a benchmark, and check late repetition reduction. Before changing game coefficients, we need to determine what players do between the first victories. A single increase in mob health and level cost does not solve the repetition issue.
 
-## Сколько занимают карты
+## How long do maps take
 
-Первые четыре столбца с результатами показывают часы внутри карт без меню. Знак ≥ отмечает остановку по лимиту попыток до победы на карте 40. Последний столбец — арифметическая оценка, описанная ниже.
+The first four columns show hours spent inside maps without menu access. A ≥ sign indicates a stop due to attempt limit reached on map 40. The last column is an arithmetic evaluation described below.
 
-| Специализация | Текущая игра | По уровню | Чередование | Свободный штурм | Прогноз с поправкой |
+| Specialization | Current game | By level | Alternating | Free assault | Adjusted forecast |
 |---|---:|---:|---:|---:|---:|
-| Берсерк | 8,57 | 15,98 | 20,35 | 25,55 | 21,89 |
-| Страж | 9,55 | 16,17 | 20,01 | 23,52 | 21,58 |
-| Снайпер | 4,33 | 13,12 | 19,33 | 20,08 | 20,83 |
-| Ловчий | 5,13 | 15,12 | 23,41 | 30,60 | 24,72 |
-| Пиромант | 6,84 | 15,49 | 21,28 | ≥45,44 | 22,68 |
-| Криомант | 15,22 | 17,36 | 22,25 | ≥51,04 | 23,68 |
+| Berserker | 8,57 | 15,98 | 20,35 | 25,55 | 21,89 |
+| Guardian | 9,55 | 16,17 | 20,01 | 23,52 | 21,58 |
+| Sniper | 4,33 | 13,12 | 19,33 | 20,08 | 20,83 |
+| Trapper | 5,13 | 15,12 | 23,41 | 30,60 | 24,72 |
+| Pyromancer | 6,84 | 15,49 | 21,28 | ≥45,44 | 22,68 |
+| Cryomancer | 15,22 | 17,36 | 22,25 | ≥51,04 | 23,68 |
 
-В текущей игре на выбранной серии недоступны по уровню 662 из 772 вещей за первые победы. Если добровольно идти по уровню, доступны все 958 вещей, но на кампанию уходит 580–592 попытки, иногда по 32 забега подряд на одной карте. Даже с 15 секундами на меню все шесть заканчивают раньше 20 часов.
+In the current game on the selected series, 662 out of 772 items are unavailable by level. If voluntarily progressing through levels, all 958 items become accessible, but the campaign takes 580–592 attempts, sometimes with 32 consecutive runs on a single map. Even with 15 seconds on the menu, all six runs finish before 20 hours.
 
-**Свободный штурм со штрафом я бы исключил.** Пиромант не взял карту 38 за 1 200 попыток кампании, хотя уже достиг уровня 40. Он умер во всех 68 попытках пройти эту карту при уровне героя от 38, когда штраф перестал действовать. Бот последний раз сменил экипировку на попытке 611 и закончил с 15 328 осколками. Криомант потратил 22,14 часа на один этап 34 и к концу серии так и не прошёл карту 35. В сумме у шести героев на этом маршруте 631 из 764 наград за первые победы осталась закрыта по уровню при выдаче. Сценарий показывает риск тупика для конкретных сборок. Сводить его только к усилению мобов нельзя.
+**Free assault with penalty should be excluded.** Pyromancer did not take map 38 within 1,200 campaign attempts, despite reaching level 40. He died in all 68 attempts to complete this map at hero level 38, when the penalty stopped applying. The bot last changed equipment on attempt 611 and ended with 15,328 shards. Cryomancer spent 22.14 hours on one stage 34 and still did not complete map 35 by the end of the series. In total, 631 out of 764 rewards from first victories remain closed due to level restrictions among six heroes on this route. The scenario shows a risk of dead ends for specific builds. Reducing this risk to just mob strengthening is insufficient.
 
-## На что ушло время при чередовании
+## Time spent during alternating phases
 
-| Карты | Цель, ч | Внутри карт, среднее | С паузами 10 с, среднее | С чем сравнить |
+| Maps | Target, h | Inside maps, average | With 10-second pauses, average | Compare to |
 |---|---:|---:|---:|---|
-| 1–5 | 0,50 | 0,32 | 0,34 | В среднем около 19 минут внутри карт |
-| 6–10 | 1,00 | 0,82 | 0,90 | Первое очко специализации на уровне 6 |
-| 11–15 | 1,50 | 1,30 | 1,45 | Второе очко на уровне 14 |
-| 16–20 | 2,00 | 1,92 | 2,13 | Страж 2,19 ч, снайпер 1,56 ч без пауз |
-| 21–25 | 3,00 | 2,68 | 2,97 | Третье очко на уровне 22 |
-| 26–30 | 4,00 | 3,39 | 3,75 | Четвёртое очко на уровне 28 |
-| 31–35 | 5,00 | 4,58 | 5,02 | От 3,92 до 5,50 ч без пауз |
-| 36–40 | 6,00 | 6,10 | 6,65 | От 4,49 до 8,46 ч без пауз |
-| **Всего** | **23,00** | **21,10** | **23,20** | **5 из 6 попадают в цель в обоих случаях** |
+| 1–5 | 0,50 | 0,32 | 0,34 | On average about 19 minutes inside maps |
+| 6–10 | 1,00 | 0,82 | 0,90 | First specialization point at level 6 |
+| 11–15 | 1,50 | 1,30 | 1,45 | Second point at level 14 |
+| 16–20 | 2,00 | 1,92 | 2,13 | Guardian 2.19 h, sniper 1.56 h without pauses |
+| 21–25 | 3,00 | 2,68 | 2,97 | Third point at level 22 |
+| 26–30 | 4,00 | 3,39 | 3,75 | Fourth point at level 28 |
+| 31–35 | 5,00 | 4,58 | 5,02 | From 3.92 to 5.50 h without pauses |
+| 36–40 | 6,00 | 6,10 | 6,65 | From 4.49 to 8.46 h without pauses |
+| **Total** | **23,00** | **21,10** | **23,20** | **5 out of 6 hits the target in both cases** |
 
-- **Воин.** Берсерк и страж прошли по 743 забега без единой смерти. У стража последние пять этапов примерно на четыре часа быстрее, чем у ловчего. По этим данным дополнительно усиливать защиту воина оснований нет.
-- **Рейнджер.** Все 62 смерти снайпера и все 84 смерти ловчего пришлись на этапы 37–40. Ловчий потерял на них 3,14 часа, включая неудачные повторы. Перед ослаблением мобов для всех классов стоит проверить защитные сборки рейнджера.
-- **Маг.** При чередовании пиромант и криомант умерли 8 и 14 раз. У обоих последние два изменения экипировки за этапы 36–40 произошли к попытке 576. Сильно худший результат в свободном штурме требует проверки выбора предметов и пассивов.
-- **Награды.** Все 960 вещей за первые победы проходят по уровню. Все шесть героев взяли пятый узел специализации на этапе 36 и закончили на уровне 40. К финалу занято от 5 до 8 слотов редкими предметами. За всю кампанию на шестерых потрачено 2 406 из 97 460 полученных осколков. На этапах 36–40 за 1 168 попыток случилось 19 надеваний, получено 24 327 осколков, потрачено 18. Увеличение цен на крафт само по себе не создаст новых поводов менять снаряжение.
+- **Warrior.** Berserker and Guardian completed 743 runs without a single death. The Guardian's last five stages are approximately four hours faster than the trapper's. Based on these data, there is no basis to further enhance the warrior's defense.
+- **Ranger.** All 62 sniper deaths and all 84 trapper deaths occurred on stages 37–40. The trapper lost 3.14 hours on these stages, including failed retries. Before mob weakening for all classes, it is necessary to check the ranger's defensive builds.
+- **Mage.** Alternating pyromancer and cryomancer resulted in 8 and 14 deaths, respectively. For both, the last two equipment changes during stages 36–40 occurred at attempt 576. A significantly worse result in free assault requires checking item selection and passives.
+- **Rewards.** All 960 items from early victories progress to level. All six heroes achieved the fifth specialization node on stage 36 and finished at level 40. From the final stage, 5 to 8 rare item slots are occupied. Throughout the campaign, 2,406 out of 97,460 obtained shards were spent on six heroes. On stages 36–40, across 1,168 attempts, 19 equippings occurred, 24,327 shards were obtained, and 18 were spent. Increasing crafting costs by itself will not create new reasons to change gear.
 
-## Насколько устойчива цель 20–25 часов
+## How stable is the target 20–25 hours?
 
-Без пауз разброс между крайними результатами — 21,1% при ориентире до 20%. Снайпер финиширует за 19,33 часа. Если добавить 10 секунд между забегами, разброс падает до 19,3%, но ловчий выходит за верхнюю границу с 25,60 часа. Все шестеро попадают в диапазон, только если общая для всех средняя пауза лежит примерно между 3,1 и 7,3 секунды. Реальное время в меню пока неизвестно.
+Without breaks, the spread between extreme results is 21.1% with a benchmark of 20%. The sniper finishes in 19.33 hours. If adding 10 seconds between runs reduces the spread to 19.3%, the trapper exceeds the upper limit at 25.60 hours. All six finish within the range only if the common average pause for all lies approximately between 3.1 and 7.3 seconds. The actual time in the menu is still unknown.
 
-**Проверяемая гипотеза для следующей серии** — сократить объём повторов на этапах 36–40 на 10%, сохранив время атак на следующую карту. При равномерной выдаче опыта это примерно соответствует +11,1% опыта на таких повторах. В расчёте сохраняются наблюдавшиеся скорость, частота поражений и качество вещей. Каждому повтору на этих этапах дан вес 0,9, остальным попыткам — 1. Формула прогноза в часах для паузы d секунд равна `(Σᵢ wᵢ × (tᵢ + d) − d) / 3600`, где wᵢ — вес попытки и tᵢ — её длительность в секундах. В первой таблице d = 10.
+**Hypothesis to be tested for the next series** — reduce the volume of repetitions on stages 36–40 by 10%, while keeping attack time to the next map unchanged. With even experience distribution, this corresponds to approximately +11.1% experience per such repetition. The observed speed, hit frequency, and item quality are preserved in the calculation. Each repetition on these stages is assigned a weight of 0.9, while all other attempts receive a weight of 1. The formula for the prediction in hours for a pause of d seconds is `(Σᵢ wᵢ × (tᵢ + d) − d) / 3600`, where wᵢ is the attempt weight and tᵢ is its duration in seconds. In the first table, d = 10.
 
-| Средняя пауза | Чередование по журналу, ч | Прогноз с поправкой, ч |
+| Average pause | Alternation by log, ch | Predicted with correction, ch |
 |---|---:|---:|
-| 0 секунд | 19,33–23,41 | 18,76–22,58 |
-| 5 секунд | 20,40–24,51 | 19,80–23,65 |
-| 10 секунд | 21,46–25,60 | 20,83–24,72 |
-| 15 секунд | 22,52–26,70 | 21,87–25,79 |
+| 0 seconds | 19,33–23,41 | 18,76–22,58 |
+| 5 seconds | 20,40–24,51 | 19,80–23,65 |
+| 10 seconds | 21,46–25,60 | 20,83–24,72 |
+| 15 seconds | 22,52–26,70 | 21,87–25,79 |
 
-При 10 секундах прогноз даёт разброс 18,6%. Это пересчёт уже записанных попыток. При реальном ускорении опыта изменятся добыча и наборы врагов. Даже расчётный вариант оставляет примерно 725–769 забегов на героя.
+At 10 seconds the prediction gives a spread of 18.6%. This is a recalculation of already recorded attempts. With real experience acceleration, enemy drops and loot sets will change. Even the calculated variant leaves approximately 725–769 runs per hero.
 
-## Как получить длительность без сотен одинаковых повторов
+## How to obtain duration without hundreds of identical repetitions
 
-При [таймере 300 секунд](../../src/data/maps.ts) 40 побед с первой попытки занимают максимум 3 ч 20 мин внутри карт. В сценарии с чередованием первые победы заняли в среднем всего 72 минуты на героя. Остальное время нужно наполнить игровыми задачами.
+At [timer of 300 seconds](../../src/data/maps.ts) 40 victories with the first attempt take a maximum of 3 hours 20 minutes within maps. In the alternating scenario, the first victories took on average only 72 minutes per hero. The remaining time must be filled with in-game tasks.
 
-1. Оставить 40 карт как вехи кампании. Для следующей модели проверить главы по пять карт с разными заданиями между боссами, например охотой за элитами, зачисткой и боем за награду на выбранный слот. Не требовать многократной победы над одним боссом подряд.
-2. Сравнить короткие забеги с более содержательными заданиями. При среднем времени 3 мин 30 с внутри задания и 15 с между ними на 23 часа потребуется около 368 попыток. Это ориентир для объёма контента, пока такие задания в симуляции не проверялись.
-3. До изменения игровых коэффициентов замерить паузы живых игроков, проверить альтернативные комплекты защиты и расход осколков на замену свойств. Повторить сравнение на нескольких начальных числах с одинаковыми правилами для всех классов и отдельно проверить игрока, который всегда идёт на последнюю открытую карту.
+1. Leave 40 maps as campaign milestones. For the next model, check chapters with five maps between bosses, each with different tasks, such as elite hunting, clearing, and battle for reward on a selected slot. Do not require consecutive victories over the same boss.
+2. Compare short runs with more substantial quests. With an average time of 3 minutes 30 seconds within a quest and 15 seconds between them, 368 attempts will be needed over 23 hours. This serves as a content volume benchmark until such quests have been tested in simulation.
+3. Before changing game coefficients, measure live players' pauses, check alternative armor sets, and track shard consumption for property replacement. Repeat the comparison across several initial values with identical rules for all classes, and separately test a player who always goes to the last open map.
 
-## Что именно проверяли
+## What was specifically tested
 
-Первый герой, пустой склад, первая победа на карте 40. В каждом сценарии по одному прогону на каждую из шести специализаций. Из 24 серий завершились победой 22. В журнале 13 767 новых попыток, ещё 1 413 взяты из контрольной серии. Боевая логика, экипировка, требования вещей, награды, крафт и порядок открытия карт взяты из игры. Экспериментальные параметры живут только в [симуляторе](../../tools/sim/campaign.sim.ts).
+First hero, empty inventory, first victory on map 40. One run per scenario for each of the six specializations. Of 24 series, 22 ended in victory. The log contains 13,767 new attempts, plus 1,413 taken from the control series. Battle logic, gear, item requirements, rewards, crafting, and map opening order are taken from the game. Experimental parameters exist only in [simulator](../../tools/sim/campaign.sim.ts).
 
-| Сценарий | Как бот выбирает карту | Параметры |
+| Scenario | How the bot selects a map | Parameters |
 |---|---|---|
-| Текущая игра · mixed | Идёт на последнюю открытую карту. После двух неудач делает до пяти попыток ниже или до повышения уровня | Без изменений |
-| По уровню · level | Ждёт уровня следующей карты, повторяя высшую подходящую | Без изменений |
-| Чередование · circuit | Тоже ждёт уровня, по кругу выбирает до трёх последних подходящих карт | Новая стоимость уровня, здоровье врагов и сроки специализации |
-| Свободный штурм · open | Пробует последнюю карту без ожидания уровня. После двух неудач отступает по правилу mixed с чередованием | Параметры circuit плюс усиление врагов за отставание героя |
+| Current game · mixed | Goes to the last open map. After two failures, makes up to five attempts lower or until level increases | Unchanged |
+| By level · level | Waits for the next map's level, repeating the highest suitable one | Unchanged |
+| Rotation · circuit | Also waits for level, cycles through up to three of the last suitable maps | New level cost, enemy health, and specialization durations |
+| Open assault · open | Tries the last map without waiting for level. After two failures, retreats according to the mixed with rotation rule | Circuit parameters plus enemy strength boost for hero lag |
 
-При повторе бот берёт за верхнюю границу меньшую из двух величин — уровень героя и номер последней пройденной карты. После неудачного повтора может опуститься ещё ниже. Это решения бота. [Игра](../../src/core/run/progress.ts) открывает следующую карту после победы над боссом, независимо от уровня. Поэтому результат circuit нельзя получить гарантированно одной заменой [таблицы опыта](../../src/data/progression.ts).
+On retry, the bot takes the upper bound as the smaller of two values — the hero's level and the number of the last completed map. After a failed retry, it may drop even lower. This is the bot's decision. [Game](../../src/core/run/progress.ts) advances to the next map after defeating the boss, regardless of level. Therefore, the circuit result cannot be guaranteed by simply replacing the [experience table](../../src/data/progression.ts).
 
-### Формулы эксперимента
+### Experiment Formulas
 
-- Для перехода с уровня L на следующий игра округляет `180 × L^1,20 × (1 + 0,15 × (L − 1))`. В circuit и open первые два параметра равны 245 и 1,15. Стоимость повышена на 36% в начале и примерно на 13% на уровне 39. Рост опыта мобов сохранён, бонус за победу составляет 7%. Карта на два уровня ниже даёт 80% обычного опыта за убийство. Это дополнительно замедляет чередование.
-- На карте M при n = M − 1 множитель здоровья врагов меняется с `(1 + 0,40n) × 1,03^n` на `(1 + 0,46n) × 1,03^n`. На карте 40 это прибавка около 14%. Базовые кривые брони и урона сохранены. Только в open при отставании на G уровней на входе здоровье дополнительно умножается на `1,45^G`, урон на `1,35^G`. При G = 3 это уже ×3,05 и ×2,46.
-- В двух экспериментальных сценариях пороги очков специализации сдвинуты с 6 / 14 / 22 / 30 / 40 на 6 / 14 / 22 / 28 / 36. Это позволяет использовать последний узел до финала. Вклад каждого изменения отдельно эти серии не измеряют.
+- To transition from level L to the next, the game rounds `180 × L^1,20 × (1 + 0,15 × (L − 1))`. In circuit and open, the first two parameters are 245 and 1.15. The cost is increased by 36% at the beginning and approximately by 13% at level 39. Monster experience growth is preserved, with a victory bonus of 7%. A map two levels lower provides 80% of normal experience for killing. This further slows the alternation.
+- On map M at n = M − 1, the enemy health multiplier changes from `(1 + 0,40n) × 1,03^n` to `(1 + 0,46n) × 1,03^n`. On map 40, this increase is about 14%. Base armor and damage curves are preserved. Only in open, when falling behind by G levels at entry, health is additionally multiplied by `1,45^G`, and damage by `1,35^G`. At G = 3, this becomes ×3.05 and ×2.46.
+- In two experimental scenarios, the specialization point thresholds are shifted from 6 / 14 / 22 / 30 / 40 to 6 / 14 / 22 / 28 / 36. This allows using the last node until the final stage. The individual contribution of each change in these series is not measured.
 
-### Как читать результаты
+### How to read the results
 
-- Часы включают все забеги с переходами между комнатами, смертью и истечением таймера. Сценарий с паузой d секунд добавляет `(попытки − 1) × d / 3600` часа. Это оценка чувствительности к работе с меню. Ручных замеров игроков нет. Разброс считается как максимум времени, делённый на минимум, минус единица.
-- Время этапа отнесено к следующей непройденной карте (frontier). Например, все повторы после открытия карты 36 до победы на ней идут в этап 36. Поражение на повторе входит и в часы повторов, и в потерянное время. Складывать эти показатели нельзя. За поражения герой всё же получает опыт.
-- Закрытая награда означает, что при выдаче вещи герою не хватает уровня. Совместимость оружия и полезность свойств проверяются отдельно при экипировке. Осколки приходят в том числе от разбора. Бот улучшает надетые вещи и добавляет свойства, но не подбирает отдельные свойства повторно. Траты игрока могут быть выше.
-- Использован [боевой бот](../../tools/sim/mapPolicy.ts) из [предыдущего аудита](campaign-audit.md), шаг 1/60 секунды. Путь обычных пассивов фиксирован и может закончиться до уровня 40. Выбор вещей по оценке свойств не гарантирует хорошую защиту. Одна серия на маршрут показывает возможный исход и не даёт надёжного рейтинга классов.
-- Контроль взят из [исходного журнала](../simulations/campaign-runs.csv) по mixed с индексом 0. Индекс новых серий тоже 0. Начальное число 20261224, к нему прибавляется 104729 × номер попытки. При различиях маршрута одна и та же карта может выпасть на разные попытки. Порядок и поля журнала описаны в [методике](campaign-audit.md#что-означают-столбцы). В сводке и этапах complete = 1 означает победу на последней указанной карте. plus15 внутри отдельного этапа исключает паузу перед его первым боем, поэтому для всей кампании используйте сводку.
+- Time includes all runs with transitions between rooms, death, and timer expiration. A scenario with a pause of d seconds adds `(attempts − 1) × d / 3600` hours. This is an estimate of sensitivity to menu interaction. Player manual measurements are not available. Spread is calculated as maximum time divided by minimum time, minus one.
+- Stage time is attributed to the next unreached map (frontier). For example, all retries after opening map 36 until victory on it are counted in stage 36. A loss on a retry counts in both retry time and lost time. These metrics cannot be summed. Heroes still gain experience from losses.
+- A closed reward means that when an item is given to the hero, the hero's level is insufficient. Weapon compatibility and usefulness of properties are checked separately upon equipping. Fragments come from dismantling as well. The bot improves equipped items and adds properties, but does not re-select individual properties. Player spending may exceed.
+- The [combat bot](../../tools/sim/mapPolicy.ts) from the [previous audit](campaign-audit.md), step 1/60 seconds, is used. The path of regular passives is fixed and may end before level 40. Choosing items based on property evaluation does not guarantee good defense. A single series on a route shows a possible outcome but does not provide a reliable class rating.
+- Control taken from [original log](../simulations/campaign-runs.csv) for mixed with index 0. The index of new series is also 0. Initial number is 20261224, to which 104729 × attempt number is added. When route differs, the same map may appear on different attempts. The order and fields of the log are described in [methodology](campaign-audit.md#what-do-the-columns-mean). In the summary and stages, complete = 1 means victory on the last specified map. plus15 within a single stage excludes the pause before its first battle, so for the entire campaign use the summary.
 
-### Повторный прогон
+### Re-run
 
-В PowerShell из корня проекта можно запустить один маршрут следующей командой. Для остальных меняются P_POLICY и P_SPEC. Обозначения специализаций в порядке таблицы выше — bz, gd, sn, tr, py, cr. Лимиты попыток для level, circuit и open равны 820, 1100 и 1200.
+In PowerShell from the project root, one route can be launched with the following command. For the rest, P_POLICY and P_SPEC change. Specializations are denoted in the order of the table above — bz, gd, sn, tr, py, cr. Attempt limits for level, circuit, and open are 820, 1100, and 1200 respectively.
 
 ```powershell
 $env:P_POLICY = 'circuit'
@@ -104,4 +104,4 @@ $env:P_LIMIT = '1100'
 node node_modules/vitest/vitest.mjs run --config tools/sim/vitest.config.ts tools/sim/campaign.sim.ts --disable-console-intercept
 ```
 
-Строка COLUMNS задаёт заголовок, ROW — очередной забег. Успешный выход теста подтверждает целостность состояния. Финиш проверяется отдельно по победе на карте 40.
+The COLUMNS line defines the header, ROW defines the next run. A successful test exit confirms the integrity of the state. The finish is checked separately based on victory on map 40.

@@ -1,74 +1,74 @@
-# Моби
+# Monsters
 
-**Статус:** draft
-**Етап:** M1 (ближні), M2–M3 (усі архетипи, еліти, боси)
+**Status:** draft
+**Stage:** M1 (melee), M2–M3 (all archetypes, elites, bosses)
 
-## Мета
-Небагато архетипів, які разом змушують рухатися: одні тиснуть натовпом, другі наздоганяють, треті змушують підходити.
+## Goal
+Few archetypes that force movement: some push crowds, others chase, others force players to approach.
 
-## Правила
+## Rules
 
-### Архетипи (MVP)
-| Архетип | Роль | Відчуття |
+### Archetypes (MVP)
+| Archetype | Role | Feels Like |
 |---|---|---|
-| Повільний ближній | основна маса натовпу | «стіна», яку прорубуєш |
-| Швидкий слабкий | наздоганяє, кусає | не дає стояти на місці |
-| Дальній стрілець | атакує здалеку | змушує підходити / ухилятися |
+| Slow Melee | main crowd mass | "a wall" you break through |
+| Fast Weak | chases, bites | doesn't let you stand still |
+| Ranged Archer | attacks from afar | forces approach / evasion |
 
-- Звичайні моби гинуть від 1–2 ударів (див. `combat.md`).
-- Рішення 2026-10-23: з рівнем карти моби сильнішають (життя й урон; з 2026-10-25 — і броня), а **кожні 5 рівнів карт (5, 10, 15…) додається новий тип моба** — список у data. У 0.4 — 2–3 нові моби, решта в 0.7 «Контент».
-- Сильні атаки телеграфуються зоною на землі; слабкі б'ють одразу.
-- Рішення 2026-10-25: **крива росту — «помітно важче»**: моби ростуть швидше за середнього героя, кожні ~10 карт треба підтягувати спорядження й пасивки, інакше застрягнеш. Числа — у `src/data/maps.ts`, остаточно — у ребалансі після ЗБТ-1.
-- Рішення 2026-10-25: **броня мобів теж росте з рівнем карти** (разом із життям і уроном), щоб щитоносець лишався «бронованим» на будь-якій карті. Ранг (еліта, бос) броню не змінює (PROPOSAL agent). Крива — у `src/data/maps.ts` (`mobScaling.armour`), своя лінійна крива, повільніша за життя (≈ ріст фізичного удару героя): ×1.7 на карті 5, ×8 на карті 40 (PROPOSAL).
-- Рішення 2026-10-25: **у 0.4 — 4 нові моби** (порядок появи — PROPOSAL, дизайнер уточнить):
+- Normal monsters die from 1–2 hits (see `combat.md`).
+- Decision 2026-10-23: monsters grow stronger with map level (health and damage; from 2026-10-25 — also armor), and **every 5 map levels (5, 10, 15…) adds a new monster type** — list in data. In 0.4 — 2–3 new monsters, rest in 0.7 "Content".
+- Strong attacks are telegraphed on the ground; weak attacks hit immediately.
+- Decision 2026-10-25: **curved growth — "noticeably harder"**: monsters grow faster than average heroes, every ~10 map levels requires pulling gear and passives, otherwise you'll get stuck. Numbers — in `src/data/maps.ts`, final values — in rebalance after ZBT-1.
+- Decision 2026-10-25: **monsters' armor also grows with map level** (together with health and damage), so a shieldbearer stays "armored" on any map. Rank (elite, boss) does not change armor (PROPOSAL agent). Curve — in `src/data/maps.ts` (`mobScaling.armour`), own linear curve, slower than health (≈ growth of hero's physical damage): ×1.7 on map 5, ×8 on map 40 (PROPOSAL).
+- Decision 2026-10-25: **in 0.4 — 4 new monsters** (appearance order — PROPOSAL, designer will confirm):
 
-| Карта | Моб | Поведінка |
+| Map | Monster | Behavior |
 |---|---|---|
-| 5 | **Кістяний щитоносець** | повільний ближній, висока броня: фізичний урон по ньому слабший, стихії — ні |
-| 10 | **Кістяний метальник** | дальній, віяло з 3 повільних кісток з замахом, між ними можна проскочити |
-| 15 | **Могильник** | дальній, ставить під героєм 1 зону, з якої за ~1 с б'є удар |
-| 20 | **Культист-заклинач** | тримає дистанцію, раз на кілька секунд піднімає 2 зомбі |
+| 5 | **Bone Shieldbearer** | slow melee, high armor: physical damage against it is weaker, elements — none |
+| 10 | **Bone Thrower** | ranged, wields 3 slow bones with swing, you can run between them |
+| 15 | **Gravedigger** | ranged, places 1 zone under the hero from which an attack comes after ~1 s |
+| 20 | **Cultist Summoner** | maintains distance, every few seconds spawns 2 zombies |
 
-> PROPOSAL (agent): зомбі, підняті культистом, як і міньйони боса, нічого не дають за вбивство й розсипаються зі смертю культиста (інакше культиста можна «фармити»).
+> PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
-### Стрілець
-- Тримає дистанцію від гравця.
-- Стріляє **повільним снарядом**, від якого можна ухилитися.
+### Marksman
+- Maintains distance from the player.
+- Fires a **slow projectile**, which can be dodged.
 
-### Еліти
-- **1–2 еліти на кімнату**, у кожної **1 модифікатор**.
-- Пул модифікаторів (MVP):
-  - **Швидкий:** підвищена швидкість руху й атаки.
-  - **Товстий:** ×3 життя.
-  - **Вогняний:** удари завдають вогняного урону.
-  - **Вибуховий:** вибухає після смерті; зона вибуху видна заздалегідь.
-- Рішення 2026-10-25:
-  - **Вогняний:** весь урон еліти (удари, снаряди, здібності) стає вогняним, а влучання мають шанс **підпалити героя** (урон з часом). Опір вогню — захист.
-  - **Вибуховий:** після смерті на землі з'являється коло, **через ~1 с вибух** — герой встигає відскочити.
-  - **Вигляд:** еліта **більша**, має **кольорову обвідку** за модифікатором (швидкий — жовтий, товстий — зелений, вогняний — помаранчевий, вибуховий — червоний) і **назву модифікатора** над смугою життя.
-- Ранговий бонус еліти (життя, урон, досвід, розмір) лишається; модифікатор додається зверху. Числа — у `src/data/eliteModifiers.ts` (модифікатори) і `src/data/maps.ts` (пул і ваги), PROPOSAL.
+### Elite
+- **1–2 elites per room**, each with **1 modifier**.
+- Modifier pool (MVP):
+  - **Fast:** increased movement and attack speed.
+  - **Tough:** ×3 life.
+  - **Fire:** attacks deal fire damage.
+  - **Explosive:** explodes after death; explosion zone is visible in advance.
+- Decision 2026-10-25:
+  - **Fire:** all damage from elite (attacks, projectiles, abilities) becomes fire damage, and hits have a chance to **set the hero on fire** (damage over time). Fire resistance is a defense.
+  - **Explosive:** after death, a circle appears on the ground, **explodes after ~1 s** — the hero can dodge.
+  - **Appearance:** elite is **larger**, has a **color border** based on modifier (fast — yellow, tough — green, fire — orange, explosive — red) and the **modifier name** above the life bar.
+- Elite rank bonus (life, damage, experience, size) remains; modifier is added on top. Numbers are in `src/data/eliteModifiers.ts` (modifiers) and `src/data/maps.ts` (pool and weights), PROPOSAL.
 
-### Бос
-- **Один бос у 0.4** на всі карти; сильнішає з рівнем карти. Рішення 2026-10-23: у 0.7 «Контент» — новий бос на кожен діапазон карт, разом із лором.
-- Рішення 2026-10-23: **тема боса — некромант.** Піднімає мертвих (міньйони — зомбі / скелети), темні заклинання. Модель — з KayKit. Викликається гравцем через алтар (див. `maps.md`).
-- **2–3 атаки з попередженням** (зона на землі).
-- **Виклик міньйонів.**
-- **Друга фаза на 50% життя:** додається нова атака.
-- Рішення 2026-10-23 — атаки некроманта:
-  - **Фаза 1:** **Кістяні списи** (віяло повільних снарядів у бік гравця, між ними можна проскочити); **Підняття мертвих** (група зомбі й скелетів довкола боса); **Темна нова** (вибух довкола боса після замаху — карає тих, хто стоїть поруч).
-  - **Фаза 2 (50% життя):** додається **Могильні кола** (кілька зон під гравцем, через ~1 с з них виривається удар) і всі атаки кастуються трохи частіше.
-  - Усі сильні атаки телеграфуються (замах / зона на землі).
-- Рішення 2026-10-24:
-  - Повна смуга оглушення під час замаху **перериває** атаку боса; кулдаун атаки при цьому витрачено.
-  - Міньйони, підняті некромантом, **нічого не дають** за вбивство: ні досвіду, ні предметів, ні модифікаторів, ні есенції.
-  - З рівнем карти бос сильнішає **лише числами** (життя, урон, броня); набір атак не змінюється.
-  - Кістяні списи летять туди, де герой був **на початку замаху**.
-  - Між заклинаннями некромант стріляє **слабким темним снарядом**.
-  - Перехід у 2-гу фазу: **коротка пауза з риком (~1 с)**, бос невразливий, замах, що йшов, скасовується.
-  - Зі смертю некроманта всі підняті ним міньйони **розсипаються**.
-  - Пріоритет атак фіксований (нова → підняття мертвих → могильні кола → списи); під провокацією приманки атаки цілять у приманку.
-  - Могильні кола з'являються там, де герой у кінці замаху.
+### Boss
+- **One boss in 0.4** on all maps; grows stronger with map level. Decision 2026-10-23: in 0.7 "Content" — a new boss per map range, together with lore.
+- Decision 2026-10-23: **boss theme — necromancer.** Raises the dead (minions — zombies / skeletons), dark spells. Model — KayKit. Summoned by the player via altar (see `maps.md`).
+- **2–3 attacks with warning** (zone on the ground).
+- **Summoning of minions.**
+- **Second phase at 50% life:** a new attack is added.
+- Decision 2026-10-23 — necromancer attacks:
+  - **Phase 1:** **Bone spears** (slow projectiles flying toward the player, one can pass between them); **Raising the dead** (a group of zombies and skeletons around the boss); **Dark Nova** (explosion around the boss after a swing — damages those standing nearby).
+  - **Phase 2 (at 50% life):** **Grave circles** (several zones under the player, after ~1s one of them erupts with an attack) and all attacks are cast slightly more frequently.
+  - All powerful attacks are telegraphed (swing / ground zone).
+- Decision 2026-10-24:
+  - A full stun effect during a swing **interrupts** the boss's attack; the attack cooldown is consumed in this case.
+  - Minions raised by the necromancer **give nothing** upon killing: no experience, no items, no modifiers, no essence.
+  - The boss becomes stronger **only numerically** (life, damage, armor); the set of attacks does not change.
+  - Bone spears fly to where the hero was **at the start of the swing**.
+  - Between spells, the necromancer fires a **weak dark projectile**.
+  - Transition to phase 2: **short pause with a roar (~1s)**, the boss is invulnerable, the swing that was in progress is canceled.
+  - Upon the necromancer's death, all minions raised by him **disintegrate**.
+  - Attack priority is fixed (new attack → raising the dead → grave circles → spears); under baiting, attacks are aimed at the bait.
+  - Grave circles appear where the hero was at the end of the swing.
 
-## Відкриті питання
-- [x] Конкретні атаки боса та його вигляд / тема.
-- [x] Як саме бос сильнішає з рівнем карти — лише числа (2026-10-24).
+## Open Questions
+- [x] Boss specific attacks and its appearance / theme.
+- [x] How the boss grows stronger with map level — only numbers (2026-10-24).

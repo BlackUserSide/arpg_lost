@@ -1,43 +1,43 @@
-# Крафт
+# Crafting
 
-**Статус:** draft
-**Етап:** M3 (версія 0.3)
+**Status:** draft
+**Stage:** M3 (version 0.3)
 
-## Мета
-Непотрібний лут перетворюється на прогрес: розбираєш зайве → покращуєш свій предмет. Крафт дає контроль над екіпіровкою, але найкращі предмети все одно треба вибити.
+## Goal
+Unused loot transforms into progress: you dismantle excess → improve your gear. Crafting gives control over equipment, but the best items still need to be forged.
 
-## Правила
+## Rules
 
-### Валюта (інтерв'ю 2026-10-22)
-- **Осколки** — основна валюта: з розбору предметів (`items.md`) і модифікаторів скілів (`skill-modifiers.md`), зі скринь, з ендгейм-шкали. Спільні для акаунта (`account.md`).
-- **1–2 рідкісні валюти** для сильних операцій. Падають з еліт і боса.
-- Рішення 2026-10-23: на старті **одна** рідкісна валюта — **«Есенція»** (падає з еліт і боса); друга — пізніше, якщо знадобиться.
-- Рішення 2026-10-23: до карт (0.4) Есенції немає джерела — операції з нею видно в крафті, але вони недоступні, доки не з’являться еліти й бос. Тимчасового джерела на арені не робимо.
+### Currency (interview 2026-10-22)
+- **Shards** — primary currency: obtained from disassembling items (`items.md`) and skill modifiers (`skill-modifiers.md`), from chests, from endgame scale. Shared across account (`account.md`).
+- **1–2 rare currencies** for powerful operations. Drops from elites and bosses.
+- Decision 2026-10-23: at start, **one** rare currency — **"Essence"** (drops from elites and bosses); the second will be introduced later, if needed.
+- Decision 2026-10-23: until map version 0.4, Essence has no source — operations involving it are visible in crafting, but unavailable until elites and bosses appear. We will not implement a temporary source on the arena.
 
-### Операції
-| Операція | Що робить | Ціна |
+### Operations
+| Operation | What it does | Cost |
 |---|---|---|
-| Підвищення рідкості | звичайний → магічний → рідкісний; додає афікси до мінімуму нової рідкості | осколки |
-| Додати афікс | новий випадковий афікс у вільний слот (префікс або суфікс) | осколки |
-| Перекат афікса | **один обраний гравцем** афікс замінюється на інший випадковий | осколки + рідкісна |
-| Перекат чисел | той самий афікс і тир, нове значення в межах тиру | осколки |
-| Видалити афікс | прибрати обраний афікс, звільнити слот | осколки + рідкісна |
+| Upgrade rarity | common → magical → rare; adds affixes to minimum of new rarity | shards |
+| Add affix | new random affix in free slot (prefix or suffix) | shards |
+| Affix swap | **one affix chosen by player** is replaced with a new random one | shards + rare |
+| Swap values | same affix and tier, new value within tier range | shards |
+| Remove affix | removes chosen affix, frees the slot | shards + rare |
 
-- Рішення 2026-10-23: «Перекат афікса» замінює обраний афікс на афікс **того ж типу** (префікс → префікс, суфікс → суфікс), групи, що вже є на предметі, не випадають.
-- Рішення 2026-10-23: «Підвищення рідкості» магічний → рідкісний **дорожче**, ніж звичайний → магічний.
-- Рішення 2026-10-23: з лічильником крафту дорожчають **і осколки, і Есенція**.
-- Фіксації афіксів і перекату всіх афіксів разом немає: перекат одного + видалення дають повний контроль.
-- **Ціна росте з кожною операцією на тому самому предметі.** Ідеальний предмет можливий, але дорогий; лут лишається цінним. Предмет не ламається.
-- Крафт — **вкладка в інвентарі, лише в хабі**: обрав предмет → панель операцій.
-- **Унікальні й легендарні предмети не крафтяться.** Їхня цінність — у випадінні.
-- Усі операції — через seeded RNG; новий афікс і тир беруться з тих самих таблиць, що й при випадінні (`data/affixes`), з урахуванням рівня предмета.
+- Decision 2026-10-23: "Affix swap" replaces the chosen affix with one of the **same type** (prefix → prefix, suffix → suffix); existing groups on the item do not drop.
+- Decision 2026-10-23: "Upgrade rarity" from magical → rare is **more expensive** than from common → magical.
+- Decision 2026-10-23: With crafting counter, **both shards and Essence become more expensive**.
+- Affix seed fixes and global affix rotations don't exist: rotating one affix plus removing it gives full control.
+- **The cost increases with each operation on the same item.** An ideal item is possible, but expensive; loot remains valuable. The item does not break.
+- Crafting — **a tab in the inventory, available only in the hub**: select an item → operations panel.
+- **Unique and legendary items cannot be crafted.** Their value lies in drops.
+- All operations use seeded RNG; new affixes and tiers are drawn from the same tables as drops (`data/affixes`), taking into account the item's level.
 
-## Крайні випадки
-- Рішення 2026-10-23: лічильник крафту зберігається в предметі й не скидається; **перекат чисел не рахується** в лічильник (доводка не дорожчає).
-- Рішення 2026-10-23: «Додати афікс» неможливий без вільного слота; «Видалити» **не може** опустити предмет нижче мінімуму його рідкості (магічний ≥1, рідкісний ≥3) — для цього спершу треба додати.
+## Edge Cases
+- Decision 2026-10-23: the crafting counter is stored within the item and is not reset; **number rotations are not counted** in the counter (the cost does not increase).
+- Decision 2026-10-23: "Add affix" is not possible without a free slot; "Remove" **cannot** lower the item below its minimum rarity level (magic ≥1, rare ≥3) — to do so, you must first add an affix.
 
-## Відкриті питання
-- [x] Ціни й ріст ціни — `src/data/crafting.ts`, симуляція `tools/sim/crafting.sim.ts` (2026-10-23): ріст +25% за кожен крафт; на 20-му рівні щось скрафтити можна кожні 1–2 забіги, перстень із 6 потрібними афіксами — ~34 забіги, з високими тирами — сотні.
-- [x] Крафт сильніший за випадіння для конкретного предмета — це суть крафту (рішення 2026-10-23); випадіння дає рівень предмета, високі тири, унікальні й основи. Доводимо в ребалансі (після ЗБТ-1).
-- [x] Есенція на картах (0.4): ~1 за карту — 0,1 за еліту + 0,5 за боса, у скрині (рішення 2026-10-23).
-- [x] Назва рідкісної валюти — «Есенція» (2026-10-23). Вигляд іконки — ui-designer.
+## Open Questions
+- [x] Prices and price growth — `src/data/crafting.ts`, simulation `tools/sim/crafting.sim.ts` (2026-10-23): price grows +25% per craft; at level 20, crafting an item is possible every 1–2 runs; a ring with 6 required affixes — ~34 runs, with high tiers — hundreds.
+- [x] Crafting is stronger than drops for a specific item — this is the essence of crafting (decision 2026-10-23); drops provide item level, high tiers, uniqueness, and base stats. This will be balanced (after ZBT-1).
+- [x] Essence on maps (0.4): ~1 per map — 0.1 for elites + 0.5 for bosses, in the screen (decision 2026-10-23).
+- [x] The name of the rare currency is "Essence" (2026-10-23). Icon appearance — ui-designer.

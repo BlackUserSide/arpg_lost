@@ -1,91 +1,91 @@
-# Нічні рішення (2026-10-25 → 26)
+# Night Decisions (2026-10-25 → 26)
 
-Дизайнер спить; агент приймає обережні рішення, які легко змінити, і збирає їх тут. **Переглянуто дизайнером 2026-10-26:** усе підтверджено, крім змін нижче.
+Designer is sleeping; agent takes cautious decisions that are easy to change and collects them here. **Reviewed by designer 2026-10-26:** everything confirmed, except changes below.
 
-## Зміни дизайнера (2026-10-26)
-- **Унікальна зброя падає лише своєму класу** (замість «будь-якому»). Звичайний лут не змінюється.
-- **Унікальні й легендарні не розбираються автоматично**, коли схованка повна: чекають у переповненні / «пошті», доки гравець не звільнить місце (окрема задача).
-- **Око Безодні: вороги б'ють скелетів** — у скелетів є життя, вони відволікають ворогів на себе (захисна роль); решта як у плані: 8 с, макс 6, повстають усі, крім босів, сила скелета-воїна × ріст карти, ресурс для всіх класів — лише 10% за вбивство скелетом.
+## Designer Changes (2026-10-26)
+- **Unique weapons drop only to their class** (instead of "any class"). Regular loot remains unchanged.
+- **Unique and legendary items are not auto-disassembled when inventory is full**: they wait in the overflow / "mail" until the player frees space (separate task).
+- **Eye of the Void: enemies hit skeletons** — skeletons have health, they distract enemies (defensive role); rest as planned: 8 seconds, max 6, all spawn except bosses, skeleton warrior strength × map growth, resource for all classes — only 10% per skeleton kill.
 
-## Після ревʼю (2026-10-26)
-- [ ] **Унікальна зброя лише своєму класу:** клас визначається героєм, що пройшов карту (тип зброї класу: меч / арбалет / жезл). Фільтр діє і на легендарні (зараз легендарної зброї немає). Якщо для класу немає жодної унікальної зброї потрібного рівня — предмет стає рідкісним (як і раніше, коли уніка немає). Звичайний лут і уніки інших слотів не змінюються.
-- [ ] **«Пошта» (переповнення схованки) — спільна на акаунт**, як і сама схованка. Туди потрапляють лише унікальні й легендарні зі скрині, коли схованка повна; звичайні / магічні / рідкісні розбираються, як раніше.
-- [ ] **Ліміт «пошти» — 20 предметів** (PROPOSAL, у даних). Понад ліміт унік / легендарка все ж розбирається на осколки (DESIGN-TBD: чи краще витісняти найстаріший / не обмежувати; до 20 уніків у пошті — сотні забігів з повною схованкою).
-- [ ] **Як предмети повертаються:** кнопка «забрати» для окремого предмета (якщо є місце) + автозаповнення: на вході в хаб / інвентар і на початку видачі скрині — найстаріші першими заповнюють звільнене місце, лише потім нова здобич.
-- [ ] Розібрати предмет прямо з «пошти» не можна — спершу забрати в схованку (простіше; можна додати пізніше).
-- [ ] **Зілля життя — очки за вбивства** (PROPOSAL, `src/data/potion.ts`): звичайний моб **1**, еліта **5**, бос **15** (повний заряд); 15 очок = заряд. Міньйони не дають нічого (як і інші нагороди). Залишок очок переходить на наступний заряд; при 3/3 зарядах очки **не накопичуються** (прогрес = 0).
-- [ ] **Зілля під час дії іншого зілля:** нове пиття **додає** ще одне лікування поряд (суми складаються, кожне триває свою 1 с), а не блокується і не перезапускає таймер.
-- [ ] **Пити при повному житті не можна** (заряд не витрачається, подія «повне» — для підказки / звуку). При Кришталевому панцирі «повне» = повний ЕЩ.
-- [ ] **Сума лікування фіксується в момент пиття** (40% від макс. життя / ЕЩ тоді, × Кровопивець); лікування понад максимум втрачається, як реген.
-- [ ] **Пиття не займає часу дії:** можна пити під час атаки, касту, ривка / перекату; одне натискання = один ковток (утримання клавіші не випиває всі заряди).
-- [ ] **Зупинка часу (Годинник):** лікування зілля продовжує діяти (герой діє); пити теж можна.
-- [ ] **Заряди й прогрес** переходять між кімнатами забігу; кожен новий забіг (і арена) починається з 3/3.
-- [ ] **Око Безодні (6e) — хто повстає:** усі, крім босів, **включно з міньйонами** некроманта (вони не дають нагород, але скелетами стають) і тими, кого вбили самі скелети. Скелет зʼявляється на місці смерті; 7-й змушує найстарішого розсипатися.
-- [ ] **Око Безодні — кого б'ють вороги:** кожен моб (і еліта) атакує **найближчого** з героя й скелетів, без «памʼяті» цілі; приманка рейнджера має пріоритет над скелетами. **Боси скелетів не обирають** (б'ють героя), але їхні нова, зони й кістяні списи ранять скелетів, що потрапили під удар. Снаряд ворога влучає в **першого скелета на шляху** (скелети закривають героя тілом). Зони й нови ранять усіх скелетів усередині.
-- [ ] **Око Безодні — сила скелета:** скелет-воїн = дані зомбі × 1 (життя, урон) × ріст карти (життя, урон і броня — як у мобів тієї карти). Статусів на скелетах немає (ні підпалу, ні сповільнень); вогонь «Вогняної» еліти лишається вогнем (опори зомбі — 0). Удари скелетів — лише урон зомбі: без модифікаторів героя, крит-шанс зомбі (0), без статусів, вампіризму, ресурсу, шкали оглушення, відкидання.
-- [ ] **Око Безодні — рух (PROPOSAL):** швидкість скелета ×2,5 від зомбі (≈190 проти 200 у героя), щоб не відставав; б'є ворогів у радіусі **400** від героя (найближчого до себе), інакше йде за героєм і зупиняється за **70**. Завжди ближній бій. Скелети розштовхують одне одного, але не ворогів.
-- [ ] **Око Безодні — ресурс:** +10% від **поточного** максимуму (з предметами) за кожне вбивство скелетом, і **будь-якого** ворога, включно з міньйонами й босом (це не нагорода, а єдине джерело ресурсу). Вимкнено: реген, ресурс за удари (і +2 Люті Жнеця Курганів), за отриманий урон. Лишається: спад Люті, повний запас на старті забігу (мана / енергія), поповнення на новому рівні.
-- [ ] **Око Безодні — кімнати й зупинка часу:** скелети **не переходять** у наступну кімнату (зникають, як приманки й зони). Під час зупинки часу (Годинник) скелети діють і старіють, як герой. Вбивства скелетами дають звичайні досвід, предмети, душі й очки зілля.
-- [ ] **Око Безодні — смерть героя:** якщо герой загинув посеред кроку (наприклад, від підпалу), скелети в цьому кроці вже нічого не роблять (не б'ють, не рухаються, не старіють); далі світ і так зупиняється.
-- [ ] **Око Безодні — стати (PROPOSAL):** + життя, % урону, % ресурсу (рівень Корони / Годинника); база — нефритовий амулет, поріг 15, вага 100 — рівна з іншими легендарними. Баланс (tools/sim/allies.sim.ts): 6 скелетів дають ~63 DPS на карті 10 і ~200 на 30 (середній герой ~200 / ~400–680, з добрими предметами ~430 / ~1000–1600) — помітна, але не головна сила; проти щитоносця (броня) — утричі менше. Один скелет витримує одного зомбі довше за свої 8 с (з карти 10), трьох — 6–8 с.
+## Post-Review (2026-10-26)
+- [ ] **Unique weapon only for its class**: class is determined by the hero who completed the map (weapon type: sword / crossbow / staff). Filter applies to legendary items (legendary weapons currently don't exist). If no unique weapon of required level exists for the class — item becomes rare (as before, when unique item is missing). Regular loot and unique items in other slots remain unchanged.
+- [ ] **"Mail" (inventory overflow) — shared across account**, like the inventory itself. Only unique and legendary items from screenshots are stored there when inventory is full; regular / magical / rare items are disassembled as before.
+- [ ] **Mail limit — 20 items** (PROPOSAL, in data). Items beyond the limit are still broken into fragments (DESIGN-TBD: better to remove the oldest one / not to limit; up to 20 unique items in mail — hundreds of runs with full inventory).
+- [ ] **How items return:** "Take" button for individual items (if space is available) + auto-fill: upon entering the hub / inventory or at the start of screen delivery — the oldest items fill the freed space first, only after that new loot is added.
+- [ ] You cannot disassemble an item directly from "mail" — first take it from the hidden compartment (simpler; can be added later).
+- [ ] **Life potion — experience from kills** (PROPOSAL, `src/data/potion.ts`): normal mob **1**, elite **5**, boss **15** (full charge); 15 points = one charge. Minions do not grant anything (like other rewards). Remaining points carry over to the next charge; at 3/3 charges, points **do not accumulate** (progress = 0).
+- [ ] **Potion consumption during another potion effect:** drinking a new one **adds** another healing effect in sequence (healing amounts stack, each lasts 1 second), and does not block or reset the timer.
+- [ ] **Cannot drink when life is full** (charge is not consumed, "full" event is only for visual feedback/sound). With Crystal Armor, "full" means full ES.
+- [ ] **Healing amount is fixed at the moment of drinking** (40% of max life / ES at that time, × Bloodsucker); healing beyond max is lost, as if it were regeneration.
+- [ ] **Drinking does not consume action time:** you can drink during attacks, casts, rushes / rolls; one click = one sip (holding the key does not drink all charges).
+- [ ] **Time stop (Clock):** potion healing continues to function (the hero can act); drinking is also possible.
+- [ ] **Charges and progress** carry over between run rooms; each new run (and arena) starts with 3/3.
+- [ ] **Eye of Eternity (6e) — who spawns:** all except bosses, **including minions** of the necromancer (they don't grant rewards, but turn into skeletons) and those killed by skeletons. A skeleton appears at the location of death; the 7th forces the oldest to shatter.
+- [ ] **Eye of Eternity — who enemies attack:** every mob (and elite) attacks the **nearest** hero or skeleton, without "memory" of target; a ranger's lure has priority over skeletons. **Boss skeletons do not choose** (they attack the hero), but their new zones and bone spears damage skeletons that are hit. Enemy projectiles hit the **first skeleton on the path** (skeletons block the hero's body). Zones and new attacks damage all skeletons within.
+- [ ] **Eye of Eternity — skeleton strength:** skeleton-warrior = zombie stats × 1 (life, damage) × map growth (life, damage, and armor — as in mobs of that map). Skeletons have no status effects (no burning, no slowing); fire from elite "Flame" leaves fire (zombie resistance — 0). Skeleton attacks deal only zombie damage: no hero modifiers, no crit chance from zombie (0), no status effects, vampirism, resources, stun scale, knockback.
+- [ ] **Eye of Eternity — movement (PROPOSAL):** skeleton speed ×2.5 from zombie (≈190 vs 200 in hero), so it doesn't fall behind; attacks enemies within a **400** radius from the hero (nearest to itself), otherwise follows the hero and stops at **70**. Always melee. Skeletons push against each other, but not against enemies.
+- [ ] **Eye of the Abyss — resources**. Every skeleton kill restores 10% of the **current** maximum (including gear) for **any** enemy, including minions and bosses. This is the only resource source. Disable regeneration, resource gain on hit (including +2 Rage from the Barrow Reaper) and gains from taking damage. Keep Rage decay, full mana or energy at run start and refills on level-up.
+- [ ] **Eye of the Void — rooms and time freeze:** skeletons **do not advance** to the next room (they vanish, like traps and zones). During time freeze (Clock), skeletons act and age like the hero. Skeleton kills grant normal experience, items, souls, and healing points.
+- [ ] **Eye of the Void — hero death:** if the hero dies mid-step (e.g., from burning), skeletons in that step cease all actions (do not attack, move, or age); thereafter, the world stops as if frozen.
+- [ ] **Eye of the Void — stats (PROPOSAL):** + life, % damage, % resource (level of Crown / Clock); base — amulet of basalt, threshold 15, weight 100 — equal to other legendary items. Balance (tools/sim/allies.sim.ts): 6 skeletons provide ~63 DPS on map 10 and ~200 on map 30 (average hero ~200 / ~400–680, with good gear ~430 / ~1000–1600) — noticeable, but not dominant; against shielded enemies (armor) — three times less effective. One skeleton withstands one zombie longer than its 8 seconds (on map 10), three — 6–8 seconds.
 
-- [ ] **Резервна копія сейву = останній збережений чесний сейв** (та сама підписана копія пишеться в сейв і в резерв при кожному збереженні). Тож відкат після ручного редагування нічого не забирає з чесного прогресу. Ціна: сейв займає вдвічі більше місця (зараз десятки КБ; для хмари CrazyGames перевірити ліміт).
-- [ ] **Порядок при завантаженні:** перевірка підпису → міграції → перевірка значень (значення можна перевіряти лише на сучасній формі сейву: до міграції старі афікси Мани виглядали б «невідомими»). Підпис ставиться при кожному записі.
-- [ ] **Старий сейв без підпису** приймається один раз і **одразу підписується** (не чекаючи наступного збереження). Якщо поруч уже є підписаний резерв — сейв без підпису вважається зламаним (підпис стерли), завантажується резерв.
-- [ ] **Обидві копії зіпсовані (сейв і резерв відредаговані):** завантажуються перевірені дані самого сейву (усе неможливе скинуто) і перепідписуються; у консоль — попередження. Відредагована копія завжди зберігається окремо (`arpg.profile.broken`). Сейв видалено, а резерв цілий → завантажується резерв.
-- [ ] **Тир афікса, якого не може бути на рівні предмета, знижується** до найкращого доступного тиру (а не видаляється), значення обрізається до меж тиру; тир «за найгіршим» (якщо в даних стало менше тирів) → найгірший. Видаляються лише невідомі афікси, афікси не для цього слота, дублікати групи, понад ліміт префіксів / суфіксів рідкості. Так чесний предмет переживає зміну даних.
-- [ ] **XP героя / скіла понад поріг рівня** проходить звичайне підвищення рівня (як після вбивства): якщо крива досвіду стане дешевшою, накопичений досвід перетвориться на рівні, а не пропаде.
-- [ ] **Афікс, що порушує лише вимогу захисту бази** (напр. «+ЕЩ» на суто бронебійних чоботях), при завантаженні **не видаляється**: це правило випадіння додали пізніше, старі предмети мають такі афікси чесно. Перевіряється лише слот.
-- [ ] **Сейв новішої версії гри** (або підписаний сейв, який ця збірка не може прочитати) відкривається «лише для читання»: гра стартує з порожнім профілем і **нічого не зберігає**, щоб не затерти сейв і резерв; копія також лягає в `arpg.profile.broken.v<версія>`, яку ніщо не перезаписує. DESIGN-TBD: показати гравцю повідомлення («сейв з новішої версії, оновіть сторінку»).
-- [ ] **Предмет надітий «неможливо»** (не той слот, зброя іншого класу, друга копія того ж уніка, невідомий слот) знімається як здобич: у схованку → уніки / легендарки в «пошту» → інакше розбирається на осколки. **Вимогу рівня предмета при завантаженні не перевіряємо** (м'яке правило, може змінитися з балансом).
-- [ ] **Модифікатор, якого більше немає в даних,** розбирається на осколки за своїм тиром (3 / 5 / 10, з даних); тир поза межами — як найвищий. Вкладка понад 30 — найновіші не вставлені модифікатори розбираються. Модифікатор-дублікат (той самий id) — копія, осколків не дає.
-- [ ] **Лічильники id** (`nextItemId`, `nextCharacterId`) при завантаженні піднімаються вище за всі вже використані id — щоб ніколи не видати той самий id двічі.
-- [ ] **Невідомі поля зберігаються** (на майбутнє); предмети з базою, якої вже немає в даних, лишаються як є (нічого не дають, розібрати можна). Валюти — лише скінченні й ≥ 0; невідомі валюти зберігаються.
+- [ ] **Backup save = last saved clean save** (the same signed copy is written to save and backup on every save). Thus, undo after manual editing does not take anything from clean progress. Cost: save takes twice as much space (currently dozens of KB; for CrazyGames cloud check the limit).
+- [ ] **Load order:** signature check → migrations → value verification (values can be verified only in the current save format: before migration, old mana affixes appeared as "unknown"). A signature is placed upon each save.
+- [ ] **Old save without signature** is accepted once and **immediately signed** (without waiting for the next save). If a signed backup already exists, an unsigned save is considered corrupted (signature was erased) and the backup is loaded.
+- [ ] **Both copies are corrupted (save and backup have been manually edited):** the original save's verified data is loaded (nothing is lost) and re-signed; a warning is shown in the console. The edited copy is always saved separately (`arpg.profile.broken`). The save is deleted, and the backup remains intact → the backup is loaded.
+- [ ] **Affix tier that cannot exist on the item level is reduced** to the best available tier (not removed), the value is clipped to tier limits; tier "worst" (if data has fewer tiers) → worst tier. Only unknown affixes, affixes not for this slot, group duplicates, and excess prefix/suffix rarity limits are removed. The item survives data changes intact.
+- [ ] **Hero or skill XP exceeding level threshold** proceeds through normal level-up (as after killing an enemy): if the XP curve becomes cheaper, accumulated XP is converted into level and does not disappear.
+- [ ] **Affix that violates only base defense requirement** (e.g. "+ES" on purely armor-breaking boots) **is not removed** upon loading: this removal rule was added later; old items legitimately had such affixes. Only the slot is checked.
+- [ ] **Saves from newer versions** and signed saves this build cannot read open in read-only mode. The game starts with an empty profile and **saves nothing** to protect the save and backup. It also keeps a copy at `arpg.profile.broken.v<version>` that is never overwritten. DESIGN-TBD Show a message asking the player to refresh the page to load a newer save.
+- [ ] **Item equipped as "impossible"** (wrong slot, weapon of another class, second copy of the same unique, unknown slot) is removed as loot: into the hidden stash → unique/legendary items go to "mail" → otherwise it is broken into fragments. **We do not check the item level requirement upon loading** (a soft rule, may change with balance adjustments).
+- [ ] **Modifier no longer present in data** is broken into fragments according to its tier (3 / 5 / 10, from data); tier outside bounds is treated as the highest. Tab over 30 — newly added, uninserted modifiers are broken. Duplicate modifier (same ID) — a copy, does not produce fragments.
+- [ ] **ID counters** (`nextItemId`, `nextCharacterId`) are incremented upon loading above all previously used IDs — to ensure no duplicate ID is ever issued.
+- [ ] **Unknown fields are preserved** (for future use); items with a base no longer present in data remain as-is (do not provide any benefits, can be broken down). Currency — only finite and ≥ 0; unknown currencies are preserved.
 
-## Пакет 4 — еліти
-- [x] **Швидкий:** ×1.3 рух, атака, кулдауни здібностей; **замахи (попередження) не скорочуються** — щоб лишались читабельними.
-- [x] **Підпал героя** під час перекату (невразливість) догорає, але **не завдає урону**.
-- [x] **Вибух «Вибухового»** — **вогняний** урон (захист — опір вогню), радіус 90, 1 с.
-- [x] Ваги модифікаторів рівні (по 25%), усі з карти 1.
-- [x] Назва «Товстий» німецькою — «Massig».
-- [x] Підпал героя **переходить у наступну кімнату** (як і бафи); зони й снаряди очищаються.
+## Package 4 — elites
+- [x] **Fast:** ×1.3 movement, attack, skill cooldowns; **melee attacks (warnings) are not shortened** — to remain readable.
+- [x] **Hero's burn** during a transition (invulnerability) continues burning, but **does not deal damage**.
+- [x] **Explosion "Explosive"** — **fire damage** (defense — fire resistance), radius 90, 1 second.
+- [x] Weight modifiers level equal (by 25%), all from map 1.
+- [x] Name "Fat" in German — "Massig".
+- [x] Hero's burn **transfers to the next room** (as with buffs); zones and projectiles are cleared.
 
-## План ночі
-1. Пакет 4 — еліти: вигляд, рев'ю, браузер, злиття (v0.3.4).
-2. Пакет 6 — 10 унікальних + 3 легендарні (рішення в `items.md` 2026-10-25): «особливі ефекти» в ядрі, дані, підказки, вигляд у скрині; злиття.
-3. Пакет 5 — зілля життя (`combat.md`).
-4. Беклог 0.4 з готовими рішеннями (сейв: перевірка, підпис, осколки за зниклі модифікатори; Кривава Зіниця; Мінне поле; «Невразливий» vs банер фази).
+## Night Plan
+1. Package 4 — elite: appearance, review, browser, merging (v0.3.4).
+2. Package 6 — 10 unique + 3 legendary (decision in `items.md` 2026-10-25): "special effects" in core, data, hints, appearance in screen; merging.
+3. Package 5 — life potion (`combat.md`).
+4. Backlog 0.4 with ready solutions (save: check, signature, shards for vanished modifiers; Crimson Zinica; Minefield; "Invulnerable" vs phase banner).
 
-## Пакет 6 — унікальні й легендарні
-Розбито на 5 частин, кожна зливається окремо: 6a модель + випадіння + Вінець, Розщеплювач, Серце Зими, Жнець; 6b решта 6 унікальних; 6c Корона; 6d Годинник; 6e Око Безодні.
-- [x] **Джерело легендарних:** `endgame.md` казав «лише з ключів +10», рішення 2026-10-25 — з боса з карти 30. Беру нове: 1/500 за вбитого боса, **додатковий** предмет у скрині.
-- [x] **Бос і унікальні:** один предмет зі скрині боса має ×3 шанс бути унікальним; бонус за швидкість на шанс уніка не впливає. Базово унік — 1% предметів у скрині.
-- [x] ~~Унікальна зброя падає будь-якому класу~~ → **лише своєму класу** (дизайнер 2026-10-26).
-- [x] **Той самий унік двічі** (два однакові персні) вдягнути не можна.
-- [x] **Жнець Курганів:** «мана» = ресурс класу (Лють воїна); база — меч (сокири в грі немає).
-- [x] **Чоботи Тіні:** крит чекає наступної атаки без ліміту часу; діє на всі влучання цієї атаки.
-- [x] **Перстень Розлому:** вибух — базовий урон з даних, посилюється модифікаторами заклинань; 15% поточного життя ніколи не вбиває.
-- [x] **Серце Зими:** калюжа 3-го рівня вогняної кулі теж стає крижаною.
-- [x] **Годинник:** виживаєш з 1 життям, підпал гасне; таймер карти йде; герой діє під час зупинки; готовий на старті забігу, кулдаун у межах забігу.
-- [x] **Корона:** душі з 0 на кожному забігу (тобто −30% урону на старті); рахується будь-яка смерть, крім міньйонів; луна — лише для атакувальних скілів (не рух / баф).
-- [x] **Око Безодні:** ~~скелети-союзники невразливі й не є цілями~~ → **вороги їх б'ють** (дизайнер 2026-10-26), живуть 8 с; боси не повстають; урон — як у скелета-воїна × ріст карти; вбивство скелетом дає 10% ресурсу; для всіх класів власне відновлення ресурсу (реген, за удари) вимкнене, спад Люті лишається.
-- [x] Кривава Зіниця — лікування не частіше 0,2 с; Рукавиці + Мінне поле — спільний ліміт 3 пастки (закриває 2 рядки беклогу).
-- [x] Назви й тексти уніків en/de/pl — переклад агента.
-- [x] **Серце Зими (6a):** у вогняної кулі калюжі немає (її 3-й рівень — розщеплення на 3 кульки); крижаними стають куля, вибух і кульки. Ядро перетворює й урон зони скіла, тож якщо калюжа колись з'явиться (підтримка тощо), вона теж буде крижаною. Сповільнення 30% на 2 с (слабше за Крижану нову: 40% / 2,5 с).
-- [x] **Стати уніків (6a):** унік зберігає захист, вбудований стат і шкоду своєї бази; уніки-зброя стоять на базах 1-го рівня, тому їхній рядок доданого урону трохи сильніший за афікс (2–4 … 16–22). Числа — PROPOSAL до балансу.
-- [x] **Розщеплювач:** «на 25% менше урону» діє на весь урон героя (не лише на болти).
-- [x] **Жнець Курганів:** ресурс за кожну ціль дає сам Рублячий удар (і його луна); ланцюгова блискавка з підтримки — ні.
-- [x] **Повна схованка:** легендарний предмет кладеться першим; ~~якщо місця немає — розбирається~~ → **унікальні й легендарні не розбираються**, чекають у переповненні (дизайнер 2026-10-26).
-- [x] **Клятва Залізного Серця (6b):** «50% ефективності» = стихійний удар (після опору) зменшується так, ніби броні вдвічі менше (та сама формула, що й для фізичного). Ціна −20% швидкості руху — «на 20% менше» (more). Стати: % броні, + броня, + життя.
-- [x] **Кривава Зіниця (6b):** 2% від максимального життя (під Кришталевим панциром — від ЕЩ); відлік 0,2 с починається з кожного криту, що спрацював, навіть при повному житті. Ціна −15% максимального життя — «на 15% менше» (more). Стати: шанс криту, множник криту, + життя.
-- [x] **Ріг Предків (6b):** «довкола» = радіус 180 (Крижана нова — 150); клич лише оглушає, урону не завдає; −50% кулдауну складається з іншими змінами кулдауну (12 → 6 с). Ціна −10% життя — «на 10% менше» (more). Стати: + життя, % урону атак, відновлення кулдаунів.
-- [x] **Рукавиці Безумця (6b):** віяло 40°, пастки на тій самій відстані кидка; «кулдаун ×2» зроблено як +100% до кулдауну (складається з іншими змінами, а не множиться); один заряд «Мінного поля» = 3 пастки. Стати: % урону по області, шанс криту, + життя.
-- [x] **Чоботи Тіні (6b):** «атака» = скіл з тегом атаки (базова атака, Віяло стріл); пастка й перекат крит не витрачають; луна атаки (підтримка) гарантованого криту не має; контратака не витрачає. Стати: швидкість руху, множник криту, + життя.
-- [x] **Перстень Розлому (6b):** вибух — 10–18 урону блискавкою, радіус 100, шанс криту 5%; рахується як заклинання + область. Час касту телепорту (0,25 с) і вартість мани лишаються. Ціна знімається з життя, не з ЕЩ. Стати: % урону заклинань, швидкість касту, + ЕЩ.
-- [x] **Уніки й Кришталевий панцир (6b):** ціна «менше життя» (Кривава Зіниця −15%, Ріг Предків −10%) під панциром зменшує й ту частину ЕЩ, що походить з базового життя — інакше ціна була б безкоштовною. Ціна Персня Розлому (15%) знімається з поточного ЕЩ (життя лишається 1). Сумарна ціна життям за скіл обмежена 90% (якщо колись буде кілька джерел) — останнє очко не забирається ніколи.
-- [x] **Два однакові персні (6b):** якщо такий самий унік уже вдягнений, новий автоматично стає на його місце (обмін), а не показує помилку.
-- [x] **Корона Пожирача (6c):** душу дає будь-яка смерть моба (удар, підпал, вибух, калюжа), окрім міньйонів; понад 30 душі не накопичуються. Луна — для скілів з уроном, крім руху (ривок, перекат, телепорт) і «на себе» (клич); **базова атака теж рахується**, пастка теж. Луна через 0,25 с (як у підтримки «Луна»); душі обнуляються, **коли луна спрацювала**, тож і удар, і луна б'ють без штрафу −30%; вбивства самої луни вже рахуються в нові душі, а вбивства між ударом і луною (0,25 с) душ не дають. Якщо на скілі є підтримка «Луна», гарантована луна корони замінює її шанс (дві луни не буде). Луна, що чекала при переході в іншу кімнату, зникає, душі лишаються (наступний скіл знову отримає луну).
-- [x] **Стати Корони (6c):** шолом (броня + ЕЩ), три рядки сильніші за уніки (T1): +41–50% урону, +61–75 життя, +63–75% шансу криту. PROPOSAL до балансу. Вага 100 — поки єдиний легендарний.
-- [x] **Годинник Останньої Миті (6d):** смерть = коли життя (разом з ЕЩ) падає до 0; рятунок лишає 1 життя, ЕЩ лишається порожнім (під Кришталевим панциром — так само: 1 життя, 0 ЕЩ). Смертельний удар, що врятував, не має наслідків (не підпалює, не дає ресурсу, без контратаки). Під час зупинки вороги застигають повністю: рух, атаки, касти, таймери здібностей і фаз боса, а також статуси й підпал/кровотеча **на ворогах** (догорять після зупинки); снаряди й зони ворогів висять, нові хвилі й поява боса чекають. Якщо зупинка почалася посеред кроку, решта ворогів у цьому кроці вже не б'є (два смертельні удари одночасно не вбивають). Кімнату можна зачистити й пройти двері під час зупинки. Кулдаун 90 с — не скорочується «відновленням кулдаунів». Стати: + життя, % урону, % відновлення кулдаунів (на рівні Корони, PROPOSAL); база — бурштиновий амулет, поріг рівня 15 як у Корони; вага 100 — рівна з Короною.
+## Package 6 — unique and legendary
+Split into 5 parts, each merged separately: 6a model + drop + Crown, Splitter, Heart of Winter, Trapper; 6b rest 6 unique; 6c Crown; 6d Clock; 6e Eye of Eternity.
+- [x] **Legendary source:** `endgame.md` said "only with keys +10", decision 2026-10-25 — from boss on map 30. Taking new: 1/500 after killing a boss, **additional** item in screen.
+- [x] **Boss and unique:** one item from boss screen has ×3 chance to be unique; speed bonus does not affect unique chance. Base unique rate — 1% of items in screen.
+- [x] ~~Unique weapon drops to any class~~ → **only to its own class** (designer 2026-10-26).
+- [x] **Same unique twice** (two identical pieces) cannot be worn simultaneously.
+- [x] **Trapper of Kurgans:** "mana" = class resource (Warrior); base — sword (sokuri does not exist in game).
+- [x] **Tin Boots:** crit checks next attack without time limit; applies to all hits of this attack.
+- [x] **Ring of Shattering:** explosion — base damage from data, boosted by spell modifiers; 15% of current life is never lethal.
+- [x] **Heart of Winter:** Frost 3-tier fire pool becomes icy.
+- [x] **Clock:** Survives with 1 life; fire dies; map timer runs; hero acts during pause; ready for run start; cooldowns within run.
+- [x] **Crown:** Souls reset to 0 on every run (i.e. −30% damage at start); counts any death except minions; echo — only for offensive skills (not movement / buff).
+- [x] **Eye of the Void:** ~~Skeleton allies are invulnerable and not targets~~ → **enemies hit them** (designer 2026-10-26), live for 8s; bosses don't spawn; damage — as in skeleton warrior × map growth; killing a skeleton grants 10% resource; for all classes, own resource regeneration (regen, per hit) is disabled; Rage's decay remains.
+- [x] Bloody Wound — healing doesn't occur more than 0.2s; Gloves + Mine Field — shared pool limit of 3 shots (closes 2 back rows).
+- [x] Names and texts of unique items en/de/pl — translated by agent.
+- [x] **Heart of Winter (6a):** Fire pool in fire pool has no presence (its 3rd tier splits into 3 pellets); pellets, blast, and the pellet become icy. Core transforms zone damage of skill, so if pool ever appears (support etc.), it will also be icy. 30% slowdown for 2s (weaker than New Icy: 40% / 2.5s).
+- [x] **Stats of unique items (6a):** Unique keeps protection, built-in stat and damage of its base; unique gear stands on 1st-level bases, so its added damage line is slightly stronger than affix (2–4 … 16–22). Numbers — PROPOSAL for balance.
+- [x] **Splitter:** "25% less damage" applies to all hero damage (not just bolts).
+- [x] **Kurgan Trapper:** Resource granted per target by the Iron Strike (and its echo); chain lightning from support — no.
+- [x] **Complete wilderness:** a legendary item is placed first; ~~if space is unavailable — it is broken~~ → **unique and legendary items are not broken**, they wait in overflow (designer 2026-10-26).
+- [x] **Oath of Iron Heart (6b):** "50% effectiveness" = elemental strike (after resistance) is reduced as if armor were halved (same formula as physical damage). Cost —20% movement speed — "20% less" (more). Stats: % armor, + armor, + life.
+- [x] **Bloody Eye (6b):** 2% of maximum life (under Crystal Shell — from ES); a 0.2s countdown starts with every critical hit, even when life is full. Cost —15% maximum life — "15% less" (more). Stats: critical hit chance, critical multiplier, + life.
+- [x] **Rug of Ancestors (6b):** "around" = radius 180 (Crystal New — 150); the shout only silences, does not deal damage; -50% cooldown is composed of other cooldown changes (12 → 6 s). Cost —10% life — "10% less" (more). Stats: + life, % damage of attack, cooldown recovery.
+- [x] **Madman's Gloves (6b):** fan 40°, darts at the same distance of throw; "cooldown ×2" is implemented as +100% to cooldown (composed of other changes, not multiplied); one charge of "Mine Field" = 3 darts. Stats: % damage over area, critical hit chance, + life.
+- [x] **Shadow Boots (6b):** "attack" = skill with attack tag (basic attack, Fan Arrow); darts and critical roll do not consume; guaranteed critical hit (support) does not exist; counterattack does not consume. Stats: movement speed, critical multiplier, + life.
+- [x] **Shattered Ring (6b):** lightning burst — 10–18 damage, radius 100, 5% crit chance; counts as a spell + area effect. Teleport cast time (0.25 s) and mana cost remain unchanged. Cost is deducted from life, not ES. Stats: % spell damage, cast speed, + ES.
+- [x] **Unique and Crystal Armor (6b):** "Less life" cost (Bloodstained Zinica −15%, Rigg of Ancestors −10%) under armor reduces the portion of ES derived from base life — otherwise the cost would be free. The cost of Shattered Ring (15%) is deducted from current ES (life remains at 1). Total life cost per skill is capped at 90% (if multiple sources exist) — the last point is never taken.
+- [x] **Two identical rings (6b):** if the same unique is already equipped, the new one automatically replaces it (swap), rather than showing an error.
+- [x] **Crown of the Devourer (6c):** grants soul upon any mob death (hit, burn, explosion, mud), except minions; more than 30 souls are not accumulated. Luna — for skills with damage, except movement (dash, roll, teleport) and "on self" (summon); **basic attack also counts**, trap too. Luna triggers after 0.25 s (like "Luna" support); souls reset **when Luna activates**, so both hit and Luna deal damage without −30% penalty. Self-kills are already counted in new souls, and kills between hit and Luna (0.25 s) do not grant souls. If a skill has "Luna" support, the Crown's guaranteed Luna replaces its chance (no double Luna). Luna that was waiting upon entering a new room disappears, souls remain (next skill regains Luna).
+- [x] **Crown Stats (6c):** shield (armor + ES), three tiers stronger than unique (T1): +41–50% damage, +61–75 life, +63–75% crit chance. PROPOSAL for balance. Weight 100 — currently the only legendary.
+- [x] **The Clock of the Last Moment (6d):** death = when life (together with ES) drops to 0; rescue leaves 1 life, ES becomes empty (under Crystal Armor — same: 1 life, 0 ES). The fatal strike that saved the player has no consequences (does not ignite, does not grant resources, no counterattacks). During pause, enemies completely freeze: movement, attacks, casting, skill timers and boss phases, as well as statuses and burning/bleeding effects **on enemies** (burn out after pause); enemy projectiles and zones hang, new waves and boss spawn are pending. If pause starts mid-step, the remaining enemies in that step will not attack (two fatal strikes cannot kill simultaneously). The room can be cleared and doors passed during pause. Cooldown: 90 s — does not shorten upon "cooldown recovery". Stats: + life, % damage, % cooldown recovery (at Crown level, PROPOSAL); base — pyrite amulet, level threshold 15 as in Crown; weight 100 — equal to Crown.
 
-- [x] **Повідомлення про сейв (дизайнер 2026-10-26):** показувати лише коли сейв з новішої версії відкрито старою грою («оновіть сторінку»); відкат після підробки — мовчки.
+- [x] **Save notification (designer 2026-10-26):** show only when a save from a newer version is opened in an older game ("refresh page"); rollback after tampering — silently.

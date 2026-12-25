@@ -1,20 +1,20 @@
-# Перші кроки
+# First Steps
 
-**Статус:** draft
+**Status:** draft
 
-## Мета
-Провести нового гравця від створення героя до наступного забігу.
+## Goal
+Guide a new player from creating a character to the next run.
 
-## Правила
-Навчання автоматично відкривається для профілю без героїв, якщо етап ще не записано в налаштуваннях. Кнопка «?» у таборі повторює навчання з поточним героєм. Пропуск і завершення зберігаються для всіх героїв у цих налаштуваннях.
+## Rules
+Training automatically opens for a profile without heroes if the stage is not yet recorded in settings. The "?" button in the camp repeats training with the current hero. Skipping and completing are saved for all heroes in these settings.
 
-## Контент
-- У таборі пояснюємо вибір класу та ціль забігу.
-- До першого руху симуляція чекає. Далі підсвічуємо базову атаку, перше вміння й маневр. Воїну нагадуємо про набір люті. Після зачистки скеровуємо до дверей.
-- Після повернення пропонуємо відкрити інвентар, потім дерево за наявності очок. Завершуємо поясненням повторного проходження мап.
+## Content
+- In the camp, we explain class selection and the target run.
+- Before the first move, simulation waits. Then, we highlight the basic attack, first skill, and maneuver. For warriors, we remind about the rage build. After clearing, we direct the player to the doors.
+- After returning, we suggest opening the inventory, then the tree if vision points are available. We conclude with a note about repeating the map.
 
-## Крайні випадки
-Забіг звичайний, діють усі правила нагород і поразки. Вихід із першої кімнати завершує бойові підказки. Загибель або дострокове завершення також веде до пояснення нагород у таборі. Екіпірування й витрата очок добровільні.
+## Edge Cases
+A regular run applies all reward and defeat rules. Exiting the first room ends battle hints. Death or early completion also triggers reward explanations in the camp. Equipment and vision point spending is optional.
 
-## Відкриті питання
-- [ ] Чи потрібен окремий сценарій хвиль для навчання?
+## Open Questions
+- [ ] Do we need a separate wave scenario for training?

@@ -1,12 +1,12 @@
-# Воин после изменения требований экипировки · 24 декабря 2026
+# Warrior after changes to equipment requirements · December 24, 2026
 
-[Результаты серий](../simulations/warrior-runs.csv) · [Симулятор](../../tools/sim/warrior.sim.ts) · [Поведение бота](../../tools/sim/mapPolicy.ts) · [Первый аудит](balance-audit.md)
+[Simulation results](../simulations/warrior-runs.csv) · [Simulator](../../tools/sim/warrior.sim.ts) · [Bot behavior](../../tools/sim/mapPolicy.ts) · [First audit](balance-audit.md)
 
-## Рекомендация
+## Recommendation
 
-Для первой правки выбран **edge**. Воин получает суммарно **7 здоровья и 5 брони за каждый уровень со второго**, а с 11-го получает **1,5 физического урона за уровень** ко всем действиям с тегом `melee`. Сохранены стартовые 120 здоровья, 60 брони и 1,5 регенерации в секунду. Вариант реализован в игре. Итоги проверки приведены в конце отчёта.
+For the first balance adjustment, the **edge** was chosen. The Warrior gains a total of **7 health and 5 armor per level from level 2 onward**, and from level 11 gains **1.5 physical damage per level** to all actions tagged with `melee`. Starting values of 120 health, 60 armor, and 1.5 health regeneration per second are preserved. The variant is implemented in the game. Results of the check are provided at the end of the report.
 
-| Уровень | Здоровье до → после | Броня до → после | Добавка к физическому урону |
+| Level | Health before → after | Armor before → after | Additional physical damage |
 |---:|---:|---:|---:|
 | 1 | 120 → 120 | 60 → 60 | 0 |
 | 10 | 156 → 183 | 60 → 105 | 0 |
@@ -14,32 +14,32 @@
 | 30 | 236 → 323 | 60 → 205 | 30 |
 | 40 | 276 → 393 | 60 → 255 | 45 |
 
-Значения до экипировки и пассивок. Все получают по 4 здоровья, воин дополнительно получает ещё 3. Урон считается как `1.5 × max(0, уровень − 10)` до преобразования типов и процентных модификаторов. Это также усилит контратаку стража, которая использует базовый удар. На слабом оружии одна и та же прибавка даёт больший относительный прирост. Сильные предметы сохраняют ценность.
+Values before equipment and passives. All characters start with 4 health, and the Warrior additionally gains 3. Damage is calculated as `1.5 × max(0, level − 10)` before type and percentage modifiers. This will also boost the Guardian's counterattack, which uses a base strike. On weak weapons, the same addition provides a larger relative increase. Strong items retain their value.
 
-## Проверка на новых картах и комплектах
+## Check on new maps and sets
 
-Ниже только независимая серия с `start=200`. Для каждого сравнения до и после совпадают карта, персонаж, экипировка и управление. Через дробь показано количество побед и попыток. Время в секундах — медиана победных забегов с предлагаемой правкой.
+Below is only an independent series with `start=200`. For each comparison, the map, character, equipment, and control are identical before and after. The fraction shows the number of wins over attempts. Time in seconds — median win times for the proposed balance change.
 
-| Карта и вещи | Берсерк до → после | Страж до → после | Время берсерка / стража |
+| Map and gear | Berserker before → after | Guardian before → after | Berserker / Guardian time |
 |---|---:|---:|---:|
-| 20, обычный подбор | 7 → 29/32 | 2 → 22/32 | 163,5 / 192,8 |
-| 20, отборные редкие | 30 → 32/32 | 31 → 32/32 | 100,1 / 118,3 |
-| 30, добыча из 12 сундуков | 2 → 20/32 | 3 → 21/32 | 149,1 / 160,7 |
-| 40, добыча из 12 сундуков | 0 → 4/32 | 0 → 3/32 | 168,9 / 188,7 |
-| 40, обычный подбор | 0 → 9/64 | 0 → 10/64 | 148,6 / 176,1 |
-| 40, отборные редкие | 8 → 55/64 | 5 → 56/64 | 126,6 / 136,3 |
+| 20, normal selection | 7 → 29/32 | 2 → 22/32 | 163,5 / 192,8 |
+| 20, elite rare selection | 30 → 32/32 | 31 → 32/32 | 100,1 / 118,3 |
+| 30, loot from 12 chests | 2 → 20/32 | 3 → 21/32 | 149,1 / 160,7 |
+| 40, loot from 12 chests | 0 → 4/32 | 0 → 3/32 | 168,9 / 188,7 |
+| 40, standard selection | 0 → 9/64 | 0 → 10/64 | 148.6 / 176.1 |
+| 40, handpicked rares | 8 → 55/64 | 5 → 56/64 | 126.6 / 136.3 |
 
-**На карте 40 с отборными вещами достигнут ориентир 70–90% побед.** Берсерк выиграл 85,9%, страж 87,5%. При 64 попытках 95%-е интервалы Уилсона составляют примерно 75–92% и 77–94%. Разница в одну победу не позволяет ранжировать ветки. Снайпер выиграл 64/64 за 128,6 с, пиромант 63/64 за 123,0 с. Оба воина в пределах 11% по медиане от каждого из них.
+**On the map with 40 and selected gear, the target of 70–90% win rate was achieved.** Berserker won 85.9%, Guardian 87.5%. With 64 attempts, Wilson's 95% intervals are approximately 75–92% and 77–94%. A one-win difference does not allow ranking of branches. Sniper won 64/64 in 128.6 seconds, pyromancer 63/64 in 123.0 seconds. Both warriors are within 11% of each other's median.
 
-Важнее всего изменилось прохождение комнат. Берсерк добрался до босса 12 → 59 раз, страж 13 → 61. Из 9 поражений берсерка после правки 5 произошли до босса, из 8 поражений стража — 3. Низкое время редких побед в исходной версии нельзя использовать как доказательство замедления. В новом сценарии в расчёт попали и более трудные карты.
+The most significant change was in room progression. Berserker reached the boss 12 → 59 times, Guardian 13 → 61 times. Of 9 losses for Berserker after the adjustment, 5 occurred before the boss; of 8 losses for the Guardian, 3 occurred before the boss. The low win time in the original version cannot be used as evidence of slowing down. In the new scenario, harder maps are also included in the calculation.
 
-**На карте 20 с отборными вещами выполнен ориентир 90–100% побед.** По скорости остался разрыв. Снайпер и пиромант выиграли по 32/32 за 88,2 и 78,2 с. Берсерк медленнее пироманта на 28%, страж медленнее снайпера на 34% и пироманта на 51%. У стража ещё нет контратаки. С обычным подбором у него 7 смертей и 3 тайм-аута. Универсальный бонус всему классу ради этой точки рискует сделать позднюю игру слишком лёгкой.
+**On map 20 with selected gear, the target of 90–100% win rate was achieved.** Speed remains a gap. Sniper and pyromancer each won 32/32 in 88.2 and 78.2 seconds respectively. Berserker is 28% slower than pyromancer, Guardian is 34% slower than sniper and 51% slower than pyromancer. The guardian still lacks counterattacks. With standard gear, he has 7 deaths and 3 time-outs. A universal bonus for all classes to achieve this milestone risks making the late game too easy.
 
-**С обычным подбором карта 40 остаётся узким местом.** У снайпера 20/64 побед и 30 тайм-аутов, у пироманта 16/64 и 7 тайм-аутов. Оба воина проигрывают только из-за смертей. До босса доходят 25/64 и 31/64. У берсерка с обычным подбором медиана начальной брони даже выше, чем с отборными вещами (468 против 396), но здоровья со щитом меньше (806 против 1049). Следующий отдельный тест — влияние оружия, здоровья, сопротивлений и подбора предметов по одному при прочих равных. Не предлагаю менять рост мобов по этим данным.
+**With normal item selection, map 40 remains a bottleneck.** The sniper has 20/64 wins and 30 time-outs, the pyromancer has 16/64 wins and 7 time-outs. Both warriors lose only due to deaths. 25/64 and 31/64 reach the boss. The berserker with normal item selection has a median starting armor even higher than with curated gear (468 vs. 396), but less health with shield (806 vs. 1049). The next separate test — the influence of weapon, health, resistances, and item selection, one at a time, with all else equal. I do not propose changing mob growth based on these data.
 
-## Ранние карты и экипировка
+## Early maps and gear
 
-| Карта | Победы до → после из 32 | Медиана победы до → после, с |
+| Map | Wins to → from of 32 | Median wins to → from, with |
 |---:|---:|---:|
 | 1 | 32 → 32 | 125,8 → 123,6 |
 | 5 | 20 → 19 | 155,5 → 156,7 |
@@ -47,30 +47,30 @@
 | 12 | 30 → 32 | 142,9 → 137,1 |
 | 15 | 24 → 32 | 138,5 → 136,0 |
 
-На ранних картах с обычным подбором время изменилось меньше чем на 5%. На карте 5 до босса дошли 27 → 29 раз. Потеря одной победы при 32 попытках требует повторной проверки. На карте 15 все попытки стали удачными. Стоит проверить вручную, не исчезло ли ощущение опасности. В этой серии после выбора специализации измерялся только берсерк.
+On early maps with normal item selection, time changed by less than 5%. On map 5, 27 → 29 reached the boss. Losing one win out of 32 requires manual verification. On map 15, all attempts became successful. It's worth manually checking whether the sense of danger has disappeared. In this series, after specialization selection, only the berserker was measured.
 
-Чтобы отделить эффект доступности вещей от усиления воина, при одинаковой удаче 0,15 сравнил предметы уровня карты и на два уровня выше. Берсерк без усиления на карте 13 выиграл 24 → 26 из 32, на карте 18 — 17 → 17. Это сравнение наборов при одинаковом бюджете выбора. Оно не измеряет, сколько предметов действительно сменит игрок. После 30-го уровня новые ступени свойств уже не открываются. Исправление требований позволяет надеть трофей, но само по себе не гарантирует достаточную защиту.
+To separate the effect of item availability from warrior enhancement, with the same success rate of 0.15, items at map level and two levels above were compared. The berserker without enhancement won 24 → 26 out of 32 on map 13, and 17 → 17 on map 18. This comparison of item sets under the same selection budget does not measure how many actual items the player changes. After level 30, new property stages no longer open. Meeting requirements allows wearing a trophy, but does not guarantee sufficient protection on its own.
 
-## Почему эти параметры
+## Why these parameters
 
-До правки [рост уровня](../../src/data/progression.ts) давал только здоровье, а [броня](../../src/core/combat/mitigation.ts) хуже поглощает крупные удары. Например, против физического удара на 100 без других модификаторов 60 брони поглотят 10,7%, 255 — 33,8%. На карте 40 множители здоровья и урона врагов уже достигли 52,57 и 10,79. Воин вынужден оставаться рядом с целями. В финальной серии на отборных вещах медиана полученных попаданий составила 129 и 125,5 против 5 у снайпера и 13 у пироманта. Бот хорошо уклоняется на дистанции, поэтому эти числа характеризуют конкретный стиль управления.
+Before the edit, [level progression](../../src/data/progression.ts) granted only health, while [armor](../../src/core/combat/mitigation.ts) poorly absorbed large hits. For example, against a physical attack of 100 without other modifiers, 60 armor absorbs 10.7%, 255 absorbs 33.8%. On map 40, health and enemy damage multipliers have already reached 52.57 and 10.79 respectively. A Warrior is forced to stay close to targets. In the final series on high-tier gear, the median number of hits received was 129 and 125.5 compared to 5 for a sniper and 13 for a pyromancer. The bot avoids attacks effectively at range, so these numbers reflect a specific control style.
 
-1. **Проверка по одному изменению.** На карте 20 с обычным подбором повышение роста брони до 6 дало 10 и 5 побед из 12 против исходных 4 и 0. Рост здоровья до 8 дал 4 и 2. На карте 40 с отборными вещами исходно 2 и 0, броня дала 4 и 4, здоровье вместе с бронёй 7 и 6. Увеличение радиуса «Рассечения» с 95 до 120 дало 2 и 1, при использовании полной дальности — 1 и 1. Постоянное снижение входящего урона на 20% дало 3 и 1, защита после рывка 1 и 1, усиление клича 2 и 1. Дополнительное похищение 5% жизни дало 5 и 3, при этом уже был камень вампиризма. Серии по 12 попыток помогают выбрать направление, точный порядок вариантов по ним ненадёжен.
-2. **Защита без добавки урона.** Рост здоровья 8 и брони 9 дал 20 и 18 побед из 24 на отборных вещах, но время 166,4 и 179,6 с. Вариант с ростом 8 и 6, радиусом 120, защитой рывка и клича дал 23 и 21, время 158,4 и 166,8 с. На обычных вещах оба варианта дали по 0 из 16 у каждой ветки.
-3. **Процентный урон.** Рост 7 и 5 плюс 1% за уровень после десятого дал 56 и 48 побед из 64 на отборных вещах. С дополнительной защитой клича по 60 из 64, выше целевого диапазона. С обычными вещами без защиты клича лишь 2 и 1 из 48, с ней 7 и 4. Нет необходимости одновременно менять несколько активных навыков.
-4. **Фиксированный урон.** При росте 7 и 5 проверил прибавки 1 / 1,5 / 2 на одном наборе из 32 карт 40. С обычными вещами берсерк выиграл 2 / 7 / 8, страж 5 / 7 / 8. С отборными вещами соответственно 29 / 28 / 31 и 26 / 27 / 29. Верхний вариант сильнее целевого диапазона на отборных вещах при малом выигрыше на обычных. Средний вариант прошёл отдельную проверку на новых наборах, приведённую выше.
+1. **Testing one change at a time.** On map 20 with normal gear selection, increasing armor growth to 6 resulted in 10 and 5 wins out of 12, compared to original 4 and 0. Increasing health growth to 8 resulted in 4 and 2. On map 40 with high-tier gear, starting at 2 and 0, armor increased to 4 and 4, health with armor to 7 and 6. Increasing the "Slice" radius from 95 to 120 resulted in 2 and 1, with full range usage resulting in 1 and 1. Constantly reducing incoming damage by 20% resulted in 3 and 1, protection after a dash resulted in 1 and 1, and charge boost resulted in 2 and 1. Additional 5% life steal resulted in 5 and 3, with a vampirism stone already present. Series of 12 attempts help determine direction, but the exact order of options is unreliable.
+2. **Defense without damage boost.** Increasing health by 8 and armor by 9 resulted in 20 and 18 wins out of 24 on high-tier gear, but with times of 166.4 and 179.6 seconds. The variant with health growth of 8 and 6, radius of 120, dash and charge protection resulted in 23 and 21 wins, with times of 158.4 and 166.8 seconds. On normal gear, both variants resulted in 0 wins out of 16 for each branch.
+3. **Damage percentage.** Growth of 7 and 5 plus 1% per level after the tenth level gave 56 and 48 wins out of 64 on elite gear. With additional spear defense, achieved 60 out of 64, above the target range. With regular gear without spear defense, only 2 and 1 out of 48, with defense 7 and 4. There is no need to simultaneously change several active skills.
+4. **Fixed damage.** With growth of 7 and 5, checked increments of 1 / 1.5 / 2 on one set of 32 cards, 40. With regular gear, Berserker won 2 / 7 / 8, Guardian 5 / 7 / 8. With elite gear, respectively 29 / 28 / 31 and 26 / 27 / 29. The upper variant is stronger than the target range on elite gear with a small advantage on regular gear. The middle variant passed a separate check on new sets, provided above.
 
-## Метод и воспроизведение
+## Method and reproduction
 
-В [CSV](../simulations/warrior-runs.csv) 268 серий, 6 880 забегов, включая 1 728 в финальной проверке. Индексы 0 и 20 использованы для разведки, 100 для отбора, 200 для независимой проверки. Начальное число генератора равно `20261224 + 7919 × (start + i)`, где i от 0 до n − 1. Серии с одинаковыми индексами намеренно повторяют условия. Складывать их как независимые наблюдения нельзя. Повторный запуск для проверки воспроизводимости исключён из CSV.
+In [CSV](../simulations/warrior-runs.csv) there are 268 series, 6,880 runs, including 1,728 in the final check. Indices 0 and 20 are used for scouting, 100 for selection, 200 for independent verification. The initial generator number is equal to `20261224 + 7919 × (start + i)`, where i ranges from 0 to n − 1. Series with identical indices deliberately repeat conditions. They cannot be summed as independent observations. Repeated runs for verification reproducibility are excluded from CSV.
 
-- Реальный цикл карты с шагом 1/60 с. Уровень героя на старте равен уровню карты, опыт нулевой. Между забегами нет переноса добычи и опыта. В симуляторе здоровье и броня обновляются при повышении уровня внутри забега, добавка к урону рассчитана по стартовому уровню. На 40-м уровне расхождений по этой причине нет.
-- Навыки I / II / III с уровней 1 / 6 / 10. С уровня 8 к первому навыку подключены pure_power и vampirism II. Берсерк (bz) выбирает entry, key, a1, a2, c1, страж (gd) — entry, key, a1, a2, b1. Узлы доступны последовательно на 6, 14, 22, 30, 40. Страж с 30-го уровня контратакует. Маршрут специализации отличается от первого аудита. Контрольные классы — снайпер (sn) и пиромант (py).
-- Воин идёт к ближайшей цели, использует рывок на расстоянии 100–235 при отсутствии распознанной опасности, атакует с дистанции базового удара. В reach и full учитывает дальность «Рассечения» при достаточной ярости. Бот избегает отдельных опасных зон, веера и новы, проверяет зелье раз в секунду при запасе ниже 62%. Это моделирование поведения, статистики игроков нет.
-- standard — лучший из шести пригодных предметов на слот, уровень карты +2, удача 0,15. На уровне 5 выбор из трёх, на первом предметов нет. old — уровень карты при той же удаче. fast — уровень карты +3 при удаче 0,30. rare — лучший из 25 гарантированно редких на слот, уровень карты +3. Это искусственная верхняя планка вложений. chest — общий набор из 12 наград за условные быстрые победы через [игровой генератор](../../src/core/run/rewards.ts), без гарантии заполнения слотов. Такой набор не моделирует путь к первой победе. Везде исключены уникальные и легендарные вещи, крафт не применялся. Оценка предмета приближённая, не оптимизирует теги урона, критические удары и сочетания сопротивлений.
-- `base` — текущие игровые значения. `swing` и `tempo` — процентная прибавка без защиты клича и с ней. `flat`, `edge`, `blade` — фиксированные прибавки 1 / 1,5 / 2. Остальные сочетания заданы в таблице `trials` симулятора. `boss` — число выходов к боссу, `death` и `timeout` — причины поражения. `winSeconds` и `bossSeconds` учитывают только победы. Остальные показатели — медианы по всем забегам. `pool` и `armour` измеряются до боя, `pool` включает щит. `cleaveTargets` — попадания на применение, при отсутствии применений записан ноль.
+- Real map cycle with step 1/60 s. The character level at the start equals the map level, experience is zero. There is no experience or loot carryover between runs. In the simulator, health and armor are updated upon level-up within a run, damage bonus is calculated based on the starting level. As a result, there is no discrepancy at level 40.
+- Skills I / II / III at levels 1 / 6 / 10. Starting from level 8, the first skill gains pure_power and vampirism II. Berserker (bz) selects entry, key, a1, a2, c1; Guardian (gd) — entry, key, a1, a2, b1. Keystones are available sequentially at levels 6, 14, 22, 30, 40. Guardian starts countering attacks at level 30. Specialization route differs from the first audit. Control classes — sniper (sn) and pyromancer (py).
+- Warrior moves toward the nearest target, uses a run over a distance of 100–235 when no recognized danger is detected, and attacks at base reach distance. In reach and full, it considers the "Cleave" range when intensity is sufficient. The bot avoids isolated dangerous zones, sectors, and new areas, checks potions once per second when health drops below 62%. This is behavior modeling; player statistics are not included.
+- standard — the best of six available items on a slot, map level +2, luck 0.15. At level 5, choice is among three, with no first item. old — map level with the same luck. fast — map level +3 with luck 0.30. rare — the best of 25 guaranteed rare items on a slot, map level +3. This is an artificial upper investment cap. chest — a total set of 12 rewards from conditional quick victories via [game generator](../../src/core/run/rewards.ts), without guarantee of slot filling. This set does not model the path to the first victory. Unique and legendary items are excluded, crafting has not been applied. Item evaluation is approximate and does not optimize damage, critical hits, or resistance combinations.
+- `base` — current game values. `swing` and `tempo` — percentage increases without and with defense. `flat`, `edge`, `blade` — fixed increases 1 / 1.5 / 2. Other combinations are defined in the `trials` simulator table. `boss` — number of boss encounters, `death` and `timeout` — reasons for defeat. `winSeconds` and `bossSeconds` count only wins. Other metrics are medians across all runs. `pool` and `armour` are measured before battle, `pool` includes the shield. `cleaveTargets` — hits on apply, zero if no applies are present.
 
-Для повторения сравнения на карте 40 из корня проекта в PowerShell выполнить
+To repeat the map comparison on map 40 from the project root in PowerShell execute
 
 ~~~powershell
 $env:W_LEVELS = '40'
@@ -82,10 +82,10 @@ $env:W_START = '200'
 node node_modules/vitest/vitest.mjs run --config tools/sim/vitest.config.ts tools/sim/warrior.sim.ts --disable-console-intercept
 ~~~
 
-Для других строк подставить map, gear, spec, trial, n и start из CSV. Проверены TypeScript, ESLint по файлам симуляции и 936 тестов игры. Повторный запуск стража с редкими вещами на карте 40 совпал по всем полям. Восемь строк mobility после выделения общей логики бота совпали с первым аудитом.
+For other rows substitute map, gear, spec, trial, n and start from CSV. Checked TypeScript, ESLint for simulation files and 936 game tests. Repeated guardian run with rare items on map 40 matched across all fields. Eight mobility lines after extracting bot's common logic matched the first audit.
 
-## Проверка после внедрения
+## Check after implementation
 
-[Классовые бонусы](../../src/data/progression.ts) рассчитываются по сохранённому уровню при создании мира, повышении уровня, смене экипировки и в инвентаре. Сохранения не требуют миграции. [Тесты](../../src/core/world/warriorGrowth.test.ts) проверяют порог 10 → 11, уровни 1, 20 и 40, отсутствие повторного начисления при смене вещей и сохранение прежних характеристик остальных классов.
+[Class bonuses](../../src/data/progression.ts) are calculated based on saved level at world creation, level up, gear change, and in inventory. Saves do not require migration. [Tests](../../src/core/world/warriorGrowth.test.ts) check the 10 → 11 threshold, levels 1, 20, and 40, absence of double counting on gear change, and preservation of other classes' previous stats.
 
-В симуляторе для проверки игры задайте `$env:W_TRIALS = 'live'`. Режимы base и edge воспроизводят исторические варианты без наложения новых бонусов. В 25 контрольных сериях с 1 056 забегами при start=200 число побед совпало с edge для воина и с base для снайпера и пироманта. Результаты на карте 40 с редкими вещами — 55/64 и 56/64 у воина, 64/64 у снайпера и 63/64 у пироманта. Ручная проверка игрового процесса остаётся отдельным этапом.
+In the game simulation for testing, set `$env:W_TRIALS = 'live'`. The base and edge modes reproduce historical variants without applying new bonuses. In 25 control series with 1,056 runs starting at start=200, the number of victories matched the edge mode for the Warrior and the base mode for the Sniper and Pyromancer. Results on map 40 with rare items — 55/64 and 56/64 for the Warrior, 64/64 for the Sniper, and 63/64 for the Pyromancer. Manual verification of the game process remains a separate step.

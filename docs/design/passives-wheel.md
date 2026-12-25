@@ -1,87 +1,87 @@
-# Колесо пасивок: конкретна розкладка
+# Passive Wheel: Specific Layout
 
-**Статус:** approved (2026-10-22). Ключові №5–6 обрано (Кровопивець, Скляна гармата) — потрібно додати їх у колесо з числами. → Додано (числа PROPOSAL).
-**Етап:** M3 (версія 0.3)
-**Основа:** `passives.md` (правила й затверджені ключові вузли). Тут лише конкретні вузли, числа й зв'язки.
+**Status:** approved (2026-10-22). Key nodes №5–6 selected (Bloodsucker, Glass Cannon) — need to add them to the wheel with numbers. → Added (numbers PROPOSAL).
+**Stage:** M3 (version 0.3)
+**Base:** `passives.md` (rules and approved key nodes). Here only specific nodes, numbers, and connections.
 
-## Коротко
-- **Колесо: 63 вузли** (48 малих, 9 значних, 6 ключових) + 3 стартові точки (безкоштовні, без бонусу).
-- **Вартість:** малий 1, значний 2, ключовий 3. **Повна вартість колеса: 84 очки.** 39 очок на 40 рівні ≈ **46% вартості**, ~30 з 63 вузлів.
-- **Що дає 39 очок:** уся зона свого класу (13) + обидві сусідні гібридні зони (по 7) + 1–2 ключові з частиною внутрішнього кільця. Приклади нижче.
-- **Перший ключовий вузол** досяжний за 7–10 очок, тобто на рівнях 8–11 (поки ще діє безкоштовне скидання до 10 рівня).
-- **Спеціалізації:** 6 гілок по 7 вузлів, кожен вузол коштує 1 очко спеціалізації. 5 очок → вхід (рівень 6), ключовий (рівень 14), далі 3 з 5 вузлів, що лишилися.
-- **Малі вузли використовують лише наявні стати ядра** (`src/core/stats/types.ts`), тож колесо (без ключових) можна реалізувати без нових механік.
+## Summary
+- **Wheel: 63 nodes** (48 minor, 9 notable, 6 key) + 3 starting points (free, no bonus).
+- **Cost:** minor = 1, notable = 2, key = 3. **Total wheel cost: 84 points.** 39 points at level 40 ≈ **46% of cost**, ~30 out of 63 nodes.
+- **What gives 39 points:** entire class zone (13) + both adjacent hybrid zones (7 each) + 1–2 key nodes with part of the inner ring. Examples below.
+- **First key node** reachable at 7–10 points, i.e. at levels 8–11 (free reset still active until level 10).
+- **Specializations:** 6 branches of 7 nodes each, each node costs 1 specialization point. 5 points → entry (level 6), key (level 14), then 3 of the remaining 5 nodes.
+- **Minor nodes use only core stats** (`src/core/stats/types.ts`), so the wheel (without key nodes) can be implemented without new mechanics.
 
-## Еталон сили (з чим порівнюємо)
-Афікси предметів (`src/data/items.ts`), тир T1 → T5:
+## Strength Benchmark (what to compare against)
+Item affixes (`src/data/items.ts`), tier T1 → T5:
 
-| Афікс | T1 | T5 |
+| Affix | T1 | T5 |
 |---|---|---|
-| % урону атак / заклинань | 10–15% | 45–55% |
-| % життя | 4–6% | 16–18% |
-| % ЕЩ / % броні | 10–15% | 39–46% |
-| опір стихії | 6–11% | 30–36% |
-| % шансу криту | 10–19% | 50–60% |
-| + множник криту | +0.10 | +0.30–0.35 |
-| швидкість атаки / касту | 5–7% | 17–20% |
-| швидкість руху | 5–8% | 21–25% |
+| % damage to attack / spell | 10–15% | 45–55% |
+| % life | 4–6% | 16–18% |
+| % ES / % armor | 10–15% | 39–46% |
+| element resistance | 6–11% | 30–36% |
+| % crit chance | 10–19% | 50–60% |
+| + crit multiplier | +0.10 | +0.30–0.35 |
+| attack / cast speed | 5–7% | 17–20% |
+| movement speed | 5–8% | 21–25% |
 
-**Малий вузол ≈ половина T1-афікса.** Усе колесо (39 очок) дає приблизно стільки урону, скільки 2 афікси T5 (див. «Перевірка чисел»).
+**Minor node ≈ half of a T1 affix.** The entire wheel (39 points) provides roughly the same damage as 2 T5 affixes (see "Number Verification").
 
-## Стандартні значення малих вузлів
-| Стат | Значення | Стат ядра |
+## Standard values of minor nodes
+| Stat | Value | Core stat |
 |---|---|---|
-| урон за тегом (ближній бій, снаряди, заклинання, область, атаки, фізичний, вогонь, холод, блискавка) | +8% | `damage` increased + tag |
-| урон без тегу | +5% | `damage` increased |
-| життя | +4% | `life` increased |
-| ЕЩ | +8% | `energyShield` increased |
-| броня | +10% | `armour` increased |
-| опір усім стихіям | +5% | 3 × `*Resistance` flat |
-| шанс криту | +12% | `critChance` increased |
-| множник криту | +0.08 | `critMultiplier` flat |
-| швидкість атаки / касту | +4% | `attackSpeed` / `castSpeed` increased |
-| швидкість руху | +3% | `movementSpeed` increased |
-| відновлення кулдаунів | +4% | `cooldownRecovery` increased |
-| ресурс (лють / енергія / мана) | +10 | `resource` flat |
-| реген життя | +0.6/с | `lifeRegen` flat |
-| реген ресурсу | +1/с | `resourceRegen` flat |
+| damage per tag (melee, projectiles, spells, area, attacks, physical, fire, cold, lightning) | +8% | `damage` increased + tag |
+| damage without tag | +5% | `damage` increased |
+| life | +4% | `life` increased |
+| ES | +8% | `energyShield` increased |
+| armor | +10% | `armour` increased |
+| resistance to all elements | +5% | 3 × `*Resistance` flat |
+| crit chance | +12% | `critChance` increased |
+| crit multiplier | +0.08 | `critMultiplier` flat |
+| attack / cast speed | +4% | `attackSpeed` / `castSpeed` increased |
+| movement speed | +3% | `movementSpeed` increased |
+| cooldown recovery | +4% | `cooldownRecovery` increased |
+| resource (luster / energy / mana) | +10 | `resource` flat |
+| life regeneration | +0.6/s | `lifeRegen` flat |
+| resource regeneration | +1/s | `resourceRegen` flat |
 
-## Схема колеса
+## Wheel schema
 
-Кути: Воїн 90° (вгорі), Рейнджер 330° (праворуч унизу), Маг 210° (ліворуч унизу). Гібридні зони між ними: Воїн+Рейнджер 30°, Рейнджер+Маг 270°, Маг+Воїн 150°. Спеціалізації ростуть **назовні** від старту, центр — внутрішнє кільце з ключовими вузлами.
+Angles: Warrior 90° (top), Ranger 330° (bottom right), Mage 210° (bottom left). Hybrid zones between them: Warrior+Ranger 30°, Ranger+Mage 270°, Mage+Warrior 150°. Specializations grow **outward** from the start, the center is the inner ring with key nodes.
 
 ```
-                       Берсерк          Страж
+                       Berserker          Guardian
                            \             /
-                          ( СТАРТ ВОЇНА )
+                          ( START WARRIOR )
                      _____/      |      \_____
-                    /          спиця          \
-         МАГ+ВОЇН (mw)       w_a1..a3       ВОЇН+РЕЙНДЖЕР (wr)
+                    /          spoke          \
+         MAGE+WARRIOR (mw)       w_a1..a3       WARRIOR+RANGER (wr)
                \                 |                 /
                 \             [i_w]               /
                  [i_mw]--------------------[i_wr]
-            {Кров замість  /                \  {Точна рука}
-               мани}      /     ЦЕНТР        \
-                     [i_m]                    [i_r]--{Швидкі ноги}
+            {Blood for  /                \  {Steady Hand}
+               mana}      /     CENTER        \
+                     [i_m]                    [i_r]--{Swift Feet}
                           \                  /
                            [i_rm]-----------
-                         {Кришталевий панцир}
+                         {Crystal Shell}
                 /                 |                   \
-       ( СТАРТ МАГА ) ------ РЕЙНДЖЕР+МАГ (rm) ------ ( СТАРТ РЕЙНДЖЕРА )
+       ( START MAGE ) ------ RANGER+MAGE (rm) ------ ( START RANGER )
           /       \                                        /       \
-    Піромант   Кріомант                              Снайпер     Трапер
+    Pyromancer   Cryomancer                              Sniper     Trapper
 
-   [ ] вузол внутрішнього кільця     { } ключовий вузол (тупик, крізь нього не пройти)
+[ ] node of inner ring     { } key node (dead end, cannot pass through it)
 ```
 
-Внутрішнє кільце має 6 позицій; ключові стоять на 4 з них. Позиції біля `i_w` і `i_m` **вільні під 5-й і 6-й ключові** (`passives.md`: «ще 1–2 можна додати пізніше»).
-→ Зайнято (2026-10-22): **Кровопивець** біля `i_w`, **Скляна гармата** біля `i_m`. Схема вище показує стару розкладку з 4 ключовими.
+The inner ring has 6 positions, 4 occupied by keystones. The positions near `i_w` and `i_m` are **available for the 5th and 6th keystones** (`passives.md` allows another 1–2 later).
+→ Occupied (2026-10-22): **Bloodsucker** next to `i_w`, **Glass Cannon** next to `i_m`. The scheme above shows the old layout with 4 key nodes.
 
-### Форма зони класу (однакова для всіх трьох; X = w / r / m)
+### Class zone shape (same for all three; X = w / r / m)
 ```
-                    спец. A     спец. B            (назовні)
+special A     special B            (named)
                          \       /
- до гібрида <- X_b2 - X_b1 - [СТАРТ X] - X_c1 - X_c2 -> до гібрида
+to hybrid <- X_b2 - X_b1 - [START X] - X_c1 - X_c2 -> to hybrid
                                |           |
                              X_a1        X_d1
                                |           |
@@ -89,382 +89,382 @@
                                |
                              X_a3
                                |
-                             i_X  (внутрішнє кільце, до центру)
+i_X  (inner ring, toward center)
 ```
-`b`-рука йде проти годинникової стрілки, `c`-рука — за нею:
-- Воїн: `w_b2` → зона Маг+Воїн, `w_c2` → зона Воїн+Рейнджер.
-- Рейнджер: `r_b2` → зона Воїн+Рейнджер, `r_c2` → зона Рейнджер+Маг.
-- Маг: `m_b2` → зона Рейнджер+Маг, `m_c2` → зона Маг+Воїн.
+`b`-hand goes counterclockwise, `c`-hand goes clockwise:
+- Warrior: `w_b2` → zone Mage+Warrior, `w_c2` → zone Warrior+Ranger.
+- Ranger: `r_b2` → zone Warrior+Ranger, `r_c2` → zone Ranger+Mage.
+- Mage: `m_b2` → zone Ranger+Mage, `m_c2` → zone Mage+Warrior.
 
-### Форма гібридної зони (H між класами X і Y)
+### Hybrid zone shape (H between classes X and Y)
 ```
- X_b2 -> H_1 - H_2 - H_3 <- Y_c2      (зовнішнє коло)
+X_b2 -> H_1 - H_2 - H_3 <- Y_c2      (outer ring)
                 |
-               H_4 - H_5 - H_n        (H_n — значний вузол)
+H_4 - H_5 - H_n        (H_n — notable node)
                 |
-               i_H                    (внутрішнє кільце)
+i_H                    (inner ring)
 ```
 - `mw`: `w_b2` → `mw_1`, `m_c2` → `mw_3`.
 - `wr`: `r_b2` → `wr_1`, `w_c2` → `wr_3`.
 - `rm`: `m_b2` → `rm_1`, `r_c2` → `rm_3`.
 
-### Внутрішнє кільце
-`i_w — i_wr — i_r — i_rm — i_m — i_mw — i_w` (по колу). Ключові вузли — тупики: `k_blood` від `i_mw`, `k_precise` від `i_wr`, `k_swift` від `i_r`, `k_crystal` від `i_rm`, `k_leech` від `i_w`, `k_glass` від `i_m`.
+### Inner ring
+`i_w — i_wr — i_r — i_rm — i_m — i_mw — i_w` (in a circle). Key nodes are dead ends: `k_blood` from `i_mw`, `k_precise` from `i_wr`, `k_swift` from `i_r`, `k_crystal` from `i_rm`, `k_leech` from `i_w`, `k_glass` from `i_m`.
 
-- Чужий стартовий вузол непрохідний (через нього не можна прокласти шлях).
+- Foreign starting node is impassable (no path can be laid through it).
 
-## Вузли колеса
+## Wheel nodes
 
-### Зона Воїна (11 вузлів, 13 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Warrior zone (11 nodes, 13 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| w_a1 | Гострий клинок | малий | 1 | +8% урону ближнього бою | старт, w_a2 |
-| w_a2 | Міцне тіло | малий | 1 | +4% життя | w_a1, w_a3, w_a4 |
-| w_a3 | Важкий удар | малий | 1 | +8% фізичного урону | w_a2, i_w |
-| w_a4 | Темп бою | малий | 1 | +4% швидкості атаки | w_a2, w_n1 |
-| w_n1 | **Майстер клинка** | значний | 2 | +16% урону ближнього бою, +6% швидкості атаки | w_a4 |
-| w_b1 | Латні пластини | малий | 1 | +10% броні | старт, w_b2 |
-| w_b2 | Витривалість | малий | 1 | +4% життя | w_b1, mw_1 |
-| w_c1 | Друге дихання | малий | 1 | +0.6 регенерації життя/с | старт, w_c2, w_d1 |
-| w_c2 | Бойова виучка | малий | 1 | +8% урону атак | w_c1, wr_3 |
-| w_d1 | Кольчуга | малий | 1 | +10% броні | w_c1, w_n2 |
-| w_n2 | **Залізна шкіра** | значний | 2 | +20% броні, +6% життя, +1 реген життя/с | w_d1 |
+| w_a1 | Keen Blade | small | 1 | +8% melee damage | start, w_a2 |
+| w_a2 | Sturdy Frame | small | 1 | +4% life | w_a1, w_a3, w_a4 |
+| w_a3 | Heavy Blow | small | 1 | +8% physical damage | w_a2, i_w |
+| w_a4 | Battle Tempo | small | 1 | +4% attack speed | w_a2, w_n1 |
+| w_n1 | **Blade Master** | significant | 2 | +16% melee damage, +6% attack speed | w_a4 |
+| w_b1 | Steel Plates | small | 1 | +10% armor | start, w_b2 |
+| w_b2 | Endurance | small | 1 | +4% life | w_b1, mw_1 |
+| w_c1 | Second Wind | small | 1 | +0.6 life regen per second | start, w_c2, w_d1 |
+| w_c2 | Combat Training | small | 1 | +8% attack damage | w_c1, wr_3 |
+| w_d1 | Chainmail | small | 1 | +10% armor | w_c1, w_n2 |
+| w_n2 | **Iron Skin** | significant | 2 | +20% armor, +6% life, +1 life regen per second | w_d1 |
 
-### Зона Рейнджера (11 вузлів, 13 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Ranger Zone (11 nodes, 13 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| r_a1 | Тугий лук | малий | 1 | +8% урону снарядами | старт, r_a2 |
-| r_a2 | Пильне око | малий | 1 | +12% шансу криту | r_a1, r_a3, r_a4 |
-| r_a3 | Швидка рука | малий | 1 | +4% швидкості атаки | r_a2, i_r |
-| r_a4 | Слабке місце | малий | 1 | +0.08 множника криту | r_a2, r_n1 |
-| r_n1 | **Влучне око** | значний | 2 | +25% шансу криту, +0.15 множника криту, +10% урону снарядами | r_a4 |
-| r_b1 | Легкі ноги | малий | 1 | +3% швидкості руху | старт, r_b2 |
-| r_b2 | Точний приціл | малий | 1 | +8% урону снарядами | r_b1, wr_1 |
-| r_c1 | Загартованість | малий | 1 | +4% життя | старт, r_c2, r_d1 |
-| r_c2 | Мандрівник | малий | 1 | +5% опору всім стихіям | r_c1, rm_3 |
-| r_d1 | Слідопит | малий | 1 | +3% швидкості руху | r_c1, r_n2 |
-| r_n2 | **Мисливський інстинкт** | значний | 2 | +6% швидкості руху, +6% життя, +0.8 реген життя/с | r_d1 |
+| r_a1 | Taut String | small | 1 | +8% projectile damage | start, r_a2 |
+| r_a2 | Watchful Eye | small | 1 | +12% crit chance | r_a1, r_a3, r_a4 |
+| r_a3 | Quick Hands | small | 1 | +4% attack speed | r_a2, i_r |
+| r_a4 | Weak Spot | small | 1 | +0.08 crit multiplier | r_a2, r_n1 |
+| r_n1 | **Deadeye** | significant | 2 | +25% crit chance, +0.15 crit multiplier, +10% projectile damage | r_a4 |
+| r_b1 | Light Feet | small | 1 | +3% movement speed | start, r_b2 |
+| r_b2 | True Aim | small | 1 | +8% projectile damage | r_b1, wr_1 |
+| r_c1 | Hardiness | small | 1 | +4% life | start, r_c2, r_d1 |
+| r_c2 | Wanderer | small | 1 | +5% resistance to all elements | r_c1, rm_3 |
+| r_d1 | Tracker | small | 1 | +3% movement speed | r_c1, r_n2 |
+| r_n2 | **Trapper's Instinct** | significant | 2 | +6% movement speed, +6% life, +0.8 life regen per second | r_d1 |
 
-### Зона Мага (11 вузлів, 13 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Mage Zone (11 nodes, 13 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| m_a1 | Іскра | малий | 1 | +8% урону заклинань | старт, m_a2 |
-| m_a2 | Мерехтливий щит | малий | 1 | +8% ЕЩ | m_a1, m_a3, m_a4 |
-| m_a3 | Швидкі слова | малий | 1 | +4% швидкості касту | m_a2, i_m |
-| m_a4 | Широкий жест | малий | 1 | +8% урону по області | m_a2, m_n1 |
-| m_n1 | **Архімаг** | значний | 2 | +16% урону заклинань, +6% швидкості касту | m_a4 |
-| m_b1 | Подих зими | малий | 1 | +8% урону холодом | старт, m_b2 |
-| m_b2 | Жар | малий | 1 | +8% урону вогнем | m_b1, rm_1 |
-| m_c1 | Глибокий колодязь | малий | 1 | +10 мани | старт, m_c2, m_d1 |
-| m_c2 | Розряд | малий | 1 | +8% урону блискавкою | m_c1, mw_3 |
-| m_d1 | Ясна думка | малий | 1 | +1 реген мани/с | m_c1, m_n2 |
-| m_n2 | **Тиха течія** | значний | 2 | +16% ЕЩ, +2 реген ЕЩ/с, +1.5 реген мани/с | m_d1 |
+| m_a1 | Spark | small | 1 | +8% damage of spells | start, m_a2 |
+| m_a2 | Shimmering Shield | small | 1 | +8% ES | m_a1, m_a3, m_a4 |
+| m_a3 | Swift Words | small | 1 | +4% cast speed | m_a2, i_m |
+| m_a4 | Sweeping Gesture | small | 1 | +8% area damage | m_a2, m_n1 |
+| m_n1 | **Archmage** | notable | 2 | +16% damage of spells, +6% cast speed | m_a4 |
+| m_b1 | Winter's Breath | small | 1 | +8% cold damage | start, m_b2 |
+| m_b2 | Smoulder | small | 1 | +8% fire damage | m_b1, rm_1 |
+| m_c1 | Deep Well | small | 1 | +10 mana | start, m_c2, m_d1 |
+| m_c2 | Discharge | small | 1 | +8% lightning damage | m_c1, mw_3 |
+| m_d1 | Clear Mind | small | 1 | +1 mana regen/sec | m_c1, m_n2 |
+| m_n2 | **Still Waters** | notable | 2 | +16% ES, +2 ES regen/sec, +1.5 mana regen/sec | m_d1 |
 
-### Гібрид Маг+Воїн (6 вузлів, 7 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Hybrid Mage+Warrior (6 nodes, 7 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| mw_1 | Розмах | малий | 1 | +8% урону по області | w_b2, mw_2 |
-| mw_2 | Стійкість | малий | 1 | +4% життя | mw_1, mw_3, mw_4 |
-| mw_3 | Вогняна зброя | малий | 1 | +8% урону вогнем | mw_2, m_c2 |
-| mw_4 | Рунна броня | малий | 1 | +8% ЕЩ | mw_2, i_mw, mw_5 |
-| mw_5 | Стихійний захист | малий | 1 | +5% опору всім стихіям | mw_4, mw_n |
-| mw_n | **Бойовий маг** | значний | 2 | +6% життя, +12% ЕЩ, +12% урону по області | mw_5 |
+| mw_1 | Wide Swing | small | 1 | +8% area damage | w_b2, mw_2 |
+| mw_2 | Steadfast | small | 1 | +4% life | mw_1, mw_3, mw_4 |
+| mw_3 | Flaming Weapon | small | 1 | +8% fire damage | mw_2, m_c2 |
+| mw_4 | Runic Armour | small | 1 | +8% ES | mw_2, i_mw, mw_5 |
+| mw_5 | Elemental Ward | small | 1 | +5% resistance to all elements | mw_4, mw_n |
+| mw_n | **Battlemage** | notable | 2 | +6% life, +12% ES, +12% area damage | mw_5 |
 
-### Гібрид Воїн+Рейнджер (6 вузлів, 7 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Hybrid Warrior+Ranger (6 nodes, 7 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| wr_1 | Мисливська зброя | малий | 1 | +8% урону атак | r_b2, wr_2 |
-| wr_2 | Холодний розрахунок | малий | 1 | +12% шансу криту | wr_1, wr_3, wr_4 |
-| wr_3 | Ритм | малий | 1 | +4% швидкості атаки | wr_2, w_c2 |
-| wr_4 | Глибока рана | малий | 1 | +0.08 множника криту | wr_2, i_wr, wr_5 |
-| wr_5 | Рухливість | малий | 1 | +3% швидкості руху | wr_4, wr_n |
-| wr_n | **Бойовий азарт** | значний | 2 | +20% шансу криту, +10% урону атак, +3% швидкості руху | wr_5 |
+| wr_1 | Trapper's Arms | small | 1 | +8% attack damage | r_b2, wr_2 |
+| wr_2 | Cold Calculation | small | 1 | +12% crit chance | wr_1, wr_3, wr_4 |
+| wr_3 | Rhythm | small | 1 | +4% attack speed | wr_2, w_c2 |
+| wr_4 | Deep Wound | small | 1 | +0.08 crit multiplier | wr_2, i_wr, wr_5 |
+| wr_5 | Agility | small | 1 | +3% movement speed | wr_4, wr_n |
+| wr_n | **Thrill of Battle** | significant | 2 | +20% critical chance, +10% attack damage, +3% movement speed | wr_5 |
 
-### Гібрид Рейнджер+Маг (6 вузлів, 7 очок)
-| id | Назва | Тип | Ціна | Ефект | Зв'язки |
+### Hybrid Ranger+Mage (6 keystones, 7 points)
+| id | Name | Type | Cost | Effect | Links |
 |---|---|---|---|---|---|
-| rm_1 | Плавний жест | малий | 1 | +4% швидкості касту | m_b2, rm_2 |
-| rm_2 | Вітер у спину | малий | 1 | +3% швидкості руху | rm_1, rm_3, rm_4 |
-| rm_3 | Летючий снаряд | малий | 1 | +8% урону снарядами | rm_2, r_c2 |
-| rm_4 | Тонкий бар'єр | малий | 1 | +8% ЕЩ | rm_2, i_rm, rm_5 |
-| rm_5 | Статика | малий | 1 | +8% урону блискавкою | rm_4, rm_n |
-| rm_n | **Буревій** | значний | 2 | +12% урону снарядами, +12% урону блискавкою, +5% швидкості руху | rm_5 |
+| rm_1 | Fluid Motion | small | 1 | +4% cast speed | m_b2, rm_2 |
+| rm_2 | Tailwind | small | 1 | +3% movement speed | rm_1, rm_3, rm_4 |
+| rm_3 | Flying Shot | small | 1 | +8% projectile damage | rm_2, r_c2 |
+| rm_4 | Thin Barrier | small | 1 | +8% ES | rm_2, i_rm, rm_5 |
+| rm_5 | Static | small | 1 | +8% lightning damage | rm_4, rm_n |
+| rm_n | **Stormcaller** | significant | 2 | +12% projectile damage, +12% lightning damage, +5% movement speed | rm_5 |
 
-### Внутрішнє кільце (6 малих вузлів)
-| id | Назва | Ефект | Зв'язки |
+### Inner Ring (6 small keystones)
+| id | Name | Effect | Links |
 |---|---|---|---|
-| i_w | Серце воїна | +5% урону | w_a3, i_wr, i_mw, k_leech |
-| i_wr | Загартування | +4% життя | wr_4, i_w, i_r, k_precise |
-| i_r | Серце мисливця | +5% урону | r_a3, i_wr, i_rm, k_swift |
-| i_rm | Потік | +4% відновлення кулдаунів | rm_4, i_r, i_m, k_crystal |
-| i_m | Серце мага | +5% урону | m_a3, i_rm, i_mw, k_glass |
-| i_mw | Життєва сила | +4% життя | mw_4, i_m, i_w, k_blood |
+| i_w | Warrior's Heart | +5% damage | w_a3, i_wr, i_mw, k_leech |
+| i_wr | Hardened | +4% life | wr_4, i_w, i_r, k_precise |
+| i_r | Trapper's Heart | +5% damage | r_a3, i_wr, i_rm, k_swift |
+| i_rm | Flow | +4% cooldown reduction | rm_4, i_r, i_m, k_crystal |
+| i_m | Mage's Heart | +5% damage | m_a3, i_rm, i_mw, k_glass |
+| i_mw | Vitality | +4% life | mw_4, i_m, i_w, k_blood |
 
-### Ключові вузли (6 × 3 очки)
-Усі шість стоять у центрі на радіусі 75 (внутрішнє кільце 150), кожен на тому ж куті, що і його вузол внутрішнього кільця (через 60°).
+### Keystone Nodes (6 × 3 points)
+All six are located at the center on a radius of 75 (inner ring at 150), each at the same angle as its inner ring node (every 60°).
 
-| id | Назва | Біля | Ефект | Мінус | Механіка ядра |
+| id | Name | Nearby | Effect | Penalty | Core Mechanic |
 |---|---|---|---|---|---|
-| k_blood | **Кровова жертва** | i_mw | скіли коштують **життя замість мани, 1 життя за 1 ману** | максимум мани = 0; мана, реген мани й зілля мани нічого не дають | **НОВА:** ціна скіла в життях |
-| k_precise | **Точна рука** | i_wr | **усі влучання критичні** (шанс криту = 100%) | множник криту **фіксований ×1.3**, бонуси до множника не діють | **НОВА:** прапорець «завжди крит + фіксований множник» |
-| k_crystal | **Кришталевий панцир** | i_rm | **базове життя (клас + рівні) стає плоским ЕЩ** (додається до ЕЩ до %-бонусів); реген життя додається до регену ЕЩ | максимум життя = 1; життя з предметів і % життя втрачаються | **НОВА:** перетворення пулу |
-| k_swift | **Швидкі ноги** | i_r | поки рухаєтеся: **+30% більше урону (more)** | якщо стоїте ≥ 0.5 с: **−30% менше урону (more)** | **НОВА:** умова «рухався за останні 0.5 с» |
-| k_leech | **Кровопивець** | i_w | **5%** урону з усіх влучань (удари, снаряди, пастки, вибухи) миттєво відновлює життя; не більше **20% макс. життя за секунду** (PROPOSAL) | **немає регенерації життя** (−100% more); зілля здоров'я лікують **×0.5** (PROPOSAL; діятиме, коли з'являться зілля, 0.4) | **НОВА:** вампіризм із лімітом за секунду. При Кришталевому панцирі відновлює ЕЩ |
-| k_glass | **Скляна гармата** | i_m | **+40% більше урону (more)** (PROPOSAL) | **+40% більше отриманого урону (more)** (PROPOSAL), після броні й опорів, до розподілу ЕЩ/життя | новий стат «отриманий урон» |
+| k_blood | **Blood Magic** | i_mw | Skills cost **life instead of mana, 1 life for 1 mana** | max mana = 0; mana, mana regeneration, and mana potions do nothing | **NEW:** skill cost in life |
+| k_precise | **Precise Hand** | i_wr | **all hits are critical** (critical chance = 100%) | **fixed critical multiplier ×1.3**, critical bonus multipliers do not apply | **NEW:** flag "always critical + fixed multiplier" |
+| k_crystal | **Crystal Shell** | i_rm | **base life (class + level) becomes flat ES** (added to ES before % bonuses); life regeneration is added to ES regeneration | maximum life = 1; life from gear and % life are lost | **NEW:** pool transformation |
+| k_swift | **Swift Feet** | i_r | while moving: **+30% more damage (more)** | if standing ≥ 0.5 s: **−30% less damage (more)** | **NEW:** condition "moved in last 0.5 s" |
+| k_leech | **Bloodsucker** | i_w | **5%** of damage from all hits (attacks, projectiles, traps, explosions) instantly restores life; no more than **20% max life per second** (PROPOSAL) | **no life regeneration** (−100% more); potions heal health **×0.5** (PROPOSAL; applies when potions appear, 0.4) | **NEW:** vampirism with per-second limit. With Crystal Armor, restores ES |
+| k_glass | **Glass Cannon** | i_m | **+40% more damage (more)** (PROPOSAL) | **+40% more received damage (more)** (PROPOSAL), after armor and resistances, before ES/life distribution | new stat "received damage" |
 
-Пояснення й розрахунки:
+Explanation and calculations:
 
-**Кровова жертва.** Порівняння для Воїна 40 рівня, спам рублячого удару (6 мани × ~2.1 удару/с ≈ 13 ресурсу/с):
+**Blood Magic.** Comparison for a Warrior at level 40, spamming a hammer attack (6 mana × ~2.1 hits/s ≈ 13 resource/s):
 
-| | Пул | Реген/с | Нетто/с | Час до нуля |
+| | Pool | Regen/s | Net/s | Time to zero |
 |---|---|---|---|---|
-| звичайно (мана) | ~120 мани | ~8 | −5 | ~24 с |
-| Кровова жертва (життя) | ~690 життя | ~8 | −5 | ~140 с + зілля |
+| normal (mana) | ~120 mana | ~8 | −5 | ~24 s |
+| Blood Magic (life) | ~690 life | ~8 | −5 | ~140 s + potions |
 
-Плюс: майже необмежене використання скілів у Воїна. Ризик: ходиш напівживим. Магу майже не підходить (мало життя, вогняна куля ≈ 15 ресурсу/с).
-> Поєднання з **Безумством** (Берсерк) задумане: витрачаєш життя → більше урону. Стежити в балансі.
+Plus: nearly unlimited skill usage for Warriors. Risk: walking half-dead. Mages barely fit (low life, fire bullet ≈ 15 resource/s).
+> The synergy with **Madness** (Berserker) is deliberate. Spending life increases damage. Watch the balance.
 
-**Точна рука.** Множник ×1.3 на кожен удар порівняно з крит-вкладеннями (база 6% шансу, ×1.5):
+**Precise Hand.** A multiplier ×1.3 per strike compared to crit investments (base 6% chance, ×1.5):
 
-| Вкладення в крит | Шанс | Множник | Середній множник урону | Точна рука краща на |
+| Crit investment | Chance | Multiplier | Average damage multiplier | Precise Hand is better by |
 |---|---|---|---|---|
-| немає | 6.0% | ×1.50 | ×1.03 | **+26%** |
-| лише дерево (рейнджер) | 10.1% | ×1.81 | ×1.08 | **+20%** |
-| дерево + середні крит-афікси | 14.9% | ×2.03 | ×1.15 | **+13%** |
-| дерево + максимум крит-афіксів | 21.8% | ×2.45 | ×1.32 | −1% |
-| максимум + Снайпер | 23.3% | ×2.75 | ×1.41 | −8% |
+| none | 6.0% | ×1.50 | ×1.03 | **+26%** |
+| only tree (ranger) | 10.1% | ×1.81 | ×1.08 | **+20%** |
+| tree + average crit affixes | 14.9% | ×2.03 | ×1.15 | **+13%** |
+| tree + maximum crit affixes | 21.8% | ×2.45 | ×1.32 | −1% |
+| maximum + Sniper | 23.3% | ×2.75 | ×1.41 | −8% |
 
-Формула: `1 + шанс × (множник − 1)`. Висновок: це ключовий для тих, хто **не** вкладається в крит; повні крит-білди його не беруть. ×1.3 лишаємо, як у задумі.
+The formula is `1 + chance × (multiplier − 1)`. This keystone benefits builds that do **not** invest in critical strikes. Dedicated critical strike builds skip it. Keep ×1.3 as intended.
 
-**Кришталевий панцир.** Маг 40 рівня, базове життя 80 + 39×4 = 236:
+**Crystal Armor.** Mage level 40, base life 80 + 39×4 = 236:
 
-| Варіант | Життя | ЕЩ | Разом |
+| Variant | Life | ES | Total |
 |---|---|---|---|
-| звичайний гібрид (+150 життя і +150 ЕЩ з предметів, +14% життя, +112% ЕЩ) | ~440 | ~400 | ~840 |
-| Кришталевий панцир, ті самі предмети | 1 | (40+236+150)×2.12 ≈ 900 | ~900 (+7%) |
-| Кришталевий панцир, предмети переведені на ЕЩ (+300 ЕЩ) | 1 | (40+236+300)×2.12 ≈ 1220 | ~1220 (+45%) |
+| standard hybrid (+150 life and +150 ES from gear, +14% life, +112% ES) | ~440 | ~400 | ~840 |
+| Crystal Armor, same gear | 1 | (40+236+150)×2.12 ≈ 900 | ~900 (+7%) |
+| Crystal Armor, gear converted to ES (+300 ES) | 1 | (40+236+300)×2.12 ≈ 1220 | ~1220 (+45%) |
 
-Ключовий вузол винагороджує тих, хто повністю переходить на ЕЩ. Перетворюється **лише базове життя**, а не підсумкове: інакше % ЕЩ множив би й життя з предметів, і пул ріс би вдвічі.
-- **Рішення (2026-10-22):** при Кришталевому панцирі **зілля здоров'я відновлюють ЕЩ** замість життя.
-- **Рішення (2026-10-22):** **Кровова жертва і Кришталевий панцир несумісні** (з 1 життям не заплатиш за скіл). Взяти один блокує інший.
+The key node rewards those who fully shift to ES. It only boosts the **base life**, not the total: otherwise, the ES percentage would multiply both life and gear, and the pool would double.
+- **Decision (2026-10-22):** With Crystal Armor, **health regeneration restores ES instead of life**.
+- **Decision (2026-10-22):** **Blood Magic and Crystal Armor are incompatible** (cannot pay for a skill with 1 life). Taking one blocks the other.
 
-**Швидкі ноги.** Рух рахується, якщо герой зміщувався протягом останніх 0.5 с (перекат і телепорт теж рахуються). Ядро вже дозволяє рухатися під час атаки й касту, тож бонус реальний для всіх класів. Очікуваний виграш за часткою часу в русі:
+**Fast Feet.** Movement is counted if the hero moved during the last 0.5 seconds (a slide and teleport also count). The core already allows movement during attacks and casts, so this bonus is real for all classes. Expected gain in movement time share:
 
-| Частка часу в русі | Середній множник |
+| Movement time share | Average multiplier |
 |---|---|
 | 50% | ×1.00 |
 | 70% | ×1.12 |
-| 90% (кайт рейнджера) | ×1.24 |
+| 90% (archer's dodge) | ×1.24 |
 
-## Перевірка чисел (39 очок на 40 рівні)
+## Number verification (39 points at level 40)
 
-**Вартість колеса:** 48 малих × 1 + 9 значних × 2 + 6 ключових × 3 = **84 очки**. 39 очок ≈ 46%. (З 4 ключовими було 78, 39 очок = половина.)
+**Wheel cost:** 48 small × 1 + 9 major × 2 + 6 keystone × 3 = **84 points**. 39 points ≈ 46%. (With 4 keystones it was 78, 39 points = half.)
 
-**Найдешевший шлях (очки, від старту):**
+**Cheapest path (points from start):**
 
-| Ціль | Воїн | Рейнджер | Маг |
+| Target | Warrior | Ranger | Mage |
 |---|---|---|---|
-| Кровова жертва | **8** | 10 | **8** |
-| Точна рука | **8** | **8** | 10 |
-| Кришталевий панцир | 10 | **8** | **8** |
-| Швидкі ноги | 9 | **7** | 9 |
-| Кровопивець | **7** | 9 | 9 |
-| Скляна гармата | 9 | 9 | **7** |
-| свій значний (захисний / атакуючий) | 4 / 5 | 4 / 5 | 4 / 5 |
-| гібридний значний (сусідній) | 8 | 8 | 8 |
-| значний іншого класу | 10–15 | 10–15 | 10–15 |
+| Blood Magic | **8** | 10 | **8** |
+| Precise Hand | **8** | **8** | 10 |
+| Crystal Shell | 10 | **8** | **8** |
+| Swift Feet | 9 | **7** | 9 |
+| Bloodsucker | **7** | 9 | 9 |
+| Glass Cannon | 9 | 9 | **7** |
+| Own major (defensive / offensive) | 4 / 5 | 4 / 5 | 4 / 5 |
+| Hybrid major (adjacent) | 8 | 8 | 8 |
+| Major of another class | 10–15 | 10–15 | 10–15 |
 
-Кожен клас має два «близькі» ключові (8 очок) і два дальні (9–10). Найдальше — до значних чужого класу (до 15), тож справжній гібрид коштує відчутно.
+Each class has two "close" keystones (8 points) and two distant ones (9–10). The farthest is to major of another class (up to 15), so true hybrid is very expensive.
 
-**Приклади білдів на 39 очок (перевірено скриптом, усі шляхи з'єднані):**
+**Example builds at 39 points (verified by script, all paths connected):**
 
-| Білд | Що взято | Вузлів | Урон основного скіла (increased) | Інше |
+| Build | What taken | Keystones | Base skill damage (increased) | Other |
 |---|---|---|---|---|
-| Воїн, Кров + Точна рука | уся зона воїна, обидва гібриди воїна, i_w/i_wr/i_mw/i_r/i_m/i_rm, 2 ключові | 31 | +93% (рублячий удар) | +32% життя, +40% броні, +14% шв. атаки |
-| Рейнджер, Точна рука + Швидкі ноги | зона рейнджера, обидва гібриди рейнджера, частина кільця, 2 ключові | 29 (37 очок) | +74% (віяло стріл) | +69% шансу криту, +26% шв. руху |
-| Маг, Кришталевий панцир | зона мага, обидва гібриди мага, частина кільця, 1 ключовий | 28 (34 очки) | +98% (вогняна куля) | +52% ЕЩ, +14% шв. касту, +2.5 мани/с |
+| Warrior, Blood + Precise Hand | Full warrior zone, both warrior hybrids, i_w/i_wr/i_mw/i_r/i_m/i_rm, 2 keystones | 31 | +93% (bludgeon strike) | +32% life, +40% armor, +14% attack speed |
+| Ranger, Precise Hand + Fast Feet | Ranger zone, both ranger hybrids, part of ring, 2 keystones | 29 (37 points) | +74% (arrow shot) | +69% crit chance, +26% movement speed |
+| Mage, Crystal Armor | mage zone, both mage hybrids, ring part, 1 keystone | 28 (34 points) | +98% (fire ball) | +52% ES, +14% spell cast speed, +2.5 mana/s |
 
-**Сумарний множник урону від дерева** (урон × швидкість × крит, без предметів):
+**Total damage multiplier from tree** (damage × speed × crit, without items):
 
-| Клас | Без ключових | З ключовими |
+| Class | Without keystones | With keystones |
 |---|---|---|
-| Воїн | ×2.28 | ×2.86 (Точна рука) |
-| Рейнджер | ×2.03 | ×2.44 (Точна рука); у русі ×3.17, стоячи ×1.71 (Швидкі ноги) |
-| Маг | ×2.32 | ×2.32 (Кришталевий панцир — захисний) |
+| Warrior | ×2.28 | ×2.86 (Precise Hand) |
+| Ranger | ×2.03 | ×2.44 (Precise Hand); on run ×3.17, standing ×1.71 (Swift Legs) |
+| Mage | ×2.32 | ×2.32 (Crystal Armor — defensive) |
 
-Рейнджер без ключових відстає на ~11%, це компенсує дистанція. Для порівняння, предмети з трьома афіксами T5 «% урону» дають +150%; дерево не перевершує предмети, а стоїть поруч.
+Ranger without keystones lags by ~11%, which is compensated by distance. For comparison, items with three affixes T5 "% damage" provide +150%; the tree does not surpass items and stands by them.
 
-> Ризик для формату 3–5 хв: у даних ще немає **росту життя мобів з рівнем карти** (є лише ріст досвіду). Дерево до 40 рівня дає ×2–3 урону, предмети ще стільки ж. Поки моби не ростуть, пізні забіги стануть дуже короткими. Потрібна крива життя / урону мобів за рівнем карти: записано в `roadmap.md` (0.4, P1).
+> Risk for format 3–5 minutes: the data still lacks **mob life growth with map level** (only experience growth is present). The tree up to level 40 provides ×2–3 damage, items still provide the same. Until mobs grow, late runs will become extremely short. Required life/damage curve of mobs by map level: recorded in `roadmap.md` (0.4, P1).
 
-## Спеціалізації
+## Specializations
 
-### Правила
-- Дві гілки ростуть назовні від старту класу. Обравши першу гілку, гравець закриває іншу (`passives.md`).
-- **Кожен вузол гілки коштує 1 очко спеціалізації.** Гілка: 7 вузлів, у гравця 5 очок.
-- Форма гілки:
+### Rules
+- Two branches grow externally from the start class. After choosing the first branch, the player closes the other (`passives.md`).
+- **Each node in a branch costs 1 specialization point.** Branch: 7 nodes, player has 5 points.
+- Branch structure:
 ```
- [СТАРТ] - Вхід (рівень 6) - КЛЮЧОВИЙ (рівень 14) -+- A1 - A2
+[START] - Entry (level 6) - KEYSSTONE (level 14) -+- A1 - A2
                                                    +- B1 - B2
                                                    +- C1
 ```
-- Після входу й ключового лишається 3 очки на 5 вузлів: можливі набори {A1,A2,B1}, {A1,A2,C1}, {B1,B2,A1}, {B1,B2,C1}, {A1,B1,C1}. Вибір відчутний.
-- Вузол спеціалізації сильніший за малий вузол колеса (≈ 2–3 малі), бо очок лише 5.
-- Сума: 6 гілок × 7 = **42 вузли спеціалізацій**.
+- After entry and keystone, 3 points remain for 5 nodes: possible sets {A1,A2,B1}, {A1,A2,C1}, {B1,B2,A1}, {B1,B2,C1}, {A1,B1,C1}. Choice is noticeable.
+- Specialization node is stronger than a small wheel node (≈ 2–3 small ones) because only 5 points are available.
+- Total: 6 branches × 7 = **42 specialization nodes**.
 
-- **Рішення (2026-10-22):** на рівні 6 береться вхідний вузол із темою, **ключовий — на рівні 14**. «Розбиття» працює завдяки заморозці з вхідного вузла Кріоманта.
-- **Рішення (2026-10-22):** ключові вузли спеціалізацій **без мінуса**: ризик уже в самій механіці (Безумство — мало життя, Далекий постріл — треба тримати дистанцію).
+- **Decision (2026-10-22):** At level 6, the entry node with theme is taken, and **the keystone is at level 14**. "Splitting" works due to freezing of the entry node of the Cryomancer.
+- **Solution (2026-10-22):** keystones for specializations **without penalty**: risk is already built into the mechanics (Frenzy — low life, Long Range — need to maintain distance).
 
-### Берсерк (Воїн)
-| id | Назва | Тип | Ефект | Механіка |
+### Berserker (Warrior)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| bz_entry | Жага бою | вхід | +15% урону ближнього бою, +5% швидкості атаки | стати |
-| bz_key | **Безумство** | ключовий | +0.6% більше урону (more) за кожен 1% втраченого життя, максимум +45% (при ≤ 25% життя) | **НОВА:** модифікатор від % життя |
-| bz_a1 | Товста шкура | A1 | +10% життя, +1 реген життя/с | стати |
-| bz_a2 | Невгамовність | A2 | поки життя < 50%: +15% швидкості атаки, +10% швидкості руху | умова «мало життя» (та сама, що в Безумстві) |
-| bz_b1 | Різанина | B1 | +0.25 множника криту для ближнього бою | стати |
-| bz_b2 | Кривавий клич | B2 | Бойовий клич триває 9 с замість 6 і додатково дає +20% швидкості атаки | **НОВА:** пасивка змінює параметри скіла |
-| bz_c1 | Загартування | C1 | +10% опору всім стихіям | стати |
+| bz_entry | Bloodlust | entry | +15% melee damage, +5% attack speed | stats |
+| bz_key | **Frenzy** | keystone | +0.6% more damage for each 1% life lost, max +45% (at ≤ 25% life) | **NEW:** modifier based on % life |
+| bz_a1 | Thick Hide | A1 | +10% life, +1 life regen/sec | stats |
+| bz_a2 | Relentless | A2 | while life < 50%: +15% attack speed, +10% movement speed | condition "low life" (same as in Frenzy) |
+| bz_b1 | Carnage | B1 | +0.25 multiplier to melee crit chance | stats |
+| bz_b2 | Blood Cry | B2 | Battle cry lasts 9 s instead of 6 and grants +20% attack speed | **NEW:** passive alters skill parameters |
+| bz_c1 | Hardened | C1 | +10% resistance to all elements | stats |
 
-Безумство: при 50% життя +30%, при 25% +45%.
+Madness grants a bonus at 50% life of +30% and at 25% life of +45%.
 
-### Страж (Воїн)
-| id | Назва | Тип | Ефект | Механіка |
+### Guardian (Warrior)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| gd_entry | Залізна стіна | вхід | +25% броні, +5% життя | стати |
-| gd_key | **Шкала оглушення** | ключовий | кожне ваше влучання наповнює шкалу ворога на **10% + (урон / макс. життя ворога) × 100%**; повна шкала → оглушення **1.0 с**, шкала скидається. Бос: наповнення ×0.5, оглушення 0.4 с | **НОВА:** шкала оглушення |
-| gd_a1 | Важка рука | A1 | +30% наповнення шкали, +30% тривалості оглушень (ривок 1.2 → 1.56 с) | **НОВІ стати:** наповнення шкали, тривалість оглушення |
-| gd_a2 | Контратака | A2 | коли ворог б'є вас у ближньому бою — удар у відповідь (базова атака, 100%), не частіше 1 разу на 1 с | **НОВА:** тригер «коли отримав удар» |
-| gd_b1 | Бастіон | B1 | +20% броні, +8% опору всім стихіям | стати |
-| gd_b2 | Добити лежачого | B2 | оглушені вороги отримують від вас +25% більше урону (more) | **НОВА:** урон за станом цілі |
-| gd_c1 | Щит наготові | C1 | Ривок зі щитом: кулдаун 4 → 3 с | параметр скіла |
+| gd_entry | Iron Wall | entry | +25% armor, +5% life | stats |
+| gd_key | **Stun Gauge** | keystone | Each hit fills the enemy's stun scale by **10% + (damage / enemy max life) × 100%**; full scale → stun for **1.0 s**, scale resets. Boss: filling ×0.5, stun duration 0.4 s | **NEW:** stun scale |
+| gd_a1 | Heavy Hand | A1 | +30% scale fill, +30% stun duration (rush from 1.2 → 1.56 s) | **NEW stats:** scale fill, stun duration |
+| gd_a2 | Counterattack | A2 | Counter a melee hit with a basic attack (100%), limited to 1 attack per 1 s | **NEW** trigger on hit |
+| gd_b1 | Bastion | B1 | +20% armor, +8% resistance to all elements | stats |
+| gd_b2 | Kick Them While Down | B2 | Unconscious enemies take +25% more damage from you (more) | **NEW:** damage based on target state |
+| gd_c1 | Shield at the Ready | C1 | Shield rush: cooldown 4 → 3 s | skill parameter |
 
-Звичайні моби вмирають з 1–2 ударів, тож шкала важлива для еліт (×3 життя) і боса. Еліта: ~3–4 удари до оглушення; бос: залежить від його життя (ще не задано).
+Common mobs die in 1–2 hits, so the health scale is important for elites (×3 life) and bosses. Elite: ~3–4 hits to knock out; boss: depends on its health (not yet set).
 
-### Снайпер (Рейнджер)
-| id | Назва | Тип | Ефект | Механіка |
+### Sniper (Ranger)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| sn_entry | Око яструба | вхід | +25% шансу криту, +10% урону снарядами | стати |
-| sn_key | **Далекий постріл** | ключовий | снаряди атак завдають більше урону (more) за пройденою відстанню: **0% до 150 од., лінійно до +50% на 450+ од.** | **НОВА:** урон від відстані |
-| sn_a1 | Пробивний болт | A1 | снаряди пробивають +1 ціль | параметр скіла (pierce) |
-| sn_a2 | Смертельна точність | A2 | +0.3 множника криту для снарядів | стати |
-| sn_b1 | Холоднокровність | B1 | +15% урону снарядами, +5% швидкості атаки | стати |
-| sn_b2 | Далекобійність | B2 | +25% дальності й +20% швидкості снарядів | параметри скіла |
-| sn_c1 | Відступ | C1 | +6% швидкості руху, +6% життя | стати |
+| sn_entry | Hawk Eye | entry | +25% chance to crit, +10% damage from projectiles | stats |
+| sn_key | **Far Shot** | key | Projectiles deal more damage (more) based on distance traveled: **0% at 150 units, linearly increasing to +50% at 450+ units** | **NEW:** damage based on distance |
+| sn_a1 | Piercing Bolt | A1 | Projectiles pierce +1 target | skill parameter (pierce) |
+| sn_a2 | Lethal Precision | A2 | +0.3 crit multiplier for projectiles | stats |
+| sn_b1 | Composure | B1 | +15% damage from projectiles, +5% attack speed | stats |
+| sn_b2 | Long Range | B2 | +25% range and +20% projectile speed | skill parameters |
+| sn_c1 | Fall Back | C1 | +6% movement speed, +6% life | stats |
 
-Далекий постріл: формула `more = clamp((d − 150) / 300, 0, 1) × 0.5`. Лучник-моб тримається на 280 од. → +22%. Дальність болта 620, віяла 520.
-> Перевірити на плейтесті: моби біжать на гравця, типова відстань влучання невідома. Пороги 150 / 450 перевірити телеметрією плейтесту.
+Long-range shot: formula `more = clamp((d − 150) / 300, 0, 1) × 0.5`. Bow mob stays at 280 units → +22%. Bolt range 620, wail range 520.
+> Verify on playtest: mobs run toward player, typical hit distance is unknown. Check thresholds 150 / 450 via playtest telemetry.
 
-### Трапер (Рейнджер)
-| id | Назва | Тип | Ефект | Механіка |
+### Traiper (Ranger)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| tr_entry | Сапер | вхід | +20% урону по області, +10% відновлення кулдаунів | стати |
-| tr_key | **Мінне поле** | ключовий | пастка має **3 заряди** (кожен відновлюється за кулдаун 5 с), **до 3 пасток одночасно**; вибух пастки за 0.15 с підриває інші ваші пастки в радіусі 250 | **НОВІ:** заряди скіла, ліміт активних, ланцюгова детонація |
-| tr_a1 | Швидке зведення | A1 | зведення 0.5 → 0.25 с, радіус спрацювання +25% | параметри скіла |
-| tr_a2 | Шрапнель | A2 | радіус вибуху пастки +25% (110 → 137) | параметр скіла |
-| tr_b1 | Запальна суміш | B1 | +20% урону вогнем | стати |
-| tr_b2 | Приманка | B2 | зведена пастка сповільнює ворогів у радіусі 150 на 30% | **НОВА:** аура пастки |
-| tr_c1 | Легкий крок | C1 | +6% швидкості руху; перекат: кулдаун 3 → 2.5 с | стати + параметр скіла |
+| tr_entry | Sapper | entry | +20% damage in area, +10% cooldown recovery | stats |
+| tr_key | **Minefield** | keystone | trap has **3 charges** (each recharges every 5 s cooldown), **up to 3 traps active at once**; trap explosion after 0.15 s detonates other your traps within 250 radius | **NEW:** skill charges, active limit, chain detonation |
+| tr_a1 | Quick Arming | A1 | construction time reduced from 0.5 to 0.25 s, area of effect increased by +25% | skill parameters |
+| tr_a2 | Shrapnel | A2 | explosion radius of trap increased by +25% (110 → 137) | skill parameter |
+| tr_b1 | Incendiary Mix | B1 | +20% fire damage | stats |
+| tr_b2 | Lure | B2 | detonated trap slows enemies in radius 150 by 30% | **NEW:** trap aura |
+| tr_c1 | Light Step | C1 | +6% movement speed; roll cooldown reduced from 3 to 2.5 s | stats + skill parameter |
 
-Важливо: зараз кулдаун пастки 5 с, а живе вона 8 с, тож навіть без ліміту одночасно буває не більше 2 пасток. Без зарядів «до 3 пасток» нічого не змінює, тому заряди обов'язкові (**прийнято 2026-10-22**). Середній урон за хвилину не зростає (той самий кулдаун на заряд), зростає лише сплеск (3 пастки разом ×3).
+Important: currently trap cooldown is 5 s, and it lasts 8 s, so even without active limit there are at most 2 traps active at once. Without charges "up to 3 traps" does nothing, so charges are mandatory (**accepted 2026-10-22**). Average damage per minute does not increase (same cooldown per charge); only the burst increases (3 traps together ×3).
 
-### Піромант (Маг)
-| id | Назва | Тип | Ефект | Механіка |
+### Pyromancer (Mage)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| py_entry | Жар | вхід | вогняні влучання мають **30% шансу підпалити**: підпал завдає 50% урону влучання вогнем за 3 с; не складається, діє найсильніший | **НОВИЙ статус:** підпал (урон з часом) |
-| py_key | **Погребальне вогнище** | ключовий | ворог, що помер підпаленим (або від влучання, яке його підпалило), вибухає: радіус 100, вогняний урон **30% його макс. життя**, гарантовано підпалює уражених | **НОВА:** вибух при смерті |
-| py_a1 | Розпал | A1 | шанс підпалу +20% (30 → 50%), +30% урону підпалу | **НОВІ стати:** шанс і урон підпалу |
-| py_a2 | Пекло | A2 | радіус вибуху вогняної кулі й вибухів вогнища +20% (80 → 96) | параметр скіла |
-| py_b1 | Полум'яне серце | B1 | +20% урону вогнем, +6% швидкості касту | стати |
-| py_b2 | Попіл до попелу | B2 | підпалені вороги отримують від вас +15% більше урону (more) | урон за станом цілі (як у Стража) |
-| py_c1 | Вогняна шкіра | C1 | +20% опору вогню, +12% ЕЩ | стати |
+| py_entry | Smoulder | entry | fire hits have **30% chance to ignite**: ignition deals 50% of hit damage in fire over 3 s; does not stack, only the strongest effect applies | **NEW status:** ignition (damage over time) |
+| py_key | **Pyre** | keystone | enemy that dies from ignition (or from hit that ignited them) explodes: radius 100, fire damage equal to **30% of its max life**, guarantees ignition of affected units | **NEW:** explosion on death |
+| py_a1 | Kindling | A1 | chance of burning +20% (30 → 50%), +30% damage of burning | **NEW stats:** chance and damage of burning |
+| py_a2 | Inferno | A2 | radius of fireball explosion and fire bursts +20% (80 → 96) | skill parameter |
+| py_b1 | Heart of Flame | B1 | +20% fire damage, +6% cast speed | stats |
+| py_b2 | Ashes to Ashes | B2 | enemies on fire receive +15% more damage (more) | damage by target status (like Guardian) |
+| py_c1 | Fireskin | C1 | +20% fire resistance, +12% ES | stats |
 
-Ланцюги: вибух = 30% життя загиблого, тобто менше за життя сусіда того ж типу. Сам по собі ланцюг не нескінченний: сусіди гинуть від вибуху лише разом з підпалом і ударами гравця. Еліта (×3 життя) вибухає на ~90% життя звичайного моба.
+Chains: explosion = 30% of enemy's life, i.e. less than neighbor's life of the same type. The chain itself is not infinite: neighbors die from explosion only together with burning and player attacks. Elite (×3 life) explodes at ~90% of normal mob's life.
 
-### Кріомант (Маг)
-| id | Назва | Тип | Ефект | Механіка |
+### Cryomancer (Mage)
+| id | Name | Type | Effect | Mechanics |
 |---|---|---|---|---|
-| cr_entry | Крижана хватка | вхід | Крижана нова **заморожує вже сповільнених ворогів на 1.0 с** (бос: 0.3 с); сповільнення нови триває +40% (2.5 → 3.5 с) | **НОВИЙ статус:** заморозка |
-| cr_key | **Розбиття** | ключовий | заморожені вороги отримують **+25% більше урону (more)**; заморожений ворог, що помер, розбивається: уламки завдають холодного урону **20% його макс. життя** в радіусі 90 (не заморожують) | урон за станом цілі + вибух при смерті |
-| cr_a1 | Вічна мерзлота | A1 | тривалість заморозки +50% (1.0 → 1.5 с) | **НОВИЙ стат:** тривалість заморозки |
-| cr_a2 | Холодна кров | A2 | базова атака сповільнює на 20% на 2 с (тоді перша ж нова заморожує) | параметр скіла (додати статус) |
-| cr_b1 | Холодне серце | B1 | +20% урону холодом, +10% ЕЩ | стати |
-| cr_b2 | Хуртовина | B2 | Крижана нова: радіус 150 → 180, кулдаун 3 → 2.5 с | параметри скіла |
-| cr_c1 | Іній | C1 | +15 мани, +1 реген мани/с | стати |
+| cr_entry | Icy Grip | entry | Frost Grip **freezes already slowed enemies for 1.0 s** (boss: 0.3 s); slowed duration increases by +40% (2.5 → 3.5 s) | **NEW status:** freeze |
+| cr_key | **Shatter** | keystone | Frozen enemies take **+25% more damage (more)**. On death, they shatter and deal **20% of their maximum life** as cold damage within radius 90. Shards cannot freeze. | Conditional damage and explosion on death |
+| cr_a1 | Permafrost | A1 | duration of freeze +50% (1.0 → 1.5 s) | **NEW stat:** freeze duration |
+| cr_a2 | Cold Blood | A2 | basic attack slows enemy by 20% for 2 s (then first new freeze applies) | skill parameter (add status) |
+| cr_b1 | Cold Heart | B1 | +20% cold damage, +10% ES | stats |
+| cr_b2 | Blizzard | B2 | Frost Grip: radius 150 → 180, cooldown 3 → 2.5 s | skill parameters |
+| cr_c1 | Frost | C1 | +15 mana, +1 mana regen/sec | stats |
 
-**Знайдена проблема:** сповільнення нови триває 2.5 с, а кулдаун нови 3 с. Друга нова приходить, коли сповільнення вже минуло, і комбо «дві нови підряд» без бонусів не працює. Тому вхідний вузол подовжує сповільнення до 3.5 с (**прийнято 2026-10-22**).
+**Found issue:** The delay of a new ability lasts 2.5 seconds, while its cooldown is 3 seconds. The second new ability appears after the delay has expired, and the combo "two new abilities in a row" without bonuses does not work. Therefore, the input node extends the delay to 3.5 seconds (**approved 2026-10-22**).
 
-## Скидання (прийнято 2026-10-22)
-Валюти крафту ще немає; єдина валюта зараз — **осколки** від розбирання (звичайний 1, магічний 3, рідкісний 8, унікальний 25). Скриня дає 2–4 предмети, у середньому ~2.7 осколка за предмет → **~8 осколків за забіг**, якщо розбирати все.
+## Reset (approved 2026-10-22)
+Crafting currency is still not available; the only currency currently is **shards** from disassembling (common 1, magical 3, rare 8, unique 25). A chest gives 2–4 items, on average ~2.7 shards per item → **~8 shards per run**, if disassembling everything.
 
-| Дія | Ціна | Рівень 20 | Рівень 40 |
+| Action | Cost | Level 20 | Level 40 |
 |---|---|---|---|
-| до 10 рівня (будь-що) | безкоштовно | — | — |
-| зняти один вузол (решта має лишитися з'єднаною) | 1 + рівень / 10 (вниз) осколків | 3 (~0.4 забігу) | 5 (~0.6 забігу) |
-| скинути все колесо | рівень × 1 осколок | 20 (~2.5 забігу) | 40 (~5 забігів) |
-| змінити спеціалізацію | рівень × 1.5 осколка | 30 (~4 забіги) | 60 (~7.5 забігу) |
+| up to level 10 (anything) | free | — | — |
+| remove one node (rest remains connected) | 1 + level / 10 (down) shards | 3 (~0.4 runs) | 5 (~0.6 runs) |
+| remove entire wheel | level × 1 shard | 20 (~2.5 runs) | 40 (~5 runs) |
+| change specialization | level × 1.5 shards | 30 (~4 runs) | 60 (~7.5 runs) |
 
-- **Рішення:** окремої валюти скидання немає, платимо **осколками** за цінами з таблиці. Перевіримо, коли з'явиться економіка крафту (0.3).
+- **Solution:** There is no separate reset currency; we pay **shards** according to the prices in the table. We will check when crafting economy appears (0.3).
 
-## Нові механіки для ядра (план для core-engineer)
+## New core mechanics (plan for core-engineer)
 
-**Працює на наявних статах (лише data):** усі 61 вузол колеса, крім 4 ключових; вузли спеціалізацій з позначкою «стати».
+**Works on existing stats (only data):** all 61 wheel nodes, except 4 keystones; specialization nodes marked with "stats".
 
-**Потрібно в ядрі:**
+**Required in core:**
 
-| # | Механіка | Де потрібна | Складність |
+| # | Mechanic | Where needed | Complexity |
 |---|---|---|---|
-| 1 | Модель пасивок: граф, перевірка з'єднаності, очки, скидання, очки спеціалізацій, блокування другої гілки, несумісні ключові | усе дерево | M |
-| 2 | Ціна скіла в життях, мана = 0 | Кровова жертва | S |
-| 3 | «Завжди крит» + фіксований множник | Точна рука | S |
-| 4 | Перетворення базового життя в ЕЩ, життя = 1, реген життя → ЕЩ; поведінка зілль | Кришталевий панцир | S–M |
-| 5 | Умовні модифікатори від стану гравця: «рухався за 0.5 с», «стоїть ≥ 0.5 с», «життя < X%», more від % втраченого життя | Швидкі ноги, Безумство, Невгамовність | M |
-| 6 | Урон за станом цілі (оглушена / підпалена / заморожена → more урону) | Страж, Піромант, Кріомант | S |
-| 7 | Пасивки змінюють параметри скілів (тривалість бафу, кулдаун, радіус, пробиття, дальність, швидкість снаряда, зведення пастки, додатковий статус при влучанні) | 12 вузлів спеціалізацій | M (та сама інфраструктура потрібна для модифікаторів скілів і 3-го рівня скілів) |
-| 8 | Шкала оглушення мобів (наповнення, скидання, коефіцієнт боса) + стати наповнення й тривалості оглушення | Страж | M |
-| 9 | Урон від пройденої відстані снаряда | Снайпер | S |
-| 10 | Заряди скіла, ліміт активних пасток, ланцюгова детонація | Трапер | M |
-| 11 | Аура пастки (сповільнення в зоні) | Трапер | S |
-| 12 | Статус «підпал» (урон з часом, найсильніший діє) + стати шансу й урону підпалу | Піромант (і модифікатор скіла «підпал при влучанні» з брифу) | M |
-| 13 | Вибух при смерті ворога (% його життя, радіус, статус) | Погребальне вогнище, Розбиття (і еліта «Вибуховий») | S–M |
-| 14 | Статус «заморозка» + умова «ціль уже сповільнена» + тривалість заморозки | Кріомант | S |
-| 15 | Тригер «коли отримав удар у ближньому бою» з внутрішнім кулдауном | Контратака | S |
+| 1 | Passive system: graph, connectivity check, points, reset, specialization points, blocking second branch, incompatible keystones | entire tree | M |
+| 2 | Skill cost in life, mana = 0 | Blood Magic | S |
+| 3 | "Always crit" + fixed multiplier | Precise Hand | S |
+| 4 | Convert base life to ES, life = 1, life regen → ES; potion behavior | Crystal Shell | S–M |
+| 5 | Player state-based conditional modifiers: "moved within 0.5 s", "standing ≥ 0.5 s", "life < X%", more damage based on % of life lost | Swift Feet, Madness, Unstoppable | M |
+| 6 | Damage based on target state (stunned / on fire / frozen → increased damage) | Guardian, Pyromancer, Cryomancer | S |
+| 7 | Passives modify skill parameters (buff duration, cooldown, radius, penetration, range, projectile speed, trap suppression, additional status on hit) | 12 specialization nodes | M (same infrastructure required for skill modifiers and 3rd-level skills) |
+| 8 | Enemy stun scale (filling, draining, boss coefficient) + stats for fill amount and stun duration | Guardian | M |
+| 9 | Damage from projectile travel distance | Sniper | S |
+| 10 | Skill charges, active trap limits, chain detonation | Trapper | M |
+| 11 | Trap aura (slowing in area) | Trapper | S |
+| 12 | "On fire" status (damage over time, strongest effect) + stats for fire chance and damage | Pyromancer (and skill modifier "on fire on hit" from brief) | M |
+| 13 | Death explosion (percentage of enemy life, radius, status) | Burial Flame, Shatter (and elite "Explosive") | S–M |
+| 14 | "Frozen" status + condition "target already slowed" + freeze duration | Cryomancer | S |
+| 15 | Trigger "when hit in melee" with internal cooldown | Counterattack | S |
 
-## Ризики й поєднання, за якими стежити
-- **Точна рука + Кривава Зіниця** (унікальний перстень: «крити відновлюють 2% життя»): кожне влучання лікує 2%, віяло з 5 болтів — до 10% за постріл. Пропоную обмежити лікування Зіниці (раз на 0.2 с) або виключити Точну руку з тригера. Записано в `roadmap.md` (0.4, P2).
-- **Точна рука + Чоботи Тіні** (гарантований крит після перекату): чоботи стають марними. Прийнятно, але гравцю варто показати підказку.
-- **Кровова жертва + Безумство:** задумане комбо; при 25% життя +45% more. Ризик смерті від одного удару — це і є ціна.
-- **Мінне поле + Рукавиці Безумця** (3 пастки віялом, кулдаун ×2): 3 заряди × 3 пастки = до 9 пасток. Потрібне правило: ліміт активних пасток 3 діє й тут (тоді віяло з'їдає ліміт). Записано в `roadmap.md` (0.4, P2).
-- **Кришталевий панцир + Кровова жертва:** несумісні (рішення, див. вище).
+## Risks and combinations to monitor
+- **Precise Hand + Blooded Zinica** (unique ring: "crits restore 2% life"): each hit heals 2%, with 5 bolts — up to 10% per shot. Recommend limiting Zinica's healing (once every 0.2 s) or removing Precise Hand from the trigger. Documented in `roadmap.md` (0.4, P2).
+- **Precise Hand + Tini's Boots** (guaranteed crit after a run): the boots become worn. Acceptable, but the player should be given a hint.
+- **Blood Magic + Madness**: intended combo; at 25% life +45% more. The risk of death from a single hit — that is the price.
+- **Minefield + Madness Gloves** (3 whips charges, cooldown ×2): 3 charges × 3 whips = up to 9 whips. Rule required: limit of active whips is 3, and here (then the whip consumes the limit). Recorded in `roadmap.md` (0.4, P2).
+- **Crystal Armor + Blood Magic**: incompatible (solution, see above).
 
-## Відкриті питання
-- [x] Ключовий вузол спеціалізації → на рівні 14 (варіант А).
-- [x] Мінуси для ключових вузлів спеціалізацій → немає.
-- [x] Зілля здоров'я при Кришталевому панцирі → відновлюють ЕЩ.
-- [x] Валюта скидання → осколки, ціни з таблиці.
-- [x] Ключові вузли №5–6 (інтерв'ю 2026-10-22): **Кровопивець** — великий вампіризм з усього урону, але немає регенерації життя і зілля лікують удвічі слабше; **Скляна гармата** — +40% more урону, але +40% отриманого урону. Числа — PROPOSAL, balance-analyst. Поставити на вільні позиції біля `i_w` і `i_m`. → Додано: `k_leech` біля `i_w`, `k_glass` біля `i_m`; числа в таблиці «Ключові вузли» (PROPOSAL: вампіризм 5%, ліміт 20% макс. життя/с, зілля ×0.5).
-- [x] Бос і контроль (інтерв'ю 2026-10-22): бос **не заморожується й не оглушується** — замість цього отримує сильне сповільнення. Винятки: повна шкала Стража оглушує боса коротко; для «Розбиття» Кріоманта сповільнений бос вважається «замороженим».
-- [x] Значних вузлів лишається 9.
-- [x] Вузли Снайпера про снаряди (пробиття, дальність, швидкість) діють і на базовий постріл (2026-10-22).
-- [x] Зміни параметрів скілів з різних джерел (пасивки, модифікатори, 3-й рівень) **складаються**: два +25% радіусу = +50% (2026-10-22).
-- [x] «Безумство» Берсерка рахує **життя + енергощит** як один запас: втрачено = 1 − (життя + ЕЩ) / (макс. життя + макс. ЕЩ). З Кришталевим панциром працює від ЕЩ (2026-10-22).
-- [x] Вузол, що скорочує кулдаун, узятий посеред бою: кулдаун, що вже йде, не змінюється, нове значення — з наступного використання (2026-10-22).
-- [x] Кровопивець: вампіризм лише від реально знятого життя, без надлишкового урону (2026-10-22).
-- [x] Підпал рахується від **усього урону влучання** (після криту, до захисту ворога), далі ріже опір вогню (2026-10-22).
-- [x] Тіки підпалу й вибухи при смерті **не дають вампіризму** (Кровопивець) (2026-10-22).
-- [x] Вибух при смерті = фіксований % життя загиблого: без бонусів урону героя, без криту; бонуси «більше урону по підпалених / заморожених» не діють ні на вибухи, ні на тіки підпалу (2026-10-22).
-- [x] Влучання, що вбиває, теж накладає свої статуси: нова, що заморозила й убила, викликає «Розбиття» (2026-10-22).
-- [x] Рівний за силою підпал оновлює тривалість; довший підпал розтягує той самий урон (2026-10-22).
-- [x] Вибух при смерті накладає лише підпал (сила — від підпалу героя) (2026-10-22).
-- [x] Шанс і урон підпалу з предметів без джерела підпалу нічого не дають; теги скіла не діють на підпал від вибуху (2026-10-22).
-- [x] «Заморозка» боса = **сповільнення 50%** на 0.3 с × бонуси тривалості заморозки, окремо від звичайного сповільнення (довше слабше сповільнення не зникає, діє сильніше з двох). Поки діє — бос вважається замороженим («Розбиття», +25%), потім — лише сповільненим (2026-10-22).
-- [x] Шкала оглушення **спадає**: після 2 с без ваших влучань у цього ворога вона зменшується на 25% шкали за секунду до нуля (PROPOSAL, числа в `data`, balance-analyst) (2026-10-22).
-- [x] Шкалу наповнюють лише прямі влучання героя (зокрема удар у відповідь); тіки підпалу й вибухи при смерті — ні (2026-10-22).
-- [x] Наповнення рахується від реально знятого життя (без надлишкового урону), як і вампіризм (2026-10-22).
-- [x] Шкала наповнюється й під час оглушення; надлишок понад 100% пропадає (2026-10-22).
-- [x] Звичайне оглушення боса → сповільнення 50% (PROPOSAL) на тривалість оглушення; поки діє — бос вважається оглушеним («Добити лежачого» +25%), але не замороженим (2026-10-22).
-- [x] Контратака: удар базовою атакою лише по нападнику, миттєво й безкоштовно, навіть під час ривка чи касту; форма базової атаки (дуга / снаряд) не враховується (2026-10-22).
-- [x] «Мінне поле»: понад ліміт 3 пасток найстаріша зникає без вибуху (з димком); ліміт спільний для всіх джерел пасток (2026-10-22).
-- [x] Ланцюгова детонація підриває й пастки, що ще зводяться; кожна вибухає один раз (2026-10-22).
-- [x] Узяте посеред бою «Мінне поле» не дає миттєво всі 3 заряди — наявні лишаються, решта відновлюється по черзі (2026-10-22).
-- [x] «Далекий постріл» рахує пройдену снарядом відстань від точки вильоту; діє на снаряди атак (базовий болт, Віяло), не на пастки й заклинання (2026-10-22).
-- [ ] Сповільнення від ауры пастки рахується як «сповільнений» для умов (заморозка Кріоманта) — перевірити, коли з'являться міжкласові модифікатори скілів.
+## Open Questions
+- [x] Specialization Keystone → at level 14 (variant A).
+- [x] Penalties for specializations keystones → none.
+- [x] Health potion with Crystal Armor → restores ES.
+- [x] Currency drop → shards, prices from the table.
+- [x] Keystones #5–6 (interview 2026-10-22): **Bloodsucker** — massive vampirism from all damage, but no life regeneration; healing potions restore half as much; **Glass Cannon** — +40% more damage, but +40% taken damage. Numbers — PROPOSAL, balance-analyst. Place on free positions next to `i_w` and `i_m`. → Added: `k_leech` next to `i_w`, `k_glass` next to `i_m`; numbers in the "Keystones" table (PROPOSAL: vampirism 5%, limit 20% max life/s, healing ×0.5).
+- [x] Boss and control (interview 2026-10-22): the boss **does not freeze or stun** — instead, it receives strong slowing. Exceptions: full Guardian scale stuns the boss briefly; for "Shatter", Frostmantra's slowed boss is considered "frozen".
+- [x] Number of notable nodes remains 9.
+- [x] Sniper nodes for bullets (penetration, range, speed) work on basic shot (2026-10-22).
+- [x] Changed skill parameters from various sources (passives, modifiers, 3rd level) **combine**: two +25% radius = +50% (2026-10-22).
+- [x] "Berserker's Madness" counts **life + energy shield** as one pool: lost = 1 − (life + ES) / (max life + max ES). Works with Crystal Armor based on ES (2026-10-22).
+- [x] A cooldown-reducing node taken during combat: cooldown already active remains unchanged; new value applies from next use (2026-10-22).
+- [x] Vampire effect for the Bloodsucker: only from actually taken life, not from excess damage (2026-10-22).
+- [x] Burning is calculated from **total damage dealt** (after crit, before enemy defense), then reduced by fire resistance (2026-10-22).
+- [x] Death-related burning and explosion effects **do not grant vampirism** (Bloodsucker) (2026-10-22).
+- [x] Death explosion = fixed % of victim's life: without hero's damage bonus, without crit; bonuses "more damage on burned/frozen" do not apply to explosions or burning ticks (2026-10-22).
+- [x] Killing hits also apply their status effects: a new freezing hit that kills triggers "Shatter" (2026-10-22).
+- [x] Equal strength burning refreshes duration; longer burning extends the same damage (2026-10-22).
+- [x] Death explosion applies only burning (damage based on hero's burning) (2026-10-22).
+- [x] Chance and damage of burning from items without a burning source provide nothing; skill tags do not affect burning from explosions (2026-10-22).
+- [x] "Freeze" on boss = **50% slowdown** for 0.3 s × freeze duration bonuses, separately from normal slowdown (longer slowdown doesn't disappear, stronger effect takes precedence). While active — the boss is considered frozen ("Shatter", +25%), then only slowed down (2026-10-22).
+- [x] Stun meter **decreases**: after 2 seconds without your hits on this enemy, it decreases by 25% per second until reaching zero (PROPOSAL, numbers in `data`, balance-analyst) (2026-10-22).
+- [x] The stun meter is filled only by direct hero hits (specifically, counterattacks); burn ticks and explosions on death — no. (2026-10-22).
+- [x] Fill is calculated from actually taken life (without excess damage), just like vampirism (2026-10-22).
+- [x] The stun meter fills and drains during stun; excess over 100% is lost (2026-10-22).
+- [x] Normal boss stun → 50% slowdown (PROPOSAL) for the duration of the stun; while active, the boss is considered stunned ("Kill the lying one" +25%), but not frozen (2026-10-22).
+- [x] Counterattack: basic attack only against the attacker, instantly and free of cost, even during a rush or cast; the form of basic attack (arc / projectile) is not counted (2026-10-22).
+- [x] "Minefield": beyond the 3-charge limit, the oldest mine disappears without explosion (with smoke); the limit is shared across all mine sources (2026-10-22).
+- [x] Chain detonation triggers mines that are still being deployed; each explosion occurs once (2026-10-22).
+- [x] Mines taken during combat do not instantly grant all 3 charges — existing charges remain, the rest are restored in sequence (2026-10-22).
+- [x] "Ranged shot" calculates the distance traveled by the projectile from the launch point; applies to attack projectiles (basic bolt, Aether), not to mines or spells (2026-10-22).
+- [ ] Slowdown from mine aura is counted as "slowed" for conditions (frost freeze of Cryomancer) — verify when cross-class skill modifiers appear.

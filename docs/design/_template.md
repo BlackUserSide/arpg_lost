@@ -1,19 +1,19 @@
-# <Назва системи>
+# <System Name>
 
-**Статус:** draft
-**Етап:** M1 / M2 / M3 / ...
+**Status:** draft
+**Stage:** M1 / M2 / M3 / ...
 
-## Мета
-Навіщо ця система гравцеві, яке рішення чи відчуття вона дає.
+## Goal
+Why this system exists, what decision or feeling does it provide to the player.
 
-## Правила
-Як працює механіка. Формули, умови, взаємодія з іншими системами.
+## Rules
+How the mechanic works. Formulas, conditions, interaction with other systems.
 
-## Контент
-Перелік сутностей (скіли, афікси, моби...) з ключовими параметрами-орієнтирами.
+## Content
+List of entities (skills, affixes, mobs...) with key parameter benchmarks.
 
-## Крайні випадки
-Що відбувається при нулі, переповненні, комбінаціях, смерті посеред дії тощо.
+## Edge Cases
+What happens in cases of zero, overflow, combinations, death during action, etc.
 
-## Відкриті питання
+## Open Questions
 - [ ] ...
