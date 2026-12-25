@@ -1,61 +1,61 @@
-# Бій
+# Fight
 
-**Статус:** draft
-**Етап:** M1 (базовий бій), M2 (статуси)
+**Status:** draft
+**Stage:** M1 (basic fight), M2 (stats)
 
-## Мета
-Швидкий, «сочний» клір натовпів мобів, що вкладається в 3–5-хвилинний забіг. Гравець відчуває силу білда через те, як швидко тануть хвилі, і ризикує на босі.
+## Goal
+Fast, "tight" clearing of mob crowds within a 3–5 minute run. The player feels the power of their build through how quickly waves collapse, and they take risks on bosses.
 
-## Правила
+## Rules
 
-### Темп
-- Звичайний моб гине від 1–2 ударів основного скіла гравця відповідного рівня. Натовпи замість поодиноких сильних ворогів.
-- Боси й елітні моби (якщо будуть) значно товстіші. Цифри задаються окремо в `mobs.md` / `maps.md`.
+### Pace
+- A regular mob dies from 1–2 hits of the player's main skill at the appropriate level. Crowds replace individual strong enemies.
+- Bosses and elite mobs (if any) are significantly larger. Numbers are specified separately in `mobs.md` / `maps.md`.
 
-### Крит
-- Шанс криту задається скілом або зброєю (база).
-- Базовий множник криту: ×1.5 урону.
-- І шанс, і множник ростуть від афіксів і пасивок (як `increased` / `flat` модифікатори за загальною формулою статів).
+### Critical Hit
+- The chance of a critical hit is determined by the skill or weapon (base).
+- Base critical multiplier: ×1.5 damage.
+- Both the chance and multiplier increase from affixes and passives (as `increased` / `flat` modifiers following the general stats formula).
 
-### Захист гравця
-- **Опори** до вогню, холоду, блискавки. Знижують відповідний урон на свій відсоток. **Кап: 75%.**
-- **Броня** зменшує фізичний урон за формулою в стилі PoE: краще ріже дрібні удари, гірше великі.
-  `зниження = броня / (броня + K × урон)`, K у data. Проти важких ударів боса броні недостатньо.
+### Player Defense
+- **Resistances** to fire, cold, lightning. Reduce corresponding damage by a percentage. **Cap: 75%.**
+- **Armor** reduces physical damage using a PoE-style formula: better against small hits, worse against large ones.
+`reduction = armor / (armor + K × damage)`, K in data. Armor is insufficient against heavy boss attacks.
 
-### Ресурси та лікування
-- **Ресурс класу:** власне відновлення (див. `classes.md`), зілля ресурсу немає.
-- **Здоров'я:** зілля із зарядами. Заряди поповнюються від вбивств (як фласки в PoE). Заохочує агресивну гру.
-- Рішення 2026-10-23: у 0.4 **лише зілля життя** (одна кнопка, заряди від вбивств). Зілля ресурсу не робимо: Лють / Енергія / Мана мають власне відновлення (`classes.md`). На телефоні 3 скіли + 1 зілля = 4 кнопки.
-- Рішення 2026-10-26 — зілля життя:
-  - Лікує **~40% максимального життя за 1 с** (не миттєво).
-  - **3 заряди**, забіг починається з повним зіллям; **заряд за ~15 вбивств**, еліта дає більше.
-  - Клавіша на десктопі — **1**.
-  - З **Кровопивцем** лікує ×0.5; з **Кришталевим панциром** лікує ЕЩ.
-  - Числа — у `src/data/`, PROPOSAL до ребалансу.
+### Resources and Healing
+- **Class resource:** self-healing (see `classes.md`). No resource potion.
+- **Health:** healing potions with charges. Charges refill from kills (like flash in PoE). Encourages aggressive play.
+- Decision 2026-10-23: in 0.4 **only health potions** (one button, charges from kills). No resource potion: Rage / Energy / Mana have their own regeneration (`classes.md`). On mobile, 3 skills + 1 health potion = 4 buttons.
+- Decision 2026-10-26 — health potion:
+  - Restores **~40% of maximum life over 1 s** (not instantly).
+  - **3 charges**, the run starts with full health potion; **a charge every ~15 kills**, elites give more.
+  - Desktop button — **1**.
+  - With **Bloodsucker** heals ×0.5; with **Crystal Armor** heals ES.
+  - Numbers — in `src/data/`, PROPOSAL until rebalance.
 
-### Рухові скіли
-- **Перекат рейнджера і телепорт мага** дають невразливість на час руху.
-- **Ривок воїна** невразливості не дає (компенсується оглушенням).
+### Movement skills
+- **Ranger's slide and mage's teleport** grant invulnerability during movement.
+- **Warrior's rush** does not grant invulnerability (compensated by stun).
 
-### Атаки мобів
-- **Сильні атаки та атаки боса** телеграфуються: зона на землі перед ударом, від якої можна ухилитися.
-- **Слабкі атаки** б'ють одразу.
+### Monster attacks
+- **Strong attacks and boss attacks** are telegraphed: a zone on the ground before the hit, from which you can dodge.
+- **Weak attacks** hit immediately.
 
-### Смерть гравця
-- Смерть на карті завершує забіг.
-- **Досвід лишається.** Лут під час забігу не падає; при смерті гравець отримує втішну нагороду (див. `maps.md`).
-- Пізніше (M5): воскресіння за rewarded-рекламу.
+### Player death
+- Death on the map ends the run.
+- **Experience is retained.** Loot during the run does not drop; upon death, the player receives a consolation reward (see `maps.md`).
+- Later (M5): resurrection via rewarded advertisement.
 
-### Статуси
-- **У M1 статусів немає:** тільки чистий урон.
-- Статуси (оглушення, сповільнення, підпал) з'являються разом зі скілами класів у M2.
-> PROPOSAL (agent, реалізовано в M2): статус зі скіла накладається **гарантовано**; дані підтримують і шанс (`chance`), щоб модифікатори / афікси могли давати «X% шанс підпалу».
-- **Оглушення:** моб не рухається й не атакує. **Сповільнення:** знижує швидкість руху й атаки моба на свою величину; кілька сповільнень не складаються, діє найсильніше.
+### Statuses
+- **In M1 there are no statuses:** only pure damage.
+- Statuses (stun, slow, burn) appear together with class skills in M2.
+> PROPOSAL (agent, implemented in M2): status from a skill is applied **guaranteed**; data supports and includes a chance (`chance`) so that modifiers/affixes can provide "X% chance of burn".
+- **Stun:** the monster does not move or attack. **Slow:** reduces the monster's movement and attack speed by its own value; multiple slows do not stack, the strongest one applies.
 
-## Крайні випадки
-- Опори понад кап зберігаються в статах (щоб дебафи «знімали» надлишок), але діють максимум на 75%.
-- Опори можуть бути **від'ємними** (дебафи, штрафи високих карт), тоді відповідний урон збільшується.
+## Edge Cases
+- Buffs exceeding caps are retained in stats (so debuffs "remove" excess), but they function at most at 75%.
+- Buffs can be **negative** (debuffs, penalties for high maps), then the corresponding damage increases.
 
-## Відкриті питання
-- [ ] Підтвердити: статуси від скілів гарантовані (див. PROPOSAL).
-- [ ] Зілля мани: та сама механіка зарядів, що й у здоров'я?
+## Open Questions
+- [ ] Confirm: statuses from skills are guaranteed (see PROPOSAL).
+- [ ] Mana potions: same charging mechanics as health?

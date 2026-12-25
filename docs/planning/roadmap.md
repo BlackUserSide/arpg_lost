@@ -1,196 +1,196 @@
-# Дорожня карта й беклог
+# Roadmap and Backlog
 
-Живий список справ. Кожна справа має **версію**, **пріоритет** і **розмір**. Тут записуємо й відкладене, щоб нічого не загубилося.
+Living list of tasks. Each task has **version**, **priority**, and **size**. Here we record and track everything to ensure nothing is lost.
 
-## Готовність до MVP · 25 грудня 2026
+## Readiness for MVP · December 25, 2026
 
-**Ігровий цикл реалізовано. Найближчий крок — ЗБТ-1 на ПК і телефоні.** Для публічного Basic Launch ще бракує результатів плейтесту, перевірки балансу та запуску в CrazyGames Preview. У плані немає окремого критерію приймання MVP, тому готовність до цих двох етапів оцінюємо окремо.
+**Game loop implemented. Next step — ZBT-1 on PC and mobile.** For public Basic Launch, player testing results, balance checks, and CrazyGames Preview launch are still missing. There is no separate MVP acceptance criterion in the plan, so readiness for these two stages is evaluated separately.
 
-Зріз `main` на [da47717](https://github.com/BlackUserSide/arpg_lost/commit/da4771768c602e41def8342d3f51ff2e35ddc98c), версія пакета **0.4.2**. Етап 0.5 триває. У беклозі нижче всі **10 із 10 завдань P0** позначені як виконані. Цей підрахунок не охоплює перевірки P1 на реальних пристроях.
+Commit `main` at [da47717](https://github.com/BlackUserSide/arpg_lost/commit/da4771768c602e41def8342d3f51ff2e35ddc98c), package version **0.4.2**. Phase 0.5 is ongoing. In the backlog below, all **10 out of 10 P0 tasks** are marked as completed. This count does not include P1 checks on real devices.
 
-| Напрям | Що вже є | Що перевірити або доробити |
+| Direction | What already exists | What to verify or complete |
 |---|---|---|
-| Перший забіг | [Навчання](../design/tutorial.md) веде від створення героя через бій до інвентаря, талантів і повторного входу. Є пропуск і повтор. | На чистому профілі перевірити, чи гравець самостійно починає другий забіг після перемоги й після поразки. |
-| Бій і прогрес | [3 класи, 9 умінь](../../src/data/classes.ts), пасивки, модифікатори, крафт, [24 афікси, 10 унікальних і 3 легендарні предмети](../../src/data/items.ts). | Перевірити темп усіх трьох класів. У [симуляції воїна](../balance/warrior-early.md) на вибраних рівнях 10–20 середнє медіан часу перемоги на стандартному комплекті — 179 с, на рідкісному — 116 с. Ціль — 180–300 с. |
-| Кампанія | [40 рівнів карт](../../src/data/maps.ts), дві зони, 7 типів ворогів у хвилях, 3 кімнати й один бос-некромант. | Перевірити повторюваність і проходження після 30-го рівня. [Глави із завданнями](../../src/experiment.ts) доступні лише у dev-збірці за `?campaign=chapters` з окремим профілем. Ключі після 40-го відкладені до завершення ЗБТ-1. |
-| Телефон і збереження | Сенсорне керування, компактний інтерфейс, локальний прогрес. [Захист від перезапису](../../src/render/app.ts) новішого сейву працює. | На реальному телефоні перевірити приціл, читабельність і 60 FPS у бою. Додати попередження про режим лише читання. |
-| Публічна збірка | [Адаптер SDK v3](../../src/platform/crazyGames.ts) надсилає події завантаження та гри. Є локальний режим без SDK. | У CrazyGames Preview перевірити обсяг завантаження до першого `gameplayStart`, події паузи й відновлення та збереження після перезапуску. Вхід, хмара й реклама заплановані на Full Launch. |
+| First run | [Tutorial](../design/tutorial.md) leads from character creation through combat to inventory, talents, and re-login. There is a skip and a retry. | On a clean profile, verify that the player independently starts a second run after a win and after a loss. |
+| Combat and progress | [3 classes, 9 skills](../../src/data/classes.ts), passives, modifiers, crafting, [24 affixes, 10 unique and 3 legendary items](../../src/data/items.ts). | Verify the pace of all three classes. In the [warrior simulation](../balance/warrior-early.md) at selected levels 10–20, the median time to win on standard gear is 179 seconds, on rare gear — 116 seconds. Target: 180–300 seconds. |
+| Campaign | [40 level maps](../../src/data/maps.ts), two zones, 7 types of enemies in waves, 3 rooms and one boss necromancer. | Verify repetition and progression after level 30. [Chapters with tasks](../../src/experiment.ts) are available only in dev build via `?campaign=chapters` with a separate profile. Keys after level 40 are postponed until the completion of ZBT-1. |
+| Phone and saving | Touch control, compact interface, local progress. [Save overwrite protection](../../src/render/app.ts) for new saves works. | On a real phone, verify aiming, readability, and 60 FPS in combat. Add a warning about read-only mode. |
+| Public collection | [SDK v3 adapter](../../src/platform/crazyGames.ts) sends load and game start events. A local mode without SDK is available. | In CrazyGames Preview, verify load volume until first `gameplayStart`, pause/resume events, and save after restart. Login, cloud, and ads are scheduled for Full Launch. |
 
-**Локальна перевірка [релізної збірки](release.md)**
+**Local check [release build](release.md)**
 
-Пройшли 951 тест у 63 файлах, lint і `npm run build -- --mode crazygames` з перевіркою типів, без бета-замка та QA. У `dist/` 194 файли, 16,65 МБ. ZIP — 14,41 МБ, `index.html` у корені. У headless Chrome з вимкненим зовнішнім SDK розпакована гра в iframe з підпапки дійшла до меню без помилок завантаження локальних ресурсів. Vite попереджає про розмір основного JS-файлу (2,08 МБ). [Перенесення завантаження бойових атласів у забіг](https://github.com/BlackUserSide/arpg_lost/pull/18) ще на рев’ю й у ці виміри не входить.
+Passed 951 tests in 63 files, lint and `npm run build -- --mode crazygames` with type checking, no beta lock or QA. In `dist/` there are 194 files, 16.65 MB. ZIP — 14.41 MB, `index.html` in the root. In headless Chrome with external SDK disabled, the game unpacked in iframe from a subfolder reached the menu without loading local resource errors. Vite warns about the main JS file size (2.08 MB). [Moving battle atlas loading into run](https://github.com/BlackUserSide/arpg_lost/pull/18) is still under review and not included in these metrics.
 
-**Послідовність перевірок**
+**Check sequence**
 
-1. **ЗБТ-1.** На ПК і телефоні пройти навчання, бій, отримання нагороди й повторний забіг. Перезавантажити сторінку та перевірити героя, інвентар і відкриту карту. Записати пристрій, FPS, клас, час забігу та причини поразок.
-2. **Після ЗБТ-1.** За результатами скоригувати баланс і повторити проблемні сценарії на ЗБТ-2. Окремо перевірити пізні карти й темп отримання досвіду.
-3. **До Basic Launch.** Звірити залишок етапів 0.6–0.8, зокрема контент, плейтести й вичитку DE/PL. Перевірити кандидат 0.9 у Preview на ПК і телефоні.
+1. **ZBT-1.** On PC and phone, complete training, battle, obtain rewards, and repeat run. Reload the page and verify the character, inventory, and open map. Record device, FPS, class, run time, and reasons for losses.
+2. **After ZBT-1.** Based on results, adjust balance and repeat problematic scenarios on ZBT-2. Individually verify late maps and experience gain tempo.
+3. **Until Basic Launch.** Verify remaining stages 0.6–0.8, especially content, playtests, and DE/PL analysis. Check candidate 0.9 in Preview on PC and phone.
 
-## Градація
+## Gradation
 
-### Версії (`0.MINOR.PATCH`, до релізу 1.0)
-- **MINOR** — етап гри (нова велика можливість). **PATCH** — виправлення й дрібні покращення всередині етапу.
-- Поточна версія показується в головному меню й живе в `package.json`.
+### Versions (`0.MINOR.PATCH`, until release 1.0)
+- **MINOR** — game stage (major new feature). **PATCH** — fixes and minor improvements within a stage.
+- Current version is displayed in the main menu and live in `package.json`.
 
-| Версія | Назва | Суть | Статус |
+| Version | Name | Description | Status |
 |---|---|---|---|
-| 0.1 | Прототип ядра | бій, стати, арена, один клас | ✅ |
-| 0.2 | Класи й лут | 3 класи, 9 скілів, предмети з афіксами, інвентар, акаунт, UI | ✅ |
-| 0.3 | Прогресія | досвід і рівні, пасивки, ресурс класу, рівні скілів, модифікатори скілів, локалізація, крафт | ✅ |
-| 0.4 | Забіг | лінійні карти (3 кімнати + бос), алтар, таймер, скриня, еліти, нові моби, ріст мобів; унікальні й легендарні; зілля; захист сейву (ключі після 40 — після ЗБТ-1) | ✅ |
-| **0.5** | **Мобільні й оптимізація** | сенсорне керування, оптимізація спрайтів і ваги, продуктивність | 🔄 |
-| **ЗБТ-1** | Закритий тест | дизайнер + QA проходять гру (десктоп і телефон); після — **великий ребаланс за фідбеком**, потім мале **ЗБТ-2** перевіряє його | ⬜ |
-| 0.6 | Вигляд і поліш | кастомізація героя, оточення, звук, VFX, лор та історія, тюторіал, перші 60 секунд | 🔄 |
-| 0.7 | Контент | більше карт, мобів, босів, афіксів ключа, унікальних предметів | 🔄 |
-| 0.8 | Утримання й тести | досягнення, щоденні завдання, статистика профілю, плейтести з живими людьми | ⬜ |
-| 0.9 | Кандидат на Basic Launch | підготовлено адаптер SDK і пакування ZIP, залишаються Preview порталу, баланс і виправлення | 🔄 підготовка |
-| 1.0 | Full Launch | CrazyGames SDK: реклама, хмарні збереження, вхід | ⬜ |
-| 1.x | Після запуску | мобільні магазини, бекенд, лідерборди, торгівля | ⬜ |
+| 0.1 | Core prototype | battle, stats, arena, one class | ✅ |
+| 0.2 | Classes and loot | 3 classes, 9 skills, items with affixes, inventory, account, UI | ✅ |
+| 0.3 | Progression | experience and levels, passives, class resources, skill levels, skill modifiers, localization, crafting | ✅ |
+| 0.4 | Run | linear maps (3 rooms + boss), altar, timer, chest, elites, new mobs, mob growth; unique and legendary; potions; save protection (keys after 40 — after ZBT-1) | ✅ |
+| **0.5** | **Mobile and optimization** | touch control, sprite and weight optimization, performance | 🔄 |
+| **ZBT-1** | Closed test | designers and QA play the game (desktop and phone); afterwards — **major rebalance based on feedback**, then small **ZBT-2** verifies it | ⬜ |
+| 0.6 | Appearance and polish | character customization, environment, sound, VFX, lore and story, tutorial, first 60 seconds | 🔄 |
+| 0.7 | Content | more maps, mobs, bosses, affixes, unique items | 🔄 |
+| 0.8 | Maintenance and Testing | achievements, daily tasks, profile statistics, playtests with live people | ⬜ |
+| 0.9 | Candidate for Basic Launch | SDK adapter and ZIP packaging prepared, Preview portal remains, balance and fixes left | 🔄 preparation |
+| 1.0 | Full Launch | CrazyGames SDK: advertising, cloud saving, login | ⬜ |
+| 1.x | Post-Launch | mobile stores, backend, leaderboards, trading | ⬜ |
 
-### Пріоритет
-- **P0** — блокує версію або гру (критичний баг, без цього не працює).
-- **P1** — важливо для своєї версії.
-- **P2** — бажано, можна перенести на наступну версію.
-- **P3** — ідея / колись.
+### Priority
+- **P0** — blocks the version or game (critical bug, without this it doesn't work).
+- **P1** — important for the version.
+- **P2** — desired, can be moved to the next version.
+- **P3** — idea / future.
 
-### Розмір
-- **S** — до однієї робочої сесії. **M** — 2–3 сесії. **L** — 4+ сесії.
+### Size
+- **S** — within one working session. **M** — 2–3 sessions. **L** — 4+ sessions.
 
-### Статус
-⬜ не почато · 🔄 в роботі · ✅ готово · ⏸ відкладено · ❓ потрібне рішення дизайнера
+### Status
+⬜ not started · 🔄 in progress · ✅ ready · ⏸ postponed · ❓ needs designer decision
 
-## Беклог
+## Backlog
 
-### 0.2 — Класи й лут
-| Справа | Пріор. | Розмір | Статус |
+### 0.2 — Classes and Loot
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Ядро луту: бази, 24 афікси, тири, генерація, екіпірування | P0 | M | ✅ |
-| Інвентар: лялька, схованка, підказки, розбирання | P0 | M | ✅ |
-| Підкручувати випадіння під клас? | P2 | S | ❓ |
-| Назви магічних предметів «Префікс База Суфікса» | P3 | S | ❓ |
-| Атаки обрізаються при високій швидкості атаки | P2 | S | ⬜ |
+| Loot core: bases, 24 affixes, tiers, generation, equipping | P0 | M | ✅ |
+| Inventory: doll, hiding place, hints, disassembling | P0 | M | ✅ |
+| Should loot drops be tuned per class? | P2 | S | ❓ |
+| Names of magical items "Prefix Base Suffix" | P3 | S | ❓ |
+| Attacks are clipped at high attack speed | P2 | S | ⬜ |
 
-### 0.3 — Прогресія
-| Справа | Пріор. | Розмір | Статус |
+### 0.3 — Progression
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Досвід і рівні героя; увімкнути вимогу рівня предметів (`enforceLevelRequirement`) | P0 | M | ✅ |
-| Плашка «Маєте N очок талантів» — разом із деревом пасивок | P1 | S | ✅ |
-| Арена: рівень зони = рівень героя (тимчасово, до карт у 0.4); рівень предметів нагороди = рівень зони + до 3 за хвилі | P1 | S | ✅ |
-| Бонус досвіду за закриття карти — разом із картами | P1 | S | ✅ |
-| Інтерв'ю: ендгейм (куди йде досвід після 40) — `endgame.md` | P1 | S | ✅ |
-| Спеціалізації: 2 на клас, гілка дерева, з рівня 6 (`passives.md`) | P1 | M | ✅ |
-| Рівні скілів 1–3 з ефектом 3-го рівня | P1 | M | ✅ |
-| Інтерв'ю + дерево пасивок (~60 вузлів): дизайн у `passives.md`, розкладка колеса затверджена в `passives-wheel.md` | P1 | L | ✅ |
-| Ресурс класу: Лють (воїн) / Енергія (рейнджер) / Мана (маг), усе «манове» → «ресурс» (`classes.md`); зробити ДО модифікаторів скілів і крафту | P1 | M | ✅ |
-| Модифікатори скілів (2 слоти): дизайн у `skill-modifiers.md` (14 модифікаторів, вкладка, розбір) | P1 | M | ✅ |
-| Підказка «Додаткових снарядів» показує «Снаряди +1, +20%» — переписати зрозуміло (віяло +2, одиночний +1) | P3 | S | ⬜ |
-| Локалізація: англійська (за замовчуванням), українська, німецька, польська (рішення дизайнера 2026-10-23); мова за мовою браузера + перемикач у головному меню (вибір зберігається); усі тексти через файли перекладів | P1 | L | ✅ |
-| Крафт: валюта, перекат / додавання афікса / підвищення рідкості | P1 | M | ✅ |
-| Іконка Есенції (зараз тимчасовий гліф ✦) — ui-designer | P2 | S | ⬜ |
-| Що відбувається з предметами при видаленні героя | P2 | S | ❓ |
-| Крит на арені візуально не виділяється (більша цифра / колір / звук) — особливо помітно з «Точною рукою» | P2 | S | ⬜ |
-| Екран талантів на телефоні: підказка внизу налазить на підписи вузлів | P2 | S | ⬜ |
-| Перевірити гліф ♥ (вартість скіла в житті) у шрифті UI на iOS Safari / Android | P3 | S | ⬜ |
-| Головне меню: герой біля вогнища не сидить, а безперервно програє анімацію (регресія, повідомив дизайнер 2026-10-23) | P1 | S | ✅ |
-| Тонкі темні лінії навколо спрайтів, коли багато мобів гине разом (сусідні кадри атласу «протікають»?). Помічено в headless-браузері, перевірити у звичайному; лікування — відступи між кадрами (extrude) або цілі пікселі | P2 | S | ❓ |
-| Довгий ланцюг «Погребального вогнища» на 20+ мобів заливає екран помаранчевим — можливо, приглушити | P3 | S | ❓ |
+| Experience and character levels; enable level requirement for items (`enforceLevelRequirement`) | P0 | M | ✅ |
+| "You have N talent points" tooltip — together with passive tree | P1 | S | ✅ |
+| Arena: zone level = character level (temporary, until maps in 0.4); item level reward = zone level + up to 3 per wave | P1 | S | ✅ |
+| Experience bonus for completing a map — together with maps | P1 | S | ✅ |
+| Interview: endgame (where does experience go after level 40) — `endgame.md` | P1 | S | ✅ |
+| Specializations: 2 per class, branch of tree, at level 6 (`passives.md`) | P1 | M | ✅ |
+| Skill levels 1–3 with 3rd-level effect | P1 | M | ✅ |
+| Interview + passive tree (~60 nodes): design in `passives.md`, wheel layout approved in `passives-wheel.md` | P1 | L | ✅ |
+| Class resource: Rage (Warrior) / Energy (Ranger) / Mana (Mage), all "mana-based" → "resource" (`classes.md`); implement BEFORE skill modifiers and crafting | P1 | M | ✅ |
+| Skill modifiers (2 slots): design in `skill-modifiers.md` (14 modifiers, tab, breakdown) | P1 | M | ✅ |
+| "Extra ammo" tooltip shows "Ammo +1, +20%" — rewrite clearly (ranged +2, single +1) | P3 | S | ⬜ |
+| Localization: English (default), Ukrainian, German, Polish (designer's decision 2026-10-23); language by browser setting + switcher in main menu (selection is saved); all texts via translation files | P1 | L | ✅ |
+| Crafting: currency, transfer / add affix / increase rarity | P1 | M | ✅ |
+| Essence icon (currently temporary glyph ✦) — ui-designer | P2 | S | ⬜ |
+| What happens to items when a hero is deleted | P2 | S | ❓ |
+| Critical on arena is not visually highlighted (larger number / color / sound) — especially noticeable with "Precise Hand" | P2 | S | ⬜ |
+| Talent screen on mobile: tooltip at bottom overlaps node labels | P2 | S | ⬜ |
+| Verify glyph ♥ (skill cost in life) in UI font on iOS Safari / Android | P3 | S | ⬜ |
+| Main menu: hero next to the fire doesn't sit, but continuously plays animation (regression, reported by designer 2026-10-23) | P1 | S | ✅ |
+| Thin dark lines around sprites when many mobs die together (adjacent atlas frames "bleed" through?). Observed in headless browser, verify in regular browser; healing — gaps between frames (extrude) or pixel-aligned targets | P2 | S | ❓ |
+| Long chain of "Graveyard Fire" affecting 20+ mobs fills the screen with orange — possibly suppress | P3 | S | ❓ |
 
-### 0.4 — Забіг ✅ (закрито 2026-10-26, v0.4.0; відкриті дрібниці перенесено в 0.5 / 0.6 / ребаланс)
-| Справа | Пріор. | Розмір | Статус |
+### 0.4 — Run ✅ (closed 2026-10-26, v0.4.0; small items moved to 0.5 / 0.6 / rebalance)
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Кімнати, двері, алтар боса, таймер 5 хв, скриня, втішна нагорода (замінює тимчасову нагороду арени) | P0 | L | ✅ |
-| Бос: 2–3 атаки з попередженням, міньйони, 2-га фаза; модель боса | P0 | L | ✅ |
-| Еліти з 4 модифікаторами | P1 | M | ✅ |
-| Банер «Маєте N очок талантів» у забігу висить посеред екрана під смугою боса — прибрати або зменшити в забігу | P2 | S | ✅ |
-| Зілля життя: заряди від вбивств, одна кнопка (`combat.md`); взаємодія з Кровопивцем (×0.5) і Кришталевим панцирем (ЕЩ) | P1 | M | ✅ |
-| Вибір карти в хабі: «У підземелля» → найвища відкрита + список відкритих; прогрес карт у кожного героя свій | P0 | S | ✅ |
-| Нові моби кожні 5 рівнів карт: у 0.4 — 4 (щитоносець 5, метальник 10, могильник 15, культист 20; `mobs.md`) | P1 | M | ✅ |
-| Есенція у скрині: 0,1 за еліту + 0,5 за боса (~1 за карту), при провалі — лише частка еліт (`crafting.md`) | P1 | S | ✅ |
-| «Особливі ефекти» в ядрі → 10 унікальних предметів — 10 з 10: 6a (модель, випадіння, легендарний поріг, Вінець, Розщеплювач, Серце Зими, Жнець), 6b (Клятва, Зіниця, Ріг, Рукавиці, Чоботи, Перстень) | P1 | L | ✅ |
-| 3 легендарні: Око Безодні, Годинник Останньої Миті, Корона Пожирача — Корона ✅ (6c), Годинник ✅ (6d), Око ✅ (6e) | P1 | L | ✅ |
-| Унікальна зброя падає лише своєму класу (рішення дизайнера 2026-10-26) | P1 | S | ✅ |
-| Унікальні й легендарні при повній схованці не розбираються — переповнення / «пошта», поки гравець не звільнить місце (рішення дизайнера 2026-10-26) — ядро і сейв (v8); вкладка «Пошта» в інвентарі (кнопка «Пошта: N», «Забрати»), рядок у підсумку скрині, автозаповнення на вході в хаб / інвентар | P1 | M | ✅ |
-| Ріст життя й урону мобів з рівнем карти (зараз росте лише досвід; без цього дерево ×2–3 і предмети роблять пізні забіги надто короткими для формату 3–5 хв, див. `passives-wheel.md`) | P1 | M | ✅ |
-| Перевірка сейву при завантаженні: неможливі значення (рівень, афікси/тири предметів, валюта, модифікатори) скидаються; для дерева пасивок вже є (рішення дизайнера 2026-10-22) | P2 | M | ✅ |
-| Контрольна сума сейву: `{data, sig}`, sig = хеш(JSON + сіль у коді), у save-адаптері (local і cloud). Не збіглось → відкат до резервної копії (останній чесний сейв). Старі сейви без sig приймаються один раз і підписуються; порядок: перевірка → міграція → підпис. Захист від випадкових чітерів, не від серйозних; справжній — лише сервер (рішення дизайнера 2026-10-22) | P2 | S | ✅ |
-| Модифікатор, якого більше немає в даних, при завантаженні зараз тихо зникає — розбирати його на осколки (разом із перевіркою сейву) | P2 | S | ✅ |
-| Вихід через «Завершити забіг» втрачає знайдені модифікатори, як смерть; при провалі за часом — лишаються (рішення дизайнера 2026-10-23, `maps.md`) | P2 | S | ✅ |
-| Кривава Зіниця: обмежити лікування (напр. раз на 0.2 с), бо з «Точною рукою» кожне влучання лікує 2% — лікування не частіше ніж раз на 0.2 с (6b) | P2 | S | ✅ |
-| Рукавиці Безумця + «Мінне поле»: ліміт 3 активні пастки діє й на віяло з 3 пасток — спільний ліміт, друге віяло прибирає 3 найстаріші (6b) | P2 | S | ✅ |
-| Ендгейм: ключ героя +N (рівень за часом +1/+2/+3, провал −1, кнопка −1), 4–6 афіксів ключа, нагорода за шкалу досвіду після 40 (`endgame.md`) — **перенесено на після ЗБТ-1** (рішення дизайнера 2026-10-26: на ЗБТ до 40 рівня не дійдуть) | P1 | L | ⏸ |
+| Rooms, doors, boss altar, 5-minute timer, chest, consolation reward (replaces temporary arena reward) | P0 | L | ✅ |
+| Boss: 2–3 attacks with warning, minions, 2nd phase; boss model | P0 | L | ✅ |
+| Elite with 4 modifiers | P1 | M | ✅ |
+| "You have N talent points" banner in run hangs in the middle of the screen under the boss bar — remove or reduce in run | P2 | S | ✅ |
+| Life potion: attack-based charges, one button (`combat.md`); interaction with Bloodsucker (×0.5) and Crystal Armor (ES) | P1 | M | ✅ |
+| Map selection in hub: "Underground" → highest open + list of open maps; map progress per hero is individual | P0 | S | ✅ |
+| New mobs every 5 map levels: in 0.4 — 4 (shieldbearer at 5, metallurgist at 10, gravekeeper at 15, cultist at 20; `mobs.md`) | P1 | M | ✅ |
+| Essence in chest: 0.1 for elite + 0.5 for boss (~1 per map), on failure — only partial elite (`crafting.md`) | P1 | S | ✅ |
+| "Special effects" in core → 10 unique items — 10 out of 10: 6a (model, drop rate, legendary threshold, Crown, Splitter, Heart of Winter, Harvester), 6b (Oath, Zinica, Horn, Gloves, Boots, Ring) | P1 | L | ✅ |
+| 3 legendary: Eye of the Void, Clock of the Last Hour, Crown of the Devourer — Crown ✅ (6c), Clock ✅ (6d), Eye ✅ (6e) | P1 | L | ✅ |
+| Unique weapon drops only to its class (designer decision 2026-10-26) | P1 | S | ✅ |
+| Unique and legendary items are not disassembled during full hiding — overflow / "Mail", until player frees space (designer decision 2026-10-26) — core and save (v8); "Mail" tab in inventory (button "Mail: N", "Take"), row in summary screen, auto-fill on entering hub / inventory | P1 | M | ✅ |
+| Monster life and damage growth with map level (currently only experience grows; without this, tree ×2–3 and items make late runs too short for 3–5 min format, see `passives-wheel.md`) | P1 | M | ✅ |
+| Save validation on load: invalid values (level, affixes/tiers of items, currency, modifiers) are discarded; for passives tree already exists (designer decision 2026-10-22) | P2 | M | ✅ |
+| Save checksum: `{data, sig}`, sig = hash(JSON + salt in code), in save adapter (local and cloud). Mismatch → rollback to backup (last clean save). Old saves without sig are accepted once and signed; order: check → migration → sign. Protection against accidental cheaters, not against serious ones; true protection — only on server (designer decision 2026-10-22) | P2 | S | ✅ |
+| Modifier not present in data, upon loading, currently silently disappears — split it into fragments (together with save validation) | P2 | S | ✅ |
+| Exiting via "End Run" loses found modifiers, like death; on time failure — modifiers remain (designer decision 2026-10-23, `maps.md`) | P2 | S | ✅ |
+| Bloody Zinica: limit healing (e.g. once every 0.2s), because with "Precise Hand" each hit heals 2% — healing no more than once every 0.2s (6b) | P2 | S | ✅ |
+| Madman’s Gloves + Minefield. The cap of 3 active traps also applies to a fan of 3 traps. The second fan removes the 3 oldest traps (6b) | P2 | S | ✅ |
+| Endgame: hero key +N (level gain +1/+2/+3 over time, failure −1, button −1), 4–6 affixes on key, reward for experience scale after 40 (`endgame.md`) — **moved to after ZBT-1** (designer decision 2026-10-26: ZBT won't reach level 40) | P1 | L | ⏸ |
 
-### 0.5 — Мобільні й оптимізація
-| Справа | Пріор. | Розмір | Статус |
+### 0.5 — Mobile and optimization
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Оптимізація спрайтів: обрізка кадрів, атлас, стиснення, завантаження на вимогу (було ~243 МБ GPU і 26,5 МБ збірка → стало 45–84 МБ GPU у забігу, збірка 8,8 МБ; v0.4.1) | P0 | M | ✅ |
-| Завантажувати набори спрайтів мобів за пулом карти (`mobPoolAt`): зараз нові моби (~4,9 МБ) вантажаться й на карті 1 | P2 | S | ✅ |
-| Вигляд снарядів мобів — полем у даних (`projectileLook`) замість списків id у RunScene | P3 | S | ⬜ |
-| Після некроманта збірка 21 МБ (бос +5,6 МБ, 288-px кадри; у baker вже є `trim: true` → атласи). Палітрове стиснення (pngquant) усіх спрайтів, обрізка для решти наборів, бос — завантаження лише перед кімнатою боса | P0 | M | ✅ |
-| Спрайти скелетів: `death` і `spawn` обрізані краями кадру (Death_C зсувається, spawn видно під підлогою); герої `death` — частково. Перепекти з більшим кадром/`trim` і `clipBelowGround` | P2 | S | ✅ |
-| Сенсорне керування: стік, кнопки скілів, автоприціл (`controls.md`, v0.4.2) | P0 | M | ✅ |
-| `gameplayStop` викликається двічі при виході із забігу з паузи — захист у `src/platform/` до справжнього SDK | P2 | S | ✅ |
-| Сенсор: ручний приціл починається, лише коли палець вийде за кнопку, тож найкоротший потяг пастки/телепорту ≈ 30 % дальності (радіус кнопки 38 з 120 px). Варіант — рахувати потяг від краю кнопки. Перевірити на ЗБТ | P3 | S | ❓ |
-| Повний екран, лише альбомна орієнтація на телефоні, іконка на екран Додому, фікс висоти на iOS (гілка `feat/fullscreen`) | P1 | S | ✅ |
-| Компактний інтерфейс на телефоні: щільність за короткою стороною екрана (≤ 480 px), камера забігу 0.65, іконки «Пауза»/«Таланти», стати героя в інвентарі (гілка `feat/compact-phone-ui`, рішення дизайнера 2026-10-27) | P0 | M | ✅ |
-| Доробка адаптації під телефон: дизайнер бачив нюанси на телефоні (2026-10-27) — розпитати й виправити. Вже відомо: світло героя при камері 0.65 освітлює майже всю кімнату (лишити чи менше коло?); значок очок перекриває іконку «Таланти»; польське «Odporności» в статах інвентаря менше 14 px; підписи слотів екіпіровки 12 px; накладання імен модифікаторів, що випали, при 0.65 не перевірено; приціл перетягуванням (пастка/телепорт/ривок) перевірити пальцем | P1 | S | ⬜ |
-| Зона «Сонячні руїни храму» (світла): карти 1–10 і 21–30, крипта — 11–20 і 31–40; поки лише вигляд — підлога, стіни, колони, світло; кімнати, моби й бос ті самі (`maps.md` «Зони», рішення дизайнера 2026-10-27, до ЗБТ-1; гілка `feat/temple-ruins-zone`: зони в `data/maps.ts`, вигляд у `data/environments.ts`, `core/run/zones.ts` zoneAt) | P1 | M | ✅ |
-| Свої моби й бос для «Сонячних руїн храму» | P2 | L | ⬜ (0.7) |
-| Продуктивність на середньому телефоні (60 fps) | P1 | M | ⬜ |
-| Тестовий режим для ЗБТ: QA-попап у всіх збірках, вмикається 7 натисканнями на номер версії в меню; пізня гра одним натиском (рівень 30, карти до 30, уніки й легендарки, скіли на максимум), рівень героя, карти, набір унікальних, скіли (рішення дизайнера 2026-10-27) | P1 | S | ✅ |
-| QA-попап лише в закритій беті: є в `npm run dev` і в тестовій збірці на Pages (із бета-замком), у ZIP для CrazyGames його коду немає (`__QA_MODE__` у `vite.config.ts`, у релізі `QA_MODE=0`) | P1 | S | ✅ |
-| Повідомлення, коли сейв з новішої версії гри відкрито старою (зараз — тихий режим лише читання): «Прогрес збережено новішою версією — оновіть сторінку». Відкат після підробки — мовчки (рішення дизайнера 2026-10-26) | P1 | S | ⬜ |
-| GitHub Actions (`.github/workflows/ci.yml`) — перевірки на PR, тестова збірка з бета-замком на Pages після push у main, ZIP без замка на GitHub Release за тегом `v*`. [Налаштування](release.md) | P1 | S | ✅ |
-| Екран завантаження в стилі меню: назва, золота смуга з іскрами, відсотки; з'являється до завантаження JS (інлайн у `index.html`), етапи: бандл → мова й шрифти → ресурси меню; `loadingStart`/`loadingStop` через platform (рішення дизайнера 2026-10-27) | P1 | S | ✅ |
-| Бета-замок для тестової збірки (Pages): «Закритий бета-тест — не поширюйте; прогрес можуть скинути» + код доступу, 4 мови; код — секрет `BETA_CODE` у GitHub, у збірці лише солений SHA-256; правильний код запам'ятовується на пристрої. У збірці для CrazyGames і локально замка немає. Це замок від випадкових відвідувачів, не захист (рішення дизайнера 2026-10-27) | P1 | S | ✅ |
-| **Ребаланс** — **після ЗБТ-1 за фідбеком** (рішення дизайнера 2026-10-26; раніше: кінець 0.5, ще раніше 0.4): дерево пасивок, ресурси класів, модифікатори, рівні скілів, крафт і ріст мобів з рівнем карти — разом; цільовий забіг 3–5 хв (рішення дизайнера 2026-10-22) | P1 | L | ⬜ |
-| У ребаланс (з 0.4): Предмети закінчуються після рівня 30 (немає тирів афіксів і баз вище): з карти ~33 середній герой не вкладається в 5 хв. Тир 6 і нові бази 35+ або пологіша крива після 30 — у ребалансі після ЗБТ-1 (`tools/sim/mobScaling.sim.ts`) | P1 | M | ⬜ |
-| У ребаланс (з 0.4): Крива росту мобів — таблиця / кусково по картах замість формули: стрибок сили героя між картами 5 і 10 дає важчий відрізок 3–7 і легший 8–15 | P2 | S | ⬜ |
-| У ребаланс (з 0.4): Темп досвіду: у забігу ~75 вбивств, а дані розраховані на ~280 (арена) — рівень 10 за ~27 забігів замість ~15; шанс модифікаторів теж. Переглянути в ребалансі після ЗБТ-1 | P1 | S | ⬜ |
-| (з 0.4) Напис «Невразливий» може накладатися на банер «Фаза 2», коли бос посеред екрана | P3 | S | ⬜ |
-| (з 0.4) Назви еліт, що стоять поруч, трохи накладаються на телефоні (розсування відриває назву від смуги життя — відкотили) | P3 | S | ⬜ |
-| (з 0.4) Подія `hit` без типу урону: іскри вогню при влучанні вогняної еліти в героя грають на її атаці, а не на влучанні | P3 | S | ⬜ |
-| (з 0.4) Посилити поріг підказки входу (після боса / рідкісного предмета) | P2 | S | ⬜ |
-| (з 0.4) Старі скелети (воїн, лучник, міньйон): анімація смерті, ймовірно, обрізається краєм кадру 128 px — перевірити / перепекти | P3 | S | ⬜ |
-| (з 0.4) «Відлуння» на пастці при ліміті 1 пастка замінює оригінал (зараз недосяжно: немає ключового вузла з лімітом 1). Якщо з'явиться — відлуння оминає ліміт або не ставиться | P3 | S | ⬜ |
-| У ребаланс: «Вогняна куля» + «Додаткові снаряди» б’є боса обома кулями (+46…71%, з «Потужністю» до +147%) — перевірити на справжніх босах; «Додаткові снаряди» на «Віялі» слабкі на 20-му рівні (0…+13%) (рішення дизайнера 2026-10-23) | P2 | S | ⬜ |
-| Афікс «+N до запасу ресурсу» → «+% до запасу» (зараз надто сильний для Енергії 40 і слабкий для Мани 150); міграція сейвів. Разом із ребалансом (рішення дизайнера 2026-10-22) | P2 | S | ⬜ |
+| Sprite optimization: frame cropping, atlas, compression, lazy loading (was ~243 MB GPU and 26.5 MB bundle → now 45–84 MB GPU in run, bundle 8.8 MB; v0.4.1) | P0 | M | ✅ |
+| Load mob sprite sets by map pool (`mobPoolAt`): currently new mobs (~4.9 MB) load on map 1 | P2 | S | ✅ |
+| Mob projectiles appearance — field in data (`projectileLook`) instead of lists of IDs in RunScene | P3 | S | ⬜ |
+| After necromancer, bundle size 21 MB (boss +5.6 MB, 288-px frames; already in baker has `trim: true` → atlases). Full palette compression (pngquant) of all sprites, cropping for remaining sets, boss — load only before boss room | P0 | M | ✅ |
+| Skeleton sprites: `death` and `spawn` cropped to frame edges (Death_C shifts, spawn visible under floor); heroes `death` — partially. Rebuild with larger frame / `trim` and `clipBelowGround` | P2 | S | ✅ |
+| Touch controls: scroll, skill buttons, auto-aim (`controls.md`, v0.4.2) | P0 | M | ✅ |
+| `gameplayStop` is called twice on exit from run with pause — protection in `src/platform/` until real SDK | P2 | S | ✅ |
+| Sensor: manual aiming starts only when the finger exits the button, so the shortest trigger pull for a shot/teleport ≈ 30% of distance (button radius 38 from 120 px). Option — count the trigger from the edge of the button. Check on ZBT | P3 | S | ❓ |
+| Full screen, only portrait orientation on mobile, home icon on screen, fixed height on iOS (branch `feat/fullscreen`) | P1 | S | ✅ |
+| Compact interface on mobile: density along the short screen side (≤ 480 px), camera run at 0.65, pause/skills icons, hero stats in inventory (branch `feat/compact-phone-ui`, designer decision 2026-10-27) | P0 | M | ✅ |
+| Mobile adaptation work: designer noticed nuances on mobile (2026-10-27) — ask and fix. Already known: hero light at camera 0.65 illuminates almost the entire room (leave or reduce the circle?); eye icon overlaps the skills icon; Polish "Odporności" in inventory stats is less than 14 px; slot labels for gear are 12 px; stacking of fallen modifier names at 0.65 not verified; drag aiming (shot/teleport/charge) check by finger | P1 | S | ⬜ |
+| "Sunken Temple Ruins" zone (lighted): maps 1–10 and 21–30, crypt — 11–20 and 31–40; currently only visual — floor, walls, columns, lighting; rooms, mobs and boss are the same (`maps.md` "Zones", designer decision 2026-10-27, before ZBT-1; branch `feat/temple-ruins-zone`: zones in `data/maps.ts`, visual in `data/environments.ts`, `core/run/zones.ts` zoneAt) | P1 | M | ✅ |
+| Custom mobs and boss for "Sunken Temple Ruins" | P2 | L | ⬜ (0.7) |
+| Performance on mid-range mobile device (60 fps) | P1 | M | ⬜ |
+| QA popup for ZBT: QA popup in all builds, enabled by 7 clicks on version number in menu; late game starts with one click (level 30, maps up to 30, unique and legendary items, skills at max), character level, maps, unique set, skills (designer's decision 2026-10-27) | P1 | S | ✅ |
+| QA popup only in closed beta: present in `npm run dev` and in test build on Pages (with beta lock), no code in ZIP for CrazyGames (`__QA_MODE__` in `vite.config.ts`, in release `QA_MODE=0`) | P1 | S | ✅ |
+| Message when a save from a newer game version is opened in an older version (currently — silent read-only mode): "Progress saved in a newer version — refresh the page". Cooldown after tampering — silent (designer's decision 2026-10-26) | P1 | S | ⬜ |
+| GitHub Actions (`.github/workflows/ci.yml`) — checks on PR, test build with beta lock on Pages after push to main, ZIP without lock on GitHub Release by tag `v*`. [Configuration](release.md) | P1 | S | ✅ |
+| Loading screen in menu style: title, golden bar with sparks, percentages; appears before JS loading (inline in `index.html`), stages: bundle → language and fonts → menu resources; `loadingStart`/`loadingStop` via platform (designer's decision 2026-10-27) | P1 | S | ✅ |
+| Beta lock for test build (Pages): "Closed beta test — do not share; progress may be lost" + access code, 4 languages; code — secret `BETA_CODE` in GitHub, in build only salted SHA-256; correct code is remembered on device. No lock in CrazyGames build or locally. This lock is for random visitors, not protection (designer's decision 2026-10-27) | P1 | S | ✅ |
+| **Balance** — **after ZBT-1 based on feedback** (designer decision 2026-10-26; previously: end of 0.5, earlier 0.4): passive tree, class resources, modifiers, skill levels, crafting and mob scaling with map level — all together; target run time 3–5 min (designer decision 2026-10-22) | P1 | L | ⬜ |
+| In balance (from 0.4): Items end at level 30 (no tier affixes or base values above): from map ~33 average hero doesn't invest in 5 min. Tier 6 and new bases 35+ or softened curve after 30 — in balance after ZBT-1 (`tools/sim/mobScaling.sim.ts`) | P1 | M | ⬜ |
+| In balance (from 0.4): Mob growth curve — table / piecewise by map instead of formula: jump in hero strength between maps 5 and 10 gives heavier segment 3–7 and lighter segment 8–15 | P2 | S | ⬜ |
+| In balance (from 0.4): Experience pace: in run ~75 kills, data calculated for ~280 (arena) — level 10 after ~27 runs instead of ~15; modifier chance too. Review in balance after ZBT-1 | P1 | S | ⬜ |
+| (from 0.4) The "Unbreakable" tag may stack on "Phase 2" banner when boss is in the center of screen | P3 | S | ⬜ |
+| (from 0.4) Names of elites standing next to each other slightly overlap on phone (offset removes name from health bar strip — reverted) | P3 | S | ⬜ |
+| (from 0.4) Event `hit` without damage type: fire sparks when hitting fire elite into hero play on its attack, not on hit | P3 | S | ⬜ |
+| (from 0.4) Increase threshold for entrance hint (after boss / rare item) | P2 | S | ⬜ |
+| (from 0.4) Old skeletons (warrior, archer, minion): death animation, likely clipped by 128 px frame edge — verify / reanimate | P3 | S | ⬜ |
+| (from 0.4) "Reflection" on the pet at limit 1 replaces the original (currently unreachable: no keystone with limit 1). If it appears — the reflection bypasses the limit or does not spawn | P3 | S | ⬜ |
+| In rebalance: "Fireball" + "Extra Ammo" deal boss damage with both balls (+46…71%, from "Power" to +147%) — verify on actual bosses; "Extra Ammo" on "Whip" is weak at level 20 (0…+13%) (designer decision 2026-10-23) | P2 | S | ⬜ |
+| Affix "+N to resource reserve" → "+% to reserve" (currently too strong for Energy 40 and too weak for Mana 150); migration of saves. Together with rebalance (designer decision 2026-10-22) | P2 | S | ⬜ |
 
-### 0.6 — Вигляд і поліш
-| Справа | Пріор. | Розмір | Статус |
+### 0.6 — Appearance and polishing
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| (з 0.4) Звуки боса (нова, списи, підняття, могильні кола, рик фази) | P2 | S | ✅ |
-| **Кастомізація героя від предметів** (див. нижче) | P1 | L | ⏸ |
-| Оточення з KayKit Dungeon (замінити тайли Flare, прибрати CC-BY-SA) | P1 | M | ⬜ |
-| [Звук і музика](sound-progress.md) | P1 | M | ✅ |
-| [Навчання першого забігу](../design/tutorial.md) у таборі та в бою | P1 | M | ✅ |
-| Перевірити перші 60 секунд із новими гравцями на ПК і телефоні | P1 | S | ⬜ |
-| Лор та історія: інтерв’ю про світ, назви й описи карт, боси, вступ, сюжет між картами (рішення дизайнера 2026-10-23: усе в 0.6, доповнюватимемо) | P1 | L | ⬜ |
-| Назва гри й логотип | P1 | S | ❓ |
-| ШІ-інструменти для іконок / обкладинки / боса (`docs/design/art.md`) | P2 | M | ⏸ |
+| (from 0.4) Boss sounds (new, lists, lifting, grave circles, phase roar) | P2 | S | ✅ |
+| **Hero customization from items** (see below) | P1 | L | ⏸ |
+| KayKit Dungeon skinning (replace Flare tiles, remove CC-BY-SA) | P1 | M | ⬜ |
+| [Sound and music](sound-progress.md) | P1 | M | ✅ |
+| [First run tutorial](../design/tutorial.md) in camp and in battle | P1 | M | ✅ |
+| Verify first 60 seconds with new players on PC and phone | P1 | S | ⬜ |
+| Lore and story: interviews about the world, map names and descriptions, bosses, intro, plot between maps (designer decision 2026-10-23: all in 0.6, will be expanded) | P1 | L | ⬜ |
+| Game name and logo | P1 | S | ❓ |
+| SHI tools for icons / cover / boss (`docs/design/art.md`) | P2 | M | ⏸ |
 
-**Кастомізація героя (рішення 2026-10-21: відкласти):**
-- Запікач рендерить шари (тіло + частини) на спільному скелеті KayKit; частини можна позичати між моделями (шолом Варвара на Лицаря тощо). Тіло — невидимий «оклюдер», щоб частини за тілом ховались правильно.
-- Етап 1: зброя за базою, шолом, сяйво рідкості. Етап 2: заміна тіла за типом обладунку (броня / ЕЩ / гібрид). Унікальні й легендарні — власний вигляд.
-- Передумова: оптимізація спрайтів (0.5), інакше +~25 МБ. Завантажувати лише вдягнені частини.
+**Hero customization (decision 2026-10-21: postponed):**
+- Renderer renders layers (body + parts) on a shared KayKit skeleton; parts can be borrowed between models (barbarian's helm on a knight, etc.). Body — invisible "occluder" to properly hide parts under the body.
+- Stage 1: base gear, shield, rare glow. Stage 2: body replacement by equipment type (armor / ES / hybrid). Unique and legendary items — custom appearance.
+- Prerequisite: sprite optimization (0.5), otherwise +~25 MB. Load only equipped parts.
 
-### 0.7 — Контент
-| Справа | Пріор. | Розмір | Статус |
+### 0.7 — Content
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Урізноманітнити наявні 40 рівнів карт, додати мобів і босів. Є [модель наги](../../art_src/Naga.blend), у пулі ворогів її ще немає | P1 | L | ⬜ |
-| Більше афіксів ключа й унікальних предметів | P1 | M | ⬜ |
+| Variety of existing 40-level maps, add enemies and bosses. There is [Naga model](../../art_src/Naga.blend), but it's still missing from the enemy pool | P1 | L | ⬜ |
+| More affixes for keys and unique items | P1 | M | ⬜ |
 
-### 0.8 — Утримання й тести
-| Справа | Пріор. | Розмір | Статус |
+### 0.8 — Maintenance and Testing
+| Side | Priority | Size | Status |
 |---|---|---|---|
-| Інтерв’ю: досягнення, щоденні завдання, що тримає гравця (утримання — критерій запрошення на Full Launch) | P1 | S | ⬜ |
-| Досягнення, щоденні завдання, статистика профілю | P1 | M | ⬜ |
-| Плейтести з живими людьми, правки за результатами | P1 | M | ⬜ |
-| Англійські назви пасивок, спеціалізацій, скілів і модифікаторів придумав агент — дизайнер перегляне в грі й надішле правки | P2 | S | ⬜ |
-| Інвентар: спрайт героя в сітці екіпіровки накриває підпис слота над ним («Рукавиці») | P3 | S | ⬜ |
-| Вичитка німецького й польського перекладу носієм (переклав агент, рішення дизайнера 2026-10-23) — до Basic Launch | P1 | S | ⬜ |
+| Interview: achievements, daily tasks that keep players engaged (retention — a key criterion for Full Launch) | P1 | S | ⬜ |
+| Achievements, daily tasks, profile statistics | P1 | M | ⬜ |
+| Playtesting with real people, adjustments based on results | P1 | M | ⬜ |
+| English names for passives, specializations, skills, and modifiers were created by an agent — designer will review in-game and send revisions | P2 | S | ⬜ |
+| Inventory: hero sprite in equipment grid covers the slot label above it ("Gloves") | P3 | S | ⬜ |
+| German and Polish translations by the bearer (translated by agent, designer's decision 2026-10-23) — until Basic Launch | P1 | S | ⬜ |
 
-### Рішення, що чекають
-| Питання | Коли вирішити |
+### Pending Decisions
+| Question | When to resolve |
 |---|---|
-| Рушій: лишаємось на Phaser чи Unity / Godot (впливає на кастомізацію й мобільні) | до 0.5, поки рендеру небагато |
-| Порт у мобільні магазини (Capacitor) | після 1.0 |
+| Engine: stay on Phaser or switch to Unity / Godot (impacts customization and mobile support) | before 0.5, while rendering is limited |
+| Mobile store port (Capacitor) | after 1.0 |

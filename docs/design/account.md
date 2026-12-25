@@ -1,28 +1,28 @@
-# Акаунт, персонажі, профіль
+# Account, characters, profile
 
-**Статус:** draft
-**Етап:** M3 (локально), M5 (CrazyGames SDK)
+**Status:** draft
+**Stage:** M3 (local), M5 (CrazyGames SDK)
 
-## Мета
-Гравець одразу грає гостем, а прогрес не губиться: персонажі, схованка, рекорди. Вхід через CrazyGames переносить прогрес між пристроями.
+## Goal
+The player immediately plays as a guest, and progress is not lost: characters, inventory, records. Login through CrazyGames transfers progress across devices.
 
-## Правила платформи (CrazyGames, обов'язкові)
-- Свого логіна немає. Акаунт = акаунт CrazyGames (нік, аватарка, `userId`).
-- **Гра за замовчуванням гостем.** Вікно входу ніколи не відкривається автоматично.
-- Кнопка «Login with CrazyGames» є, але не як головна дія — у правому верхньому куті.
-- Нік і аватарка перечитуються при кожному запуску.
-- Прогрес зберігається через Data module (як localStorage, ліміт 1 МБ; гість — локально, при вході синхронізується в хмару).
+## Platform Rules (CrazyGames, mandatory)
+- There is no separate login. Account = CrazyGames account (nickname, avatar, `userId`).
+- **The game defaults to guest mode.** The login window is never automatically opened.
+- The "Login with CrazyGames" button exists, but is not the primary action — it's in the top-right corner.
+- Nickname and avatar are refreshed on every launch.
+- Progress is saved via Data module (like localStorage, 1 MB limit; guest data is local, and synchronizes to the cloud upon login).
 
-## Рішення
-- **До 5 персонажів на акаунт**, клас можна повторювати.
-- **Схованка й валюта спільні** для всіх персонажів акаунта.
-- **Профіль показує:** нік, аватарку, рекорди — найвищий рівень карти, вбито босів, найкращий час проходження, найбільше вбивств за забіг.
-- **Підказка гостю увійти:** після значущого моменту (перший вбитий бос або перший рідкісний предмет), **не частіше разу за сесію**. Не блокує гру, закривається.
-> PROPOSAL (agent): поки боса й луту немає, підказка показується після першого завершеного забігу в сесії.
+## Decision
+- **Up to 5 characters per account**, class can be repeated.
+- **Inventory and currency are shared** among all characters on the account.
+- **Profile displays:** nickname, avatar, records — highest map level, bosses defeated, best completion time, most kills per run.
+- **Guest prompt to log in:** appears after a significant event (first boss defeated or first rare item obtained), **no more than once per session**. Does not interrupt gameplay and closes automatically.
+> PROPOSAL (agent): Until bosses and rare items exist, the prompt appears after the first completed run in a session.
 
-## Персонаж
-- Ім'я (до 16 символів), клас, рівень, досвід, статистика (забіги, смерті, вбивства, найдовше виживання).
-- Видалення персонажа — з підтвердженням.
+## Character
+- Name (up to 16 characters), class, level, experience, stats (runs, deaths, kills, longest survival).
+- Character deletion requires confirmation.
 
-## Відкриті питання
-- [ ] Що відбувається з предметами, які вдягнені на персонажа при його видаленні (повертаються в схованку?).
+## Open Questions
+- [ ] What happens to gear worn by a character upon its deletion (is it returned to inventory)?

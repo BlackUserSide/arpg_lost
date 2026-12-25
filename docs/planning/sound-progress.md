@@ -1,21 +1,21 @@
-# Нічна озвучка · 24.12.2026
+# Night Audio · 24.12.2026
 
-План виконано. Використано три напрями з [концепції](../design/sound.md).
-Ігрові ефекти та інструментальні записи створено в OpenAI Sound. Файли гри розміщені в `public/audio/`.
+Plan completed. Three directions from [concept](../design/sound.md) were used.
+Game effects and instrumental recordings were created in OpenAI Sound. Files are placed in `public/audio/`.
 
-## Що змінилося
+## What Changed
 
-- 24 короткі записи, зокрема варіанти замахів, ударів і гарчання. Повторні влучання по натовпу об’єднуються. Для пріоритетних сигналів зарезервовано три з 14 одночасних звуків.
-- Атаки та вміння трьох героїв, вороги, попередження про чотири здібності некроманта, зміна фази, зілля, смерть, новий рівень, здобич і нагороди.
-- Кнопки, інвентар і крафт. Гучність регулюється в головному меню й на паузі. Початкові рівні — загальна 70%, ефекти 80%, музика 35%, оточення 40%.
-- Дві атмосфери (храм і склеп) та три музичні петлі (меню, бій, бос). Звук починається після першої взаємодії. Прихована вкладка зупиняє аудіо.
-- Після прослуховування першого бою знижено гучність і частоту гарчання, додано варіанти ударів. Кнопку звуку на паузі перенесено в лівий кут, щоб вона не перекривала кнопку повного екрана.
+- 24 short recordings, including swing, hit, and roar variations. Repeated hits on crowds are merged. Three out of 14 simultaneous sounds are reserved for priority signals.
+- Attacks and abilities of three heroes, enemies, warnings for four necromancer skills, phase change, potions, death, level-up, loot, and rewards.
+- Buttons, inventory, and crafting. Volume is adjusted in the main menu and on pause. Starting levels — general 70%, effects 80%, music 35%, environment 40%.
+- Two atmospheres (temple and crypt) and three musical loops (menu, battle, boss). Sound starts after the first interaction. A hidden tab pauses audio.
+- After the first battle, volume and roar frequency were reduced, and hit variations were added. The sound button on pause was moved to the left corner so it doesn't cover the full-screen button.
 
-## Перевірки
+## Checks
 
-- `npm test` — 933 тести у 62 файлах. `npm run lint`, `npm run build` і перевірка бюджету пройшли. Vite попереджає про великий основний JS-файл.
-- Збірка до змін — 14,82 МБ. Після — 16 631 817 байтів, 194 файли. 29 файлів MP3 займають 1 805 503 байти. Ціль — до 18 МБ.
-- Chrome, ізольований профіль. Перевірено бій воїна, збереження гучності після перезавантаження, нульовий сигнал на 0%, декодування всіх файлів, перемикання музики та оточення.
-- У тесті 100 одночасних однакових влучань дали один звук. Після заповнення 11 звичайних голосів попередження про атаку відтворилося окремо.
-- Екран ПК 1024×600 та емуляція 640×320 з сенсорним керуванням. Перевірено відкриття з меню і паузи. Escape закриває регулятори та залишає гру на паузі.
-- Атаки всіх класів перевірено тестами. Сигнали некроманта перевірено через події сцени. Повний забіг до боса, фізичний телефон і CrazyGames Preview не перевірялися.
+- `npm test` — 933 tests in 62 files. `npm run lint`, `npm run build`, and budget check passed. Vite warns about a large main JS file.
+- Build size — 14.82 MB. After — 16,631,817 bytes, 194 files. 29 MP3 files take up 1,805,503 bytes. Target — under 18 MB.
+- Chrome, isolated profile. Battle with warrior, volume retention after reload, zero signal at 0%, decoding all files, music and environment switching were verified.
+- In a test of 100 simultaneous identical hits, only one sound was produced. After filling 11 regular voices, the attack warning played separately.
+- PC screen 1024×600 and emulation 640×320 with touch control. Opening from menu and pause has been verified. Escape closes the regulators and leaves the game on pause.
+- Attacks of all classes have been verified through tests. Necromancer signals have been verified via scene events. Full run to the boss, physical phone, and CrazyGames Preview were not tested.

@@ -1,86 +1,86 @@
-# Дерево пасивок і спеціалізації
+# Passive Tree and Specialization Tree
 
-**Статус:** approved (2026-10-22). Конкретна розкладка, числа й рішення — у `passives-wheel.md`.
-**Етап:** M3 (версія 0.3)
+**Status:** approved (2026-10-22). Specific layout, numbers, and decisions — in `passives-wheel.md`.
+**Stage:** M3 (version 0.3)
 
-## Мета
-Будувати білд: кожне очко — вибір, дерево не заповнити повністю. Спеціалізація дає класу два помітно різні шляхи гри й привід повернутися та спробувати інший.
+## Goal
+Build a build: each point is a choice, the tree is not to be fully filled. Specialization gives the class two noticeably different gameplay paths and encourages returning to try a different one.
 
-## Правила
+## Rules
 
-### Дерево (з брифу)
-- ~60 вузлів (див. нижче), **спільна сітка для всіх класів**, у кожного класу своя стартова точка.
-- Малі вузли (+стати) і кілька ключових (змінюють механіку).
-- **1 очко за рівень** героя (макс. рівень 40 — див. `progression.md`), скидання за валюту.
-- Дерево можна відкрити прямо в бою; невитрачені очки показує плашка «Маєте N очок талантів».
-- Поки дерево відкрите в бою, **гра на паузі**. Пізніше буде пати (кооператив), де пауза неможлива. Тому пауза — правило режиму гри (соло ставить на паузу, пати — ні), а не жорстко зашита поведінка екрана.
+### Tree (from briefing)
+- ~60 nodes (see below), **shared grid for all classes**, each class has its own starting point.
+- Small nodes (+stats) and a few key nodes (that change mechanics).
+- **1 point per hero level** (max level 40 — see `progression.md`), points are spent with currency.
+- The tree can be opened directly in battle; unused points are displayed with the "You have N talent points" indicator.
+- While the tree is open in battle, **the game is paused**. Later, a cooperative mode (pati) will be introduced where pausing is impossible. Thus, pausing is a game mode rule (solo mode pauses, pati does not), not a rigid screen behavior.
 
-### Форма й вартість (інтерв'ю 2026-10-22)
-- **Колесо:** три стартові точки класів по колу через 120°, між ними гібридні зони (воїн+рейнджер тощо), у центрі ключові вузли.
-- **~60 вузлів.** Малі вузли коштують **1 очко**, значні й ключові **2–3**. На 40 рівні гравець (39 очок) бере приблизно **половину** дерева, тож вибір відчутний.
-- Вузол можна взяти, лише якщо він з'єднаний із уже взятим (або зі стартом класу).
-- **Три типи вузлів:**
-  - **малі**: +стат (наприклад +5% урону вогнем);
-  - **значні**: з назвою, сильніший або комбінований бонус;
-  - **ключові**: змінюють механіку, мають мінус.
-- **Скидання:** безкоштовне до 10 рівня, далі за валюту.
-- **Рішення (2026-10-22):** після 10 рівня є два варіанти, обидва за **осколки**: зняти один вузол (1 + рівень/10 осколків) або скинути все дерево (рівень × 1). Зміна спеціалізації — рівень × 1.5. Вузол знімається, лише якщо решта дерева лишається з'єднаною. Деталі — `passives-wheel.md`.
-- **Малі вузли дають лише загальні стати й теги** («+5% урону снарядами», «+3% життя»), без бонусів конкретним скілам, щоб гібриди мали сенс.
-- **Гілки спеціалізацій ростуть назовні від стартової точки класу**, окремо від основного колеса.
+### Form and Cost (interview 2026-10-22)
+- **Wheel:** three class starting points placed around a circle every 120°, hybrid zones (warrior+recon, etc.) between them, key nodes at the center.
+- **~60 nodes.** Small nodes cost **1 point**, significant and key nodes cost **2–3 points**. At level 40 (39 points), a player takes approximately **half** of the tree, making the choice meaningful.
+- A node can be taken only if it is connected to an already taken node (or to the class's starting point).
+- **Three types of nodes:**
+  - **Small:** +stat (e.g. +5% fire damage);
+  - **Significant:** named, stronger or combined bonus;
+  - **Key:** changes mechanics, has a negative effect.
+- **Reset:** free up to level 10, thereafter costs currency.
+- **Decision (2026-10-22):** after level 10, there are two options, both based on **shards**: remove one node (1 + level/10 shards) or discard the entire tree (level × 1). Changing specialization — level × 1.5. A node is removed only if the rest of the tree remains connected. Details — `passives-wheel.md`.
+- **Small nodes provide only general stats and tags** ("+5% damage from projectiles", "+3% life"), without bonuses to specific skills, to make hybrids meaningful.
+- **Specialization branches grow outward from the class's starting point**, separately from the main wheel.
 
-- **~10 значних вузлів**: по 2 в зоні кожного класу та по 1–2 в гібридних зонах.
+- **~10 notable nodes** with 2 in each class area and 1–2 in each hybrid area.
 
-### Ключові вузли спільного дерева
-**4–6 ключових вузлів**, перші чотири затверджено:
-| Вузол | Ефект | Мінус |
+### Keystone nodes of the shared tree
+**4–6 keystone nodes**, the first four confirmed:
+| Node | Effect | Minus |
 |---|---|---|
-| Кровова жертва | скіли коштують життя замість мани | мани немає взагалі |
-| Точна рука | усі удари критичні | множник криту фіксований і низький (≈ ×1.3) |
-| Кришталевий панцир | усе життя переходить в ЕЩ | життя = 1 (як CI у PoE) |
-| Швидкі ноги | рух дає бонус до урону | стояння на місці знижує урон |
-- **Рішення (2026-10-22):** числа ключових вузлів — у `passives-wheel.md` (Швидкі ноги ±30% more, Точна рука ×1.3, Кровова жертва 1 життя за 1 ману, Кришталевий панцир перетворює базове життя в ЕЩ). Зілля здоров'я при Кришталевому панцирі відновлюють ЕЩ. **Кровова жертва і Кришталевий панцир несумісні.** Ще 1–2 ключові можна додати пізніше (вільні позиції в колесі).
+| Blood Magic | skills cost life instead of mana | mana is completely absent |
+| Precise Hand | all attacks are critical | critical multiplier is fixed and low (≈ ×1.3) |
+| Crystal Shell | all life converts to ES | life = 1 (like CI in PoE) |
+| Swift Feet | movement grants damage bonus | standing still reduces damage |
+- **Decision (2026-10-22)** See `passives-wheel.md` for keystone values. Swift Feet gives ±30% more, Steady Hand gives ×1.3, Blood Magic costs 1 life per 1 mana and Crystal Shell converts base life into ES. Life potions restore ES with Crystal Shell. **Blood Magic and Crystal Shell are mutually exclusive.** The wheel has room for another 1–2 keystones.
 
 
-### Спеціалізація
-- Спеціалізація — це **гілка спільного дерева**. Обравши її, гравець закриває іншу гілку спеціалізації свого класу.
-- **2 спеціалізації на клас** (6 на старт).
-- Відкривається на **рівні 6**.
-- **Окремі очки спеціалізації**, видаються на рівнях-віхах. Вони не конкурують зі звичайними очками пасивок; кожна віха — подія.
-- Спеціалізацію **можна змінити за валюту**, дорожче, ніж скидання звичайних пасивок.
-- Віхи очок спеціалізації: рівні **6 / 14 / 22 / 30 / 40** (5 очок). Гілка — **5–7 вузлів**, серед них 1–2 ключові.
-- У гілку спеціалізації йдуть **лише очки спеціалізації**, звичайні очки пасивок — ні.
-- Гілки спеціалізацій **інших класів закриті**, навіть якщо до них можна дотягнутися по дереву.
+### Specialization
+- Specialization is a **branch of the shared tree**. By choosing it, the player closes out the other specialization branch of their class.
+- **2 specializations per class** (6 at start).
+- Unlocked at **level 6**.
+- **Individual specialization points**, awarded at milestone levels. They do not compete with regular passive points; each milestone is an event.
+- Specialization **can be changed for currency**, more expensive than removing regular passive points.
+- Specialization milestone levels: **6 / 14 / 22 / 30 / 40** (5 points). Branch — **5–7 keystones**, among which 1–2 are key.
+- In the specialization branch, only **specialization points** are granted; regular passive points are not.
+- Specialization branches of **other classes are closed**, even if reachable via the tree.
 
-## Контент
-| Клас | Спеціалізація | Фантазія |
+## Content
+| Class | Specialization | Fantasy |
 |---|---|---|
-| Воїн | Берсерк | безумство, урон росте, коли мало здоров'я |
-| Воїн | Страж | броня, оглушення, контратаки |
-| Рейнджер | Снайпер | крити, пробиття, далекі постріли |
-| Рейнджер | Трапер | пастки, вибухи, контроль зони |
-| Маг | Піромант | підпал, вибухи по області |
-| Маг | Кріомант | заморозка, уповільнення, контроль |
+| Warrior | Berserker | madness, damage increases when health is low |
+| Warrior | Guardian | armor, stun, counterattacks |
+| Ranger | Sniper | crit, penetration, long-range shots |
+| Ranger | Trapper | traps, explosions, zone control |
+| Mage | Pyromancer | burning, area explosions |
+| Mage | Cryomancer | freezing, slowing, control |
 
-### Головні ключові вузли спеціалізацій (інтерв'ю 2026-10-22)
-| Спеціалізація | Ключовий вузол | Ефект |
+### Main keystone specializations (interview 2026-10-22)
+| Specialization | Keystone | Effect |
 |---|---|---|
-| Берсерк | **Безумство** | кожен втрачений відсоток життя дає більше урону |
-| Страж | **Шкала оглушення** | кожен удар наповнює шкалу ворога; повна шкала оглушує (боса теж, але коротше) |
-| Снайпер | **Далекий постріл** | урон росте з відстанню до цілі |
-| Трапер | **Мінне поле** | до 3 пасток одночасно, вибух однієї детонує сусідні |
-| Піромант | **Погребальне вогнище** | ворог, що помер підпаленим, вибухає й підпалює сусідів |
-| Кріомант | **Розбиття** | заморожені вороги отримують більше урону й розбиваються при смерті, ранячи сусідів уламками |
+| Berserker | **Frenzy** | each lost percent of life grants more damage |
+| Guardian | **Stun Gauge** | each hit fills the enemy's stun scale; full scale stuns (boss too, but briefly) |
+| Sniper | **Far Shot** | damage increases with distance to target |
+| Trapper | **Minefield** | up to 3 mines at once; detonation of one triggers adjacent mines |
+| Pyromancer | **Pyre** | enemy killed by burning explodes and sets adjacent enemies on fire |
+| Cryomancer | **Shatter** | frozen enemies take more damage and shatter upon death, dealing damage to neighbors with shards |
 
-- **Рішення (2026-10-22):** гілка — 7 вузлів по 1 очку спеціалізації: вхідний вузол (рівень 6) → **ключовий (рівень 14)** → 3 з 5 решти. Ключові вузли спеціалізацій **без мінуса**. Вузли й числа — `passives-wheel.md`.
-- **Заморозка кріоманта:** вузол його гілки дає крижаній нові заморожувати (~1 с) ворогів, які вже сповільнені. Так з'являється комбо «дві нови підряд». Тривалість — у data. Вхідний вузол Кріоманта також подовжує сповільнення нови 2.5 → 3.5 с, бо кулдаун нови 3 с (прийнято 2026-10-22). Мінне поле дає пастці 3 заряди (прийнято).
+- **Decision (2026-10-22):** branch — 7 nodes with 1 specialization point each: entry node (level 6) → **keystone (level 14)** → 3 of 5 remaining. Specialization keystones **have no penalty**. Nodes and numbers — `passives-wheel.md`.
+- **Frostmantra freeze:** the node of its branch grants Frostmantra's new freeze (~1s) to enemies already slowed. This creates a combo of "two Frostmantra in a row". Duration — in data. The entry node of Frostmantra also extends the slow duration from 2.5 to 3.5s, as the Frostmantra cooldown is now 3s (accepted on 2026-10-22). The minimal field grants 3 charges (accepted).
 
-## Крайні випадки
-- Зміна спеціалізації повертає всі очки спеціалізації; звичайні пасивки не чіпає.
+## Edge Cases
+- Changing specialization returns all specialization points; regular passives are unaffected.
 
-## Відкриті питання
-- [x] Малі вузли гілок спеціалізацій → `passives-wheel.md` (другого ключового в гілці немає).
-- [x] Заморозка для «Розбиття» → вхідний вузол Кріоманта «Крижана хватка».
-- [x] Розкладка колеса → `passives-wheel.md`.
-- [x] Ключові вузли №5–6 (інтерв'ю 2026-10-22): **Кровопивець** — великий вампіризм з усього урону, але немає регенерації життя і зілля лікують удвічі слабше; **Скляна гармата** — +40% more урону, але +40% отриманого урону. Числа — PROPOSAL, balance-analyst.
-- [x] Бос і контроль (інтерв'ю 2026-10-22): бос **не заморожується й не оглушується** — замість цього отримує сильне сповільнення. Винятки: повна шкала Стража оглушує боса коротко; для «Розбиття» Кріоманта сповільнений бос вважається «замороженим».
-- [x] Значних вузлів лишається 9.
+## Open Questions
+- [x] Minor nodes of specialization branches → `passives-wheel.md` (no second keystone in the branch).
+- [x] Freeze for "Shatter" → Frostmantra's entry node "Frost Grasp".
+- [x] Wheel layout → `passives-wheel.md`.
+- [x] Keystone #5–6 (interview 2026-10-22): **Bloodsucker** — massive vampirism from all damage, but no life regeneration; healing is half as effective. **Glass Cannon** — +40% more damage, but +40% taken damage. Numbers — PROPOSAL, balance-analyst.
+- [x] Boss and control (interview 2026-10-22): the boss **does not freeze or stun** — instead, it receives strong slowing. Exceptions: full Guardian scale stuns the boss briefly; for "Shatter", Frostmantra's slowed boss is considered "frozen".
+- [x] Number of notable nodes remains 9.

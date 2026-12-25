@@ -1,78 +1,78 @@
-# Арт-напрям
+# Art Direction
 
-**Статус:** draft
-**Етап:** M2 (заміна плейсхолдерів), M3–M4 (фінальний арт)
+**Status:** draft
+**Stage:** M2 (placeholder replacement), M3–M4 (final art)
 
-## Мета
-Впізнавано «діаблоподібна» картинка, яка добре читається на телефоні, мало важить і виглядає привабливо на мініатюрі CrazyGames.
+## Goal
+A "devil-like" image was identified that reads well on phones, is lightweight, and looks appealing on CrazyGames miniatures.
 
-## Рішення
+## Decision
 
-### Стиль
-- **Піксель-арт** (поки що; можливий перегляд пізніше).
+### Style
+- **Pixel art** (currently; possible review later).
 
-### Камера
-- **Ізометрія**, як у Diablo / PoE.
-- Технічно: логіка гри (`src/core/`) лишається на звичайній 2D-площині; ізометрична проєкція робиться лише в рендері. Сортування спрайтів за глибиною, приціл мишею з урахуванням проєкції.
+### Camera
+- **Isometric**, as in Diablo / PoE.
+- Technically: game logic (`src/core/`) remains on a standard 2D plane; isometric projection is applied only in rendering. Sprite sorting by depth, mouse aiming taking into account projection.
 
-### Тон і сетинг
-- **Темне фентезі в межах PEGI 12:** підземелля, нежить, магія, без крові й жорстокості.
+### Tone and Setting
+- **Dark fantasy within PEGI 12:** dungeons, undead, magic, no blood or violence.
 
-### Ассети
-- **Тільки безкоштовні ассети** на цьому етапі.
-- **Дозволені ліцензії:** CC0, CC-BY, CC-BY-SA (з атрибуцією в титрах). Змінені версії CC-BY-SA ассетів публікуються під тією ж ліцензією; на код гри це не поширюється.
-- Ліцензію кожного ассета записуємо в `assets/LICENSES.md`.
+### Assets
+- **Only free assets** at this stage.
+- **Allowed licenses:** CC0, CC-BY, CC-BY-SA (with attribution in credits). Modified versions of CC-BY-SA assets are published under the same license; this does not extend to the game code.
+- The license for each asset is recorded in `assets/LICENSES.md`.
 
-### Анімації та масштаб
-- **8 напрямків** анімації.
-- **Середній розмір героя:** на телефоні ~1/12 висоти екрана; навколо видно багато простору для натовпів.
+### Animations and Scaling
+- **8 directions** of animation.
+- **Average hero size:** on phones ~1/12 of screen height; plenty of space around for crowds.
 
 ### UI
-- **Темне фентезі:** кам'яні / металеві рамки, піксельний шрифт (як Diablo).
+- **Dark fantasy:** stone/metallic frames, pixel font (like Diablo).
 
-### Освітлення
-- **Темні підземелля**, світло навколо героя, яскраві спалахи від скілів.
-- На слабких пристроях освітлення можна вимкнути (налаштування якості).
+### Lighting
+- **Dark dungeons**, light around the hero, bright flashes from skills.
+- On low-end devices, lighting can be disabled (quality settings).
 
-### Референси
+### References
 - Diablo, Path of Exile, Dota.
 
-## Ризики
-- Безкоштовного **ізометричного піксель-арту** небагато, тим більше в єдиному стилі. Потрібен пошук і, можливо, компроміс (наприклад, змішування паків, перефарбування в спільну палітру).
-- Ізометрія потребує анімацій у кількох напрямках, а це помножує кількість кадрів і вагу збірки.
+## Risks
+- There is limited free **isometric pixel art**, especially in a unified style. A search is needed, and a compromise may be required (e.g., mixing packs, shared palette).
+- Isometric view requires animations in multiple directions, increasing frame count and asset bundle weight.
 
-## Робочий арт (рішення 2026-10-21)
-- **Персонажі й моби — 3D-моделі KayKit (CC0), відрендерені в ізометричні спрайти** нашим запікачем (`tools/sprite-baker`). Піксель-арт з паків відкинуто: тест виглядав погано.
-- Стиль KayKit мультяшний (low-poly, великі голови); похмурість дають темрява, освітлення й контур.
-- Класи: воїн = Knight (меч + щит), **рейнджер = Rogue_Hooded з арбалетом** (лука в паку немає), маг = Mage (жезл).
-- Моби: Skeleton_Minion (швидкий), Skeleton_Warrior (ближній), Skeleton_Rogue (стрілець), Skeleton_Mage (кастер / кандидат у боси). Зброю скелетам треба буде чіпляти до руки при рендері.
-- Еліти: ті самі моделі, більші, з кольоровим відтінком / контуром.
-- **Окремої моделі боса немає** — відкрите питання.
+## Working Art (decision 2026-10-21)
+- **Characters and mobs — 3D models KayKit (CC0), rendered into isometric sprites** by our sprite baker (`tools/sprite-baker`). Pixel art from packs has been discarded: the test looked poor.
+- KayKit style is cartoonish (low-poly, large heads); mood is set by darkness, lighting, and outlines.
+- Classes: warrior = Knight (sword + shield), **ranger = Rogue_Hooded with a crossbow** (bow not available in the pack), mage = Mage (staff).
+- Mobs: Skeleton_Minion (fast), Skeleton_Warrior (melee), Skeleton_Rogue (ranger), Skeleton_Mage (caster / boss candidate). Skeletons need to have weapons attached to their hands during rendering.
+- Elite versions: same models, larger, with colored tint / outline.
+- **No separate boss model exists** — open question.
 
-## Кандидати ассетів (перший пошук, 2026-10-21)
-| Пак | Ліцензія | Що є | Примітка |
+## Asset candidates (first search, 2026-10-21)
+| Pack | License | What's available | Note |
 |---|---|---|---|
-| [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game) | CC-BY-SA 3.0 | Повна ізометрична ARPG: герої, моби, тайли, предмети, іконки | Єдиний великий набір в одному стилі. Пре-рендер 3D, не «чистий» піксель-арт |
-| [Isometric Hero and Creatures](https://opengameart.org/content/isometric-hero-and-creatures) (Clint Bellanger) | CC-BY 3.0 | Герой у 3 обладунках + меч / лук / посох, 8 мобів (скелет, зомбі, гоблін, огр...), 8 напрямків | Той самий автор, що й Flare; мало кадрів атаки |
-| [8 Directional Knight](https://hormelz.itch.io/8-directional-knight) (Hormelz) | CC0 | Лицар, 8 напрямків, 30+ анімацій | Окремий стиль, тільки один персонаж |
-| [DENZI isometric tilesets](https://opengameart.org/node/47232) | Перевірити (32x32: CC-BY-SA 3.0) | Тайли, моби, «paper doll» персонажа, предмети | Справжній піксель-арт, потрібна перевірка стилю |
+| [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game) | CC-BY-SA 3.0 | Full isometric ARPG: heroes, mobs, tiles, items, icons | Single large set in one style. Pre-rendered 3D, not "pure" pixel art |
+| [Isometric Hero and Creatures](https://opengameart.org/content/isometric-hero-and-creatures) (Clint Bellanger) | CC-BY 3.0 | Hero in 3 outfits + sword / bow / staff, 8 mobs (skeleton, zombie, goblin, ogre...), 8 directions | Same author as Flare; few attack frames |
+| [8 Directional Knight](https://hormelz.itch.io/8-directional-knight) (Hormelz) | CC0 | Knight, 8 directions, 30+ animations | Unique style, only one character |
+| [DENZI isometric tilesets](https://opengameart.org/node/47232) | To be verified (32x32: CC-BY-SA 3.0) | Tiles, mobs, "paper doll" characters, items | True pixel art, style needs verification |
 
-## Відкриті питання
-- [ ] Підбір конкретних паків (пошук → список із превʼю та ліцензіями).
-- [ ] Вага анімацій у 8 напрямках: перевірити на реальних паках.
+## Open Questions
+- [ ] Select specific packs (search → list with previews and licenses).
+- [ ] Animation weight in 8 directions: verify on real packs.
 
-## ШІ-інструменти для арту (відкладено на кінець, рішення 2026-10-21)
-Персонажі вже йдуть через 3D → запікач; ШІ потрібен для іншого: **іконки предметів**, **мініатюра / обкладинка для CrazyGames**, **бос і нові монстри**.
+## Art tools for art (postponed to end, decision 2026-10-21)
+Characters already move through 3D → rigged; SHI is needed for other purposes: **item icons**, **miniature / cover for CrazyGames**, **bosses and new monsters**.
 
-| Інструмент | Для нас | Навіщо |
+| Tool | For us | Purpose |
 |---|---|---|
-| [Leonardo AI](https://leonardo.ai/) (free 150 токенів/день, від $12/міс) | ✅ найкорисніший | іконки предметів в одному стилі, обкладинка порталу, концепти боса й локацій |
-| [Ludo.ai](https://ludo.ai/) (пробний, від $15–20/міс) | ⚠️ спробувати | 3D-моделі + анімації → прямо в наш запікач (бос, нові моби). Ризик: стиль може не збігатися з KayKit, якість ригу невідома |
-| [PixelLab](https://www.pixellab.ai/) (free, від $12/міс) | ❌ поки ні | чистий піксель-арт, ми від нього відійшли |
+| [Leonardo AI](https://leonardo.ai/) (free 150 tokens/day, from $12/month) | ✅ most useful | item icons in one style, portal cover, boss and location concepts |
+| [Ludo.ai](https://ludo.ai/) (trial, from $15–20/month) | ⚠️ try | 3D models + animations → directly into our rig (boss, new mobs). Risk: style may not match KayKit, animation quality is unknown |
+| [PixelLab](https://www.pixellab.ai/) (free, from $12/month) | ❌ not yet | pure pixel art, we have moved away from it |
 
-**План за бюджетом:**
-- $0: Leonardo free (іконки, обкладинка) + пробний Ludo (один бос через запікач).
-- $12–15: Ludo, якщо бос вийде в стилі; інакше Leonardo заради обсягу іконок.
-- $25–40: обидва.
+**Budget plan:**
+- $0: Leonardo free (icons, cover) + trial Ludo (one boss through rig).
+- $12–15: Ludo, if boss matches style; otherwise Leonardo for icon volume.
+- $25–40: both.
 
-**Перед використанням:** перевірити умови комерційного використання (особливо на безкоштовних тарифах) і політику CrazyGames щодо ШІ-контенту. Ціни — зі слів дизайнера, не перевірені.
+**Before usage:** check commercial usage terms (especially on free plans) and CrazyGames' policy regarding SHI content. Prices — from designer's words, not verified.

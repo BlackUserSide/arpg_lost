@@ -1,59 +1,59 @@
-# Карти та забіг
+# Maps and Run
 
-**Статус:** draft
-**Етап:** M3 (M1 використовує тестову арену з нескінченними хвилями)
+**Status:** draft
+**Stage:** M3 (M1 uses a test arena with infinite waves)
 
-## Мета
-Забіг на 3–5 хвилин з чітким ритмом: розгін через кімнати, підготовка, бій з босом, нагорода.
+## Goal
+A 3–5 minute run with a clear rhythm: sprint through rooms, preparation, battle with the boss, reward.
 
-## Правила
+## Rules
 
-### Структура забігу
-- Забіг складається з **кількох невеликих кімнат підряд**; остання — кімната боса.
-- **Кількість кімнат залежить від складності підземелля.** Поки що статична.
-> PROPOSAL (agent): поки що 3 кімнати + кімната боса (~40–60 с на кімнату). Число в data.
-- **Кімната пройдена**, коли вбиті всі її моби (2–3 хвилі). Тоді відчиняються двері до наступної.
-- Рішення 2026-10-23: **кімнати — з набору ручних шаблонів** (форма, перешкоди, точки появи мобів), для кожного забігу обираються випадково за сідом. Шаблони — дані, нові додаються без коду.
+### Run Structure
+- The run consists of **several small rooms in sequence**; the last one is the boss room.
+- **The number of rooms depends on the dungeon's difficulty.** Currently static.
+> PROPOSAL (agent): currently 3 rooms + boss room (~40–60 seconds per room). Number in data.
+- **Clear a room** by killing all its mobs (2–3 waves). The doors to the next room then open.
+- Decision 2026-10-23: **rooms are from a set of hand-crafted templates** (shape, obstacles, mob spawn points), randomly selected for each run using a seed. Templates are data, new ones are added without code.
 
-### Бос
-- **Бос не з'являється сам.** У кімнаті боса стоїть **алтар**: гравець підходить і активує, коли готовий.
-- До активації в кімнаті боса спокійно (можна перевести дух, заряди зілль не витрачаються).
+### Boss
+- **The boss does not appear on its own.** In the boss room, there is an **altar**: the player approaches and activates it when ready.
+- During activation in the boss room, the player can calmly rest (can recover breath, potions do not get consumed).
 
-### Ліміт часу
-- **Жорсткий ліміт: 5 хвилин.** Не встиг убити боса = забіг провалено.
-- Таймер видно постійно.
+### Time Limit
+- **Strict time limit: 5 minutes.** Failure to defeat the boss = run failed.
+- The timer is visible constantly.
 
-### Нагорода
-- **Лут не падає з мобів під час забігу.** Нагорода видається **в кінці забігу** (скриня після боса).
-- Досвід нараховується за вбивства по ходу забігу.
-- **Якість скрині** = рівень карти + **бонус за швидкість** (що більше часу лишилося на таймері, то краще).
-- **Смерть або провал за часом:** гравець зберігає досвід і отримує **втішну нагороду**. Рішення 2026-10-23: **осколки за кожну пройдену кімнату**; якщо дійшов до боса — ще **1 предмет** рівня карти. Есенція — лише частка за вбитих еліт (`crafting.md`).
+### Reward
+- **Loot does not drop from mobs during the run.** Reward is given **at the end of the run** (chest after the boss).
+- Experience is awarded for kills throughout the run.
+- **Chest quality** = map level + **bonus for speed** (the more time left on the timer, the better).
+- **Death or time failure:** the player retains experience and receives a **comforting reward**. Decision 2026-10-23: **fragments for each completed room**; if the player reaches the boss room — additionally **1 item of map level**. Essence is only partial for elite kills (`crafting.md`).
 
-- Рішення 2026-10-23: **модифікатори скілів**, знайдені в забігу: при провалі за часом — **лишаються**; при смерті або виході через «Завершити забіг» — **втрачаються** (закриває «втечу перед смертю»).
-- Рішення 2026-10-23: **Есенція** нараховується частинами (0,1 за еліту, 0,5 за боса) і показується дробовим числом («2,7»); для крафту потрібні цілі одиниці.
-- Узгоджено 2026-10-23: таймер іде й у спокійній кімнаті боса; на перемогу теж платяться осколки за кімнати; герой, що загинув у той самий момент, що й бос, — програв.
+- Decision 2026-10-23: **skill modifiers**, found in a run: remain if the run times out — **they stay**; if the player dies or exits via "Finish Run" — **they are lost** (closes "escape before death").
+- Decision 2026-10-23: **Essence** is calculated in parts (0.1 for elite, 0.5 for boss) and displayed as a decimal number ("2.7"); crafting requires whole units.
+- Agreed 2026-10-23: the timer runs even in the calm boss room; shards are awarded for room completion; a hero who dies at the exact same moment as the boss — loses.
 
-### Рівень карти
-- Карти мають рівень; вищі рівні дають кращий лут (з брифу).
-- Рішення 2026-10-23: **до 40 рівня карти йдуть лінійно.** Список карт 1, 2, 3…; убив боса на карті N → відкривається N+1. На будь-яку відкриту карту можна повернутися. Карти отримають лор та історію (див. роадмап).
-- Рішення 2026-10-23: **прогрес карт у кожного героя свій.** Новий герой починає з карти 1. Герої, створені до появи карт, отримують відкритими карти до свого рівня (міграція сейву).
-- Рішення 2026-10-23: **вибір карти в хабі:** кнопка «У підземелля» одразу веде на найвищу відкриту карту; поруч список відкритих карт, щоб повернутися на нижчу. Екран мапи світу — можливо в 0.6 разом із лором.
-- Рішення 2026-10-23: **моби сильнішають з рівнем карти** — життя, урон і броня ростуть з кожним рівнем, а на певних рівнях додаються **нові типи мобів** (деталі — `mobs.md`).
-- Рішення 2026-10-23: **предмет з карти не може бути вищим за рівень карти + 3** (усі надбавки разом: бос, швидкість тощо).
+### Map Level
+- Maps have a level; higher levels provide better loot (from briefing).
+- Decision 2026-10-23: **up to map level 40, progression is linear.** Map list: 1, 2, 3…; defeating the boss on map N → unlocks map N+1. Any opened map can be returned to.
+- Decision 2026-10-23: **map progress is individual per hero.** New heroes start at map 1. Heroes created before maps existed receive unlocked maps up to their level (save migration).
+- Decision 2026-10-23: **map selection in hub:** the "Underground" button immediately takes the player to the highest unlocked map; next to it, a list of unlocked maps to return to a lower one. The world map screen — possibly at 0.6 scale with lore.
+- Decision 2026-10-23: **monsters grow stronger with map level** — health, damage, and armor increase with each level, and at certain levels, **new monster types** are added (details in `mobs.md`).
+- Decision 2026-10-23: **an item from a map cannot exceed map level + 3** (all bonuses combined: boss, speed, etc.).
 
-### Зони (оточення)
-- Рішення 2026-10-27: **карти 1–40 поділені на зони по 10 рівнів**, зони чергуються:
-  - 1–10 — **Сонячні руїни храму**;
-  - 11–20 — **Крипта** (теперішнє темне підземелля);
-  - 21–30 — Сонячні руїни храму;
-  - 31–40 — Крипта.
-  Межі й порядок зон — дані, не код.
-- **Сонячні руїни храму:** світла зона — світлий камінь, трава між плитами, золоті акценти, денне світло (без темряви навколо героя). Контраст до крипти: гра починається на світлі й спускається в темряву.
-- Рішення 2026-10-27: **за межами кімнат руїн — пісок і дюни** (напівзасипані уламки, сухі кущі, тепла палітра) замість порожньої заливки. **Усередині кімнат — дрібний декор без впливу на бій:** уламки, кущики, квіти, вази, сонячні промені з пилом.
-- Рішення 2026-10-27: **крипту теж оживити.** За межами кімнати — **скельна порода й провалля**: кімната вибита в темному камені, тріщини, сталагміти, подекуди провалля в безодню з ледь помітним світінням. Усередині — **декор без впливу на бій:** кістки й черепи, рвана тканина, стара зброя; свічки й жаровні (теплі острівці світла в темряві); павутиння в кутах, тріщини й калюжі; низький туман у кутах і зеленуваті примарні вогники.
-- Рішення 2026-10-27: **поки що зона змінює лише вигляд** (підлога, стіни, колони, світло). Шаблони кімнат, моби й бос (некромант) — ті самі. Свої моби й бос для зони — пізніше (0.7 «Контент»).
-- Робимо **до ЗБТ-1**.
+### Zones (surroundings)
+- Decision 2026-10-27: **maps 1–40 are divided into zones of 10 levels each**, zones alternate:
+  - 1–10 — **Sunken Ruins of the Temple**;
+  - 11–20 — **Crypt** (current dark dungeon);
+  - 21–30 — Sun Ruins of the Temple;
+  - 31–40 — Crypt.
+Zone boundaries and order — data, not code.
+- **Sun Ruins of the Temple:** bright zone — light stone, grass between tiles, golden accents, daylight (no darkness around the hero). Contrast to the crypt: the game starts in light and descends into darkness.
+- Decision 2026-10-27: **outside ruin rooms — sand and dunes** (semi-eroded fragments, dry bushes, warm palette) instead of an empty expanse. **Inside rooms — subtle decoration with no combat impact:** fragments, bushes, flowers, vases, sun rays with dust.
+- Decision 2026-10-27: **bring the crypt to life too.** Outside rooms — **rocky terrain and caves:** the room is carved into dark stone, cracks, stalagmites, occasional collapses into voids with barely noticeable light. Inside — **decor with no combat impact:** bones and skulls, torn fabric, old weapons; candles and torches (warm islands of light in darkness); webs in corners, cracks and puddles; low mist in corners and greenish flickering flames.
+- Decision 2026-10-27: **for now, the zone changes only appearance** (floor, walls, columns, lighting). Room templates, enemies, and boss (necromancer) — remain the same. Unique enemies and boss for zones — later (0.7 «Content»).
+- We're doing **up to ZBT-1**.
 
-## Відкриті питання
-- [ ] Як складність підземелля змінює кількість кімнат (пізніше).
-- [ ] Формула бонусу за швидкість і розмір втішної нагороди (balance-analyst).
+## Open Questions
+- [ ] How does underground difficulty affect room count (later).
+- [ ] Formula for bonus based on speed and size of reward (balance-analyst).

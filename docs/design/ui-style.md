@@ -1,67 +1,67 @@
-# UI: стиль-гайд
+# UI: style guide
 
-**Статус:** затверджено напрям Dark Miniature A «Костёр» (2026-12-23), впровадження поетапне
-**Етап:** M3–M4
+**Status:** Approved direction Dark Miniature A "Coster" (2026-12-23), phased implementation
+**Stage:** M3–M4
 
-## Мета
-Інтерфейс у дусі темного фентезі, який читається на телефоні й не перевантажує.
+## Goal
+Interface in the spirit of dark fantasy, readable on mobile and not overwhelming.
 
-## Dark Miniature A «Костёр»
+## Dark Miniature A "Coster"
 
-- Візуальна основа — вогонь у таборі, темна шкіра, стара бронза та сонячна печатка храму. Спільні панелі й кнопки генеруються один раз на розмір і стан.
-- На ПК дві скляні сфери обрамляють центральну панель навичок. Зліва життя або енергетичний щит, справа ресурс класу. Рівень у медальйоні, досвід під навичками. Дуга показує час відновлення.
-- На сенсорному екрані шкали вгорі зліва, кнопки навичок під правим пальцем. Коли місця для шкал і таймера замало, повертаються компактні сфери. За 25% життя або менше краї екрана червоніють. Для «Кришталевої оболонки» береться частка щита.
-- У таборі ім’я має темну підкладку. Рекорди розташовані під списком героїв. Якщо місця бракує, на ПК рекорди переходять під заголовок ліворуч, а на телефоні їх приховано. Поза біля вогню рендериться з потрійною роздільністю.
-- Створення героя — три картки класів, поле імені та дії праворуч. Під багаттям показуємо вміння вибраного класу з бойовими іконками. На ПК діють клавіші 1–3, на сенсорному екрані активний клас позначено галочкою. Помилка замінює підпис поля, зберігаючи його позицію.
-- Інвентар — на ПК вісім слотів навколо героя, посередині сховище 6 × 5, праворуч опис. На вузьких телефонах картка предмета відкривається поверх інвентарю. Ромб у куті позначає рідкість.
-- Вкладку крафту тимчасово приховано (SHOW_CRAFT_TAB у InventoryScene.ts). Розбір, осколки, есенції та правила крафту збережені.
-- Камені підтримки — бронзові рамки вмінь, підсвічування сумісних гнізд і картка вибраного каменя. На вузькому екрані картка відкривається поверх колекції.
-- Таланти — колесо з сонцем у центрі, золотими шляхами вивчених талантів і ромбами доступних вузлів. Піктограми позначають тип бонусу, шість центральних талантів мають власні символи. В огляді дотик до вузла наближає гілку, а підписи спеціалізацій ховаються при зменшенні масштабу.
+- Visual base — fire in a camp, dark skin, old bronze, and solar seal of a temple. Shared panels and buttons are generated once per screen size and state.
+- On PC, two glass spheres frame the skill panel. On the left, life or energy shield; on the right, class resource. Level in a medallion, experience under skills. A arc shows recovery time.
+- On touch screens, bars appear at the top left, skill buttons under the right finger. When space for bars and timer is insufficient, compact spheres return. The screen turns red when life drops to 25% or below. For "Crystal Envelope," a portion of the shield is used.
+- In the camp, the name has a dark background. Records are placed under the hero list. If space is insufficient, on PC records move under the header on the left, and on mobile they are hidden. Outside the fire, the element is rendered at triple resolution.
+- Hero creation — three class cards, a name field, and actions to the right. Under the armor, we display the skills of the selected class with combat icons. On PC, keys 1–3 are active; on touch screens, the active class is marked with a checkmark. An error replaces the field label, preserving its position.
+- Inventory — on PC, eight slots around the hero, a 6×5 storage in the center, and description on the right. On narrow phones, the item card opens over the inventory. A rhombus in the corner indicates rarity.
+- The crafting tab is temporarily hidden (SHOW_CRAFT_TAB in InventoryScene.ts). Disassembly, fragments, essences, and crafting rules are preserved.
+- Support stones — bronze frames of skills, highlighting compatible sockets and a card for the selected stone. On a narrow screen, the card opens over the collection.
+- Talents — a wheel with a sun in the center, golden paths of learned talents and rhombuses of available keystones. Icons indicate the type of bonus; six central talents have their own symbols. In the overview, tapping a keystone expands the branch, and specializations hide when the scale is reduced.
 
-## Початкові орієнтири (2026-10-21)
-- **Референси:** щось середнє між **Diablo** (важкі рамки, метал, золото) і **Hades** (контраст, стилізація, насиченіші акценти).
-- **Шрифт:** середньовічний із засічками для заголовків + читабельний для тексту.
-- **Рамки й панелі:** малюються **процедурно** (код), без картинок.
-- **Меню живе:** анімований фон — персонаж біля вогнища в темряві, іскри; плавні появи й наведення.
+## Initial Orientations (2026-10-21)
+- **References:** something in between **Diablo** (heavy frames, metal, gold) and **Hades** (contrast, stylization, richer accents).
+- **Font:** medieval with notches for headings + readable for body text.
+- **Frames and panels:** drawn **procedurally** (code), without images.
+- **Live menu:** animated background — a character near a fire in darkness, sparks; smooth appearances and hovers.
 
-## Токени (реалізація: `src/render/ui.ts`)
-### Шрифти (OFL, вбудовані в збірку, з кирилицею)
-- Заголовки: **Cormorant SC** 700. Cinzel відкинуто: без кирилиці.
-- Текст: **PT Sans** 400 / 700 (Alegreya Sans відкинуто: старовинні цифри, «0» схожий на «o»).
-- Шкала: display 44 · title 28 · heading 20 · body 16 · small 14 (мінімум на телефоні — 14).
+## Tokens (implementation: `src/render/ui.ts`)
+### Fonts (OFL, embedded in the bundle, with Cyrillic support)
+- Headings: **Cormorant SC** 700. Cinzel is dropped: lacks Cyrillic support.
+- Text: **PT Sans** 400 / 700 (Alegreya Sans is dropped: old-style digits, "0" resembles "o").
+- Scale: display 44 · title 28 · heading 20 · body 16 · small 14 (minimum on mobile — 14).
 
-### Кольори
-| Токен | Колір | Де |
+### Colors
+| Token | Color | Where |
 |---|---|---|
-| bg | `#120e0e` | фон |
-| panel | `#392722 → #120e0e` (градієнт) | панелі, картки |
-| frame | `#060507` | темний кант |
-| gold | `#dfad62` | рамки, акценти |
-| goldBright | `#ffe4a4` | підсвітка, заголовки |
-| ember | `#ff7a2a` | вогонь, виділення (від Hades) |
-| blood | `#a8322d` | небезпечні дії |
-| text | `#fff1d8` | основний текст |
-| muted | `#d4bfac` | другорядний текст |
+| bg | `#120e0e` | background |
+| panel | `#392722 → #120e0e` (gradient) | panels, cards |
+| frame | `#060507` | dark border |
+| gold | `#dfad62` | frames, accents |
+| goldBright | `#ffe4a4` | glow, headings |
+| ember | `#ff7a2a` | fire, highlighting (from Hades) |
+| blood | `#a8322d` | dangerous actions |
+| text | `#fff1d8` | main text |
+| muted | `#d4bfac` | secondary text |
 
-### Компоненти
-- **Панель / картка:** скошені кути, вертикальний градієнт, «кам'яний» шум, потрійний кант (чорний — золотий метал — темний), ромби по центру верхнього й нижнього країв. Виділена картка має світлий бронзовий кант.
-- **Кнопки:** primary (випалена глина #ac4626 → #581b10, бронзовий кант), secondary (темна), danger (кров), link. Наведення: світліше + легке збільшення; натиск: стискається.
-- **Анімації:** 120–250 мс, ease-out; поява екрана — fade 250 мс.
+### Components
+- **Panel / tab:** Cut corners, vertical gradient, "stone" noise, triple edge (black — gold metal — dark), rhombuses at the center of the top and bottom edges. The highlighted tab has a light bronze edge.
+- **Buttons:** primary (sunken clay #ac4626 → #581b10, bronze edge), secondary (dark), danger (blood), link. On hover: lighter + slight increase in size; on press: compressed.
+- **Animations:** 120–250 ms, ease-out; screen appearance — fade 250 ms.
 
-### Щільність (density)
-> Початкові розміри, 2026-10-27, після тесту на телефоні («все, крім екрана скілів, завелике»):
-- Один помічник у `src/render/ui.ts`: `uiMetrics(width, height)` / `densityOf(...)` повертає щільність і розміри (поля, відступи, заголовок екрана, висота шапки й кнопок шапки, заголовок панелі, кнопки дій, кнопка-хрестик, кегль тексту). Екрани беруть розміри звідти, а не вигадують свої.
-- **phone** — коротка сторона екрана ≤ 480 px (телефони в альбомній орієнтації, разом із панелями браузера). **compact** — малі планшети / вікна (поріг кожного екрана як був). **wide** — десктоп (без змін).
-- На телефоні: поля 8, шапка 38 (заголовок 20, кнопки шапки 32), кнопки дій 36, текст 14 (мінімум стиль-гайду), заголовки предметів / вузлів 16.
-- **Ціль дотику ≥ 40 px** (`TOUCH_MIN`): кнопки й картки, намальовані меншими, приймають натиск на квадраті щонайменше 40×40. Підпис кнопки — не менше 14 px.
-- Бій на телефоні: кнопка атаки 70, скіли 50, зілля 46 (зона дотику ще +10), кулі 24; таймер 24. Поле бою займає більшу частину екрана.
-- Інвентар на телефоні: клітинки трохи менші, щоб опис предмета мав власну колонку поруч зі сховищем (не перекриває його); рядки тирів ховаються раніше, ніж текст зменшується.
+### Density
+> Initial sizes, 2026-10-27, after testing on phone ("all except skill screen, too large"):
+- One helper in `src/render/ui.ts`: `uiMetrics(width, height)` / `densityOf(...)` returns density and sizes (fields, margins, screen header, header height and button bar height, panel header, action buttons, close button, text scale). Screens take their sizes from here, not inventing their own.
+- **phone** — short side of screen ≤ 480 px (phones in portrait orientation, together with browser panels). **compact** — small tablets / windows (each screen's threshold as it was). **wide** — desktop (no changes).
+- On phone: fields 8, header 38 (header 20, button bar 32), action buttons 36, text 14 (minimum style guide), item and node headers 16.
+- **Touch target ≥ 40 px** (`TOUCH_MIN`): buttons and cards, drawn smaller, accept touch on a square at least 40×40. Button label is not smaller than 14 px.
+- Battle on phone: attack button 70, skills 50, potion 46 (touch zone still +10), bullets 24; timer 24. The battle field occupies a larger portion of the screen.
+- Inventory on phone: cells slightly smaller, so item description has its own column next to the storage (doesn't overlap it); skill rows hide earlier than text shrinks.
 
-Рішення дизайнера (2026-10-27):
-- Бій на телефоні: камера світу з масштабом **0.65** (`data/controls.ts` phoneLayout.runZoom); HUD не масштабується (окрема камера), текст у світі (числа урону, назви елітних) зберігає екранний розмір, радіус автоприцілу — та сама частка екрана.
-- «Пауза» й «Таланти» на телефоні — квадратні кнопки-іконки (`makeIconButton`, процедурні іконки), бейдж очок на «Талантах» лишається.
-- Інвентар на телефоні: замість фігурки героя — стислий блок характеристик під слотами (життя, ресурс, зброя, броня, опори кольорами стихій, крит, ...; скільки влізе).
-- Крафт на телефоні — повноекранна панель; версія під заголовком; поріг телефона ≤ 480 px — прийнято.
+Designer's Decision (2026-10-27):
+- Battle on phone: world camera with scale **0.65** (`data/controls.ts` phoneLayout.runZoom); HUD does not scale (separate camera); world text (damage numbers, elite names) keeps screen size; auto-target radius — same screen portion.
+- "Pause" and "Skills" on phone — square button icons (`makeIconButton`, procedural icons); badge of points on "Skills" remains.
+- Inventory on phone: instead of hero figure — compact block of stats under slots (life, resource, weapon, armor, resistances by element colors, crit, ...; how many items fit).
+- Crafting on phone — full-screen panel; version under header; phone threshold ≤ 480 px — accepted.
 
-## Відкриті питання
-- [ ] Назва гри / логотип (зараз плейсхолдер «ARPG Lost»).
+## Open Questions
+- [ ] Game name / logo (currently placeholder "ARPG Lost").

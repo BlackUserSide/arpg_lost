@@ -1,97 +1,97 @@
-# Экипировка и крафт после усиления воина
+# Gear and crafting after the Warrior buff
 
-[3 792 боя в 130 сериях](../simulations/gear-runs.csv) · [Сроки сбора экипировки](../simulations/gear-economy.csv) · [Симулятор](../../tools/sim/gearAudit.sim.ts) · [Предыдущий анализ](warrior-balance-analysis.md)
+[3 792 battles in 130 series](../simulations/gear-runs.csv) · [Gear collection timelines](../simulations/gear-economy.csv) · [Simulator](../../tools/sim/gearAudit.sim.ts) · [Previous analysis](warrior-balance-analysis.md)
 
-## Решение
+## Solution
 
-Сохранить текущие характеристики классов, базовые предметы, цены крафта и веса тиров до проверки темпа реальной прокачки. При нынешних правилах после 20 условных побед с крафтом обе ветки воина выигрывают 75–81% боёв на карте 40. При 12 победах результат гораздо сильнее зависит от удачи. Если желаемый срок подготовки ближе к 12 победам, ниже есть проверенный вариант ускорения. Такой срок пока не задан.
+Keep current class stats, base items, crafting prices, and tier weights until real-world progression speed is verified. Under current rules, after 20 conditional victories with crafting, both warrior branches win 75–81% of battles on map 40. With 12 victories, results depend much more on luck. If the desired preparation period is closer to 12 victories, a tested acceleration method is available below. Such a period has not been defined yet.
 
-В прошлом аудите 14–16% побед у воинов относились к выбору из шести пригодных предметов на каждый слот без крафта. «Обычная экипировка» в том сравнении включала магические и редкие предметы. Результат нельзя переносить на любого героя, дошедшего до карты 40.
+In the previous audit, 14–16% of warrior victories were attributed to choosing among six suitable items per slot without crafting. "Standard gear" in that comparison included magical and rare items. This result cannot be transferred to any hero reaching map 40.
 
-## Сколько даёт крафт
+## How much does crafting provide?
 
-Модель начинает с пустой экипировки и нулевого бюджета. Для героя 40-го уровня заранее генерируются награды за победы на карте 38 по три вещи за сундук. Затем бот выбирает вещи по классу и проходит карту 40. В таблице сравниваются одни и те же 36 начальных чисел генератора, индекс 500–535. Для 12 побед здесь взяты первые 36 из 48 исходов.
+The model starts with an empty gear set and zero budget. For a 40-level hero, rewards from map 38 battles are pre-generated in advance—three items per chest. Then the bot selects items by class and proceeds through map 40. The table compares the same 36 initial generator numbers, indices 500–535. For 12 victories, the first 36 out of 48 outcomes are taken.
 
-| Побед на карте 38 | Берсерк | Страж | Снайпер | Пиромант |
+| Battles on map 38 | Berserker | Guardian | Sniper | Pyromancer |
 |---|---:|---:|---:|---:|
-| 12, с крафтом | 9/36 | 15/36 | 18/36 | 14/36 |
-| 16, с крафтом | 23/36 | 23/36 | 30/36 | 23/36 |
-| 20, с крафтом | 29/36 | 27/36 | 34/36 | 26/36 |
-| 24, с крафтом | 29/36 | 32/36 | 33/36 | 34/36 |
-| 24, без крафта | 7/36 | 6/36 | 12/36 | 3/36 |
+| 12, with crafting | 9/36 | 15/36 | 18/36 | 14/36 |
+| 16, with crafting | 23/36 | 23/36 | 30/36 | 23/36 |
+| 20, with crafting | 29/36 | 27/36 | 34/36 | 26/36 |
+| 24, with crafting | 29/36 | 32/36 | 33/36 | 34/36 |
+| 24, without crafting | 7/36 | 6/36 | 12/36 | 3/36 |
 
-Медиана числа случайных свойств на комплекте воина растёт с 33 после 12 побед до 39, 47 и 48 после 16, 20 и 24. Исходный бюджет и расходы после 12 побед составляют по медиане 133,5 и 130 осколков, после 24 — 296 и 204. При 24 победах без крафта на комплекте всего 28 свойств по медиане. Доступ к дополнительным свойствам даёт гораздо больше, чем простое ожидание удачной вещи.
+The median number of random stats on a warrior's set increases from 33 after 12 wins to 39, 47, and 48 after 16, 20, and 24 wins respectively. The initial budget and expenses after 12 wins are median 133.5 and 130 shards, and after 24 wins — 296 and 204. With 24 wins and no crafting, there are only 28 stats on the set by median. Access to additional stats provides significantly more benefit than simple luck of finding a good item.
 
-Для каждого срока бот заново выбирает лучший комплект из всей накопленной добычи и один раз тратит осколки. Это альтернативные сценарии. Такой подход экономит расходы на замену уже улучшенных вещей. Небольшие колебания между сроками возможны из-за смены основы, случайных свойств и поведения бота. Одна победа из 36 меняет результат на 2,8 п. п.
+For each period, the bot reselects the best set from all accumulated loot and spends one time slot. This is an alternative scenario. This approach saves expenses on replacing already upgraded items. Small fluctuations between periods are possible due to base changes, random stats, and bot behavior. One win out of 36 changes the result by 2.8 pp.
 
-## Стоит ли повышать качество свойств
+## Should we improve property quality?
 
-На одинаковых 48 наборах после 12 побед сравнивались четыре варианта. Для каждого показаны победы на карте 40. Умеренное изменение действует одновременно на выпадение и крафт.
+On identical 48 sets after 12 wins, four variants were compared. For each, map wins at 40 are shown. Moderate changes affect both drop and crafting simultaneously.
 
-| Вариант | Берсерк | Страж | Снайпер | Пиромант |
+| Variant | Berserker | Guardian | Sniper | Pyromancer |
 |---|---:|---:|---:|---:|
-| Текущие тиры, без крафта | 3 | 1 | 6 | 3 |
-| Умеренное изменение, без крафта | 5 | 5 | 9 | 6 |
-| Текущие тиры, с крафтом | 13 | 22 | 28 | 20 |
-| Умеренное изменение, с крафтом | 35 | 35 | 38 | 26 |
+| Current tiers, no crafting | 3 | 1 | 6 | 3 |
+| Moderate change, no crafting | 5 | 5 | 9 | 6 |
+| Current tiers, with crafting | 13 | 22 | 28 | 20 |
+| Moderate change, with crafting | 35 | 35 | 38 | 26 |
 
-При крафте с текущими тирами берсерк дошёл до босса 36 раз и выиграл 13, страж 39 и 22. Оба воина проигрывали из-за смертей. У снайпера 16 тайм-аутов и 4 смерти. У пироманта 2 тайм-аута и 26 смертей. Общий процент побед скрывает разные причины поражений.
+With crafting and current tiers, the Berserker reached the boss 36 times and won 13 times, the Guardian 39 times and won 22 times. Both warriors lost due to deaths. The Sniper had 16 time-outs and 4 deaths. The Pyromancer had 2 time-outs and 26 deaths. The overall win percentage hides different reasons for losses.
 
-Для берсерка при смене тиров 23 поражения сменились победами и одна победа — поражением. Для стража эти числа 14 и 1, снайпера 11 и 1, пироманта 9 и 3. По 24 сундукам с крафтом результат умеренного варианта уже 34, 34, 35 и 36 побед из 36. На карте 35 после 12 побед на карте 33 картина неоднозначна. В тех же четырёх ветках было 19, 17, 19, 15 побед из 24, стало 19, 20, 18, 17.
+For the berserker, when tier changes occur, 23 defeats turn into victories and one victory turns into a defeat. For the guardian, these numbers are 14 and 1, for the snipe 11 and 1, for the pyromancer 9 and 3. With 24 chests involving crafting, the moderate variant already yields 34, 34, 35, and 36 victories out of 36. On the map, after 12 victories on map 35, the map 33 situation is ambiguous. In the same four branches, there were 19, 17, 19, 15 victories out of 24, now 19, 20, 18, 17.
 
-| Веса T1 / T2 / T3 / T4 / T5 | Шанс T1–T2 | Шанс T4–T5 |
+| Weights T1 / T2 / T3 / T4 / T5 | Chance T1–T2 | Chance T4–T5 |
 |---|---:|---:|
-| Текущие 10 / 25 / 50 / 80 / 100 | 13,2% | 67,9% |
-| Умеренные 10 / 25 / 50 / 50 / 25 | 21,9% | 46,9% |
-| Сильные 15 / 35 / 50 / 25 / 5 | 38,5% | 23,1% |
+| Current 10 / 25 / 50 / 80 / 100 | 13,2% | 67,9% |
+| Moderate 10 / 25 / 50 / 50 / 25 | 21,9% | 46,9% |
+| Strong 15 / 35 / 50 / 25 / 5 | 38,5% | 23,1% |
 
-В опыте веса меняются линейно между уровнями **предмета** 30 и 40. До 30 включительно сохраняются исходные веса, после 40 — конечные. Проценты в таблице рассчитаны для уровня 40 и выше. Тиры уникальных вещей не затрагиваются. На существующих вещах новые веса коснулись бы только новых бросков при крафте.
+The weight values change linearly between item levels **30 and 40**. Up to level 30 inclusive, original weights are preserved, and beyond level 40, final weights are applied. The percentages in the table are calculated for levels 40 and above. Tier-specific items are not affected. On existing items, new weights would only apply to new crafting rolls.
 
-Даже умеренная правка ускоряет уже сильных героев. При выборе из 25 редких предметов на слот медиана победы снайпера меняется со 120,8 до 101,3 с, пироманта со 132,6 до 116,8 с. Берсерк ускоряется со 127,6 до 116,3 с, страж со 129,3 до 116,3 с. Во всех вариантах по 23–24 победы из 24. Сильный вариант не рекомендую.
+Even a moderate adjustment accelerates already strong heroes. When selecting from 25 rare items on a slot, the median victory time for the snipe changes from 120.8 to 101.3 seconds, for the pyromancer from 132.6 to 116.8 seconds. The berserker accelerates from 127.6 to 116.3 seconds, and the guardian from 129.3 to 116.3 seconds. In all cases, there are 23–24 victories out of 24. The strong variant is not recommended.
 
-## Базы, выбор вещей и отдельные характеристики
+## Bases, item selection, and individual stats
 
-Разведочная серия на карте 40. В каждом слоте выбирается одна вещь из шести пригодных, без крафта. В таблице победы из 24. Классовый подбор учитывает тип навыка, скорость атаки или заклинаний, часть регенерации и защиты. Это приближённый способ сравнения вещей.
+Exploration series on map 40. In each slot, one item is selected from six available options, without crafting. The table shows victories out of 24. Class-based selection considers skill type, attack or spell speed, regeneration portion, and defense. This is an approximate method for comparing items.
 
-| Вариант | Берсерк | Страж | Снайпер | Пиромант |
+| Variant | Berserker | Guardian | Sniper | Pyromancer |
 |---|---:|---:|---:|---:|
-| Подбор из предыдущего аудита | 4 | 5 | 5 | 5 |
-| Подбор по классу | 5 | 7 | 7 | 7 |
-| Только новые базы оружия | 6 | 8 | 11 | 8 |
-| Только новые защитные базы | 9 | 9 | 11 | 11 |
-| Обе группы баз | 11 | 9 | 16 | 10 |
-| Только умеренные тиры | 10 | 10 | 15 | 9 |
-| Только сильные тиры | 19 | 19 | 16 | 18 |
-| Обе группы и умеренные тиры | 17 | 20 | 20 | 17 |
+| Previous audit selection | 4 | 5 | 5 | 5 |
+| Class-based selection | 5 | 7 | 7 | 7 |
+| Only new weapon bases | 6 | 8 | 11 | 8 |
+| Only new defensive bases | 9 | 9 | 11 | 11 |
+| Both base groups | 11 | 9 | 16 | 10 |
+| Only moderate tiers | 10 | 10 | 15 | 9 |
+| Only strong tiers | 19 | 19 | 16 | 18 |
+| Both base groups and moderate tiers | 17 | 20 | 20 | 17 |
 
-Экспериментальные базы уровней 30 и 40 повторяют старшие образцы с множителями 1,4 и 1,9 на базовый урон оружия либо броню и щит. Скорость, критический шанс и встроенные свойства сохранены. В [генераторе](../../src/core/items/generate.ts) каждая доступная база имеет равный вес. При добавлении обеих групп количество баз на 40-м уровне меняется с 40 до 70. Доля колец до выбора редкости падает с 10% до 5,7%, амулетов с 7,5% до 4,3%. Именно поэтому тест с фиксированным числом вещей на слот завышает применимость результата. После 12 сундуков без крафта обе группы баз дали только 1, 1, 1 и 2 победы из 24. Для развития линейки баз сначала стоит сохранить вероятность каждого слота.
+Experimental bases at levels 30 and 40 repeat senior templates with multipliers of 1.4 and 1.9 on base weapon or armor and shield damage. Speed, critical chance, and built-in properties are preserved. In [generator](../../src/core/items/generate.ts) each available base has equal weight. Adding both base groups increases the number of bases at level 40 from 40 to 70. The share of rings before rarity selection drops from 10% to 5.7%, and amulets from 7.5% to 4.3%. This is why the test with a fixed number of items per slot overestimates the result's applicability. After 12 chests without crafting, both base groups yielded only 1, 1, 1 and 2 wins out of 24. For base line development, it's best to first preserve the probability of each slot.
 
-На тех же 24 картах с классовым подбором добавлял по одному бонусу к комплекту. Исходно у берсерка и стража 5 и 7 побед. С +100 здоровья стало 7 и 12, с +150 брони 12 и 11, с +20 п. п. ко всем трём сопротивлениям 6 и 9, с +20 физического урона 12 и 8, с +5 регенерации жизни в секунду 10 и 13. Стоимость бонусов не уравнена. Это проверка чувствительности, по ней нельзя назначить цену свойства или объявить его лучшим.
+On the same 24 maps with class selection, one bonus to the set was added. Initially, berserker and guardian had 5 and 7 wins respectively. With +100 health it became 7 and 12, with +150 armor 12 and 11, with +20 point resistance to all three resistances 6 and 9, with +20 physical damage 12 and 8, with +5 life regeneration per second 10 and 13. Bonus costs are not equal. This is a sensitivity test; based on this, no property price can be assigned or declared superior.
 
-## Сроки сбора с нуля
+## Time to gather from zero
 
-По 1 500 последовательностей наград воина за победы на карте 38 на каждый скоростной порог. В ячейке медиана и 90-й процентиль числа побед. В 90% последовательностей цель достигалась не позже второго числа.
+One sequence of 1,500 rewards for warriors per map 38 per speed threshold. In the cell median and 90th percentile of win counts. In 90% of sequences the goal was achieved no later than the second number.
 
-| Цель | 2 вещи | 3 вещи | 4 вещи |
+| Goal | 2 items | 3 items | 4 items |
 |---|---:|---:|---:|
-| Любой меч | 5 / 15 | 3 / 10 | 3 / 8 |
-| Редкий меч из сундука | 41 / 138 | 23 / 75 | 14 / 49 |
-| Меч с 6 свойствами через крафт | 7 / 15 | 5 / 10 | 4 / 8 |
-| Заполнить 8 слотов | 13 / 24 | 9 / 16 | 7 / 12 |
-| 8 вещей с 6 свойствами через крафт | 29 / 35 | 20 / 25 | 15 / 18 |
-| 8 редких вещей только из сундуков | 121 / >200 | 68 / 123 | 42 / 77 |
+| Any sword | 5 / 15 | 3 / 10 | 3 / 8 |
+| Rare sword from chest | 41 / 138 | 23 / 75 | 14 / 49 |
+| Sword with 6 affixes through crafting | 7 / 15 | 5 / 10 | 4 / 8 |
+| Fill 8 slots | 13 / 24 | 9 / 16 | 7 / 12 |
+| 8 items with 6 affixes through crafting | 29 / 35 | 20 / 25 | 15 / 18 |
+| 8 rare items only from chests | 121 / >200 | 68 / 123 | 42 / 77 |
 
-Здесь для каждой цели независимо выбирается самый дешёвый способ достичь числа свойств, независимо от качества базы и полезности свойств. Осколки за разбор оставленных вещей исключаются из бюджета. За 12 средних побед редкий меч сам выпал в 475/1500 серий, а собрать меч с шестью свойствами можно было в 1413/1500. Уникальные и легендарные вещи не используются и не разбираются. Наблюдение обрывается после 200 сундуков, в CSV значение 201 означает, что цель не достигнута к этому моменту.
+Here, for each goal, the cheapest way to reach the number of affixes is independently chosen, regardless of base quality and usefulness of affixes. Fragments from broken items are excluded from the budget. In 12 average victories, a rare sword dropped in 475/1500 series, and a sword with six affixes could be obtained in 1413/1500. Unique and legendary items are not used or broken. Observation ends after 200 chests; in CSV value 201 means the goal was not achieved by that point.
 
-## Ограничения и следующая проверка
+## Constraints and next check
 
-Бот использует реальные [награды](../../src/core/run/rewards.ts), [операции крафта](../../src/core/items/craft.ts) и [бой](../../tools/sim/mapPolicy.ts). Приоритет крафта — оружие, перчатки, амулет, два кольца, нагрудник, шлем, сапоги. Повышается редкость, затем добавляются свойства вплоть до шести, пока хватает осколков. Эссенция, замена свойств, доход от камней и общий склад аккаунта не используются. У героя есть стартовое оружие класса при пустом слоте. Навыки III, две поддержки II и маршруты специализаций из аудита воина.
+The bot uses real [rewards](../../src/core/run/rewards.ts), [crafting operations](../../src/core/items/craft.ts) and [battle](../../tools/sim/mapPolicy.ts). Crafting priority is weapon, gloves, amulet, two rings, chest, helmet, boots. Rarity increases, then affixes are added up to six, as long as fragments are available. Essence, affix replacement, income from stones, and total account inventory are not used. The hero has a starting weapon of the class when the slot is empty. Skills III, two support II, and specialization routes from warrior audit are present.
 
-Количество побед на предыдущей карте задано условно. Тест не измеряет вероятность получить эти победы, фактическое время фарма, комплект при первом входе, стоимость промежуточных улучшений и влияние поражений на доход. Для следующего решения полезнее всего проверить последовательное прохождение карт 30–40 с сохранением экипировки, валюты и расходов между попытками. Показатели — число повторов до первой победы, причина поражения, замены вещей и остаток осколков. Если игроки застревают при разумном использовании крафта, сравнить текущие правила с умеренной шкалой на том же маршруте.
+The number of victories on the previous map is assumed. The test does not measure the probability of achieving these victories, actual farming time, initial gear set upon first entry, cost of intermediate upgrades, and the impact of losses on income. For the next solution, it would be most useful to check sequential completion of maps 30–40 while preserving equipment, currency, and expenses between attempts. Metrics — number of repetitions until first victory, cause of defeat, gear substitutions, and remaining shards. If players get stuck with reasonable crafting usage, compare current rules with a moderate scale on the same route.
 
-## Воспроизведение
+## Reproduction
 
-[Симулятор](../../tools/sim/gearAudit.sim.ts) меняет данные только в памяти. Пример для PowerShell из корня проекта
+[Simulator](../../tools/sim/gearAudit.sim.ts) modifies data only in memory. Example for PowerShell from the project root
 
 ~~~powershell
 $env:G_SPEC = 'bz'
@@ -108,6 +108,6 @@ $env:G_N = '1500'
 node node_modules/vitest/vitest.mjs run --config tools/sim/vitest.config.ts tools/sim/gearAudit.sim.ts --disable-console-intercept
 ~~~
 
-Столбцы spec, map, mode, start, n, variant задают параметры запуска. bz / gd / sn / py — берсерк, страж, снайпер и пиромант. standard и rare — подбор из 6 пригодных либо 25 редких на слот. Число в mode означает столько побед на карте двумя уровнями ниже цели. legacy — исходное правило подбора, fit — подбор по классу. craft добавляет крафт, tiers и strong меняют веса, weapons / defences / bases добавляют оружие, защиту либо обе группы. Остальные короткие имена перечислены в probes.
+Columns spec, map, mode, start, n, variant define launch parameters. bz / gd / sn / py — berserker, guardian, sniper, and pyromancer. standard and rare — selection from 6 suitable or 25 rare items per slot. The number in mode means the number of victories on the map two levels below the target. legacy — original selection rule, fit — selection by class. craft adds crafting, tiers and strong modify weights, weapons / defences / bases add weapons, defense, or both groups. Other short names are listed in probes.
 
-Внутри серии генератор карты получает 20261224 + 7919 × (start + индекс), генераторы добычи и крафта отделены от боя. Изменение состава баз меняет последовательность последующих предметов. Для одинакового номера карты сравнивается одна и та же начальная случайность, гарантии одинаковой добычи при смене таблиц нет. В outcomes каждая буква соответствует одной попытке по порядку, W — победа, D — смерть, T — тайм-аут. boss и withWeapon — количества попыток с боссом и надетым оружием. winSeconds — медиана времени только победных попыток. pool — здоровье со щитом, slots — занятые слоты, rares и affixes — редкие вещи и случайные свойства, earned и spent — доступные и потраченные осколки. Эти показатели и armour — медианы всех попыток серии. В экономическом CSV byN — число последовательностей, достигших цели к N-й победе.
+Inside the series generator map receives 20261224 + 7919 × (start + index), mining and crafting generators are separated from combat. Changing the base composition changes the sequence of subsequent items. For the same map number, the same initial randomness is compared, guaranteeing identical loot upon switching tables. In outcomes each letter corresponds to one attempt in order, W — victory, D — death, T — timeout. boss and withWeapon — number of attempts with boss and equipped weapon. winSeconds — median time of only winning attempts. pool — health with shield, slots — occupied slots, rares and affixes — rare items and random properties, earned and spent — available and spent shards. These metrics and armour — medians of all attempts in the series. In economic CSV byN — number of sequences reaching the goal at the N-th victory.

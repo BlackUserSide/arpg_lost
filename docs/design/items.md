@@ -1,117 +1,117 @@
-# Предмети
+# Items
 
-**Статус:** draft
-**Етап:** M2
+**Status:** draft
+**Stage:** M2
 
-## Мета
-Лут, який хочеться перевіряти: кожна скриня може дати апгрейд, а непотрібне перетворюється на валюту крафту.
+## Goal
+Loot we want to verify: every chest can provide an upgrade, and unnecessary items are converted into crafting currency.
 
-## Правила
+## Rules
 
-### Слоти та рідкість (з брифу)
-- Слоти: зброя, шолом, броня, рукавиці, чоботи, 2 кільця, амулет.
-- Рідкість: звичайний (0 афіксів), магічний (1–2), рідкісний (3–6).
-- Афікси: префікси та суфікси, тири за рівнем предмета, ваги випадіння, теги допустимих слотів. Генерація повністю з `src/data/`.
-> PROPOSAL (agent): максимум 3 префікси + 3 суфікси (як у PoE); у магічного — до 1 префікса + 1 суфікса.
+### Slots and Rarity (from briefing)
+- Slots: weapon, shield, armor, gloves, boots, 2 rings, amulet.
+- Rarity: common (0 affixes), magical (1–2), rare (3–6).
+- Affixes: prefixes and suffixes, tiers based on item level, drop weights, tags for allowed slots. Generation is fully handled from `src/data/`.
+> PROPOSAL (agent): maximum 3 prefixes + 3 suffixes (as in PoE); for magical items — up to 1 prefix + 1 suffix.
 
-### Афікси (рішення 2026-10-21)
-- **5 тирів** на афікс; кращі тири відкриваються з рівнем предмета (приблизно кожні 6–8 рівнів).
-- **Пул MVP ≈ 24 афікси:** 12 префіксів + 12 суфіксів.
-- **Поділ як у PoE:**
-  - **Префікси:** урон (flat / increased), життя, ЕЩ, захист (броня).
-  - **Суфікси:** опори, швидкість атаки / касту / руху, крит, регенерація, відновлення кулдаунів.
-- **Тири видно гравцю:** при наведенні / затисканні показується тир (T1–T5) і діапазон значень.
+### Affixes (decision 2026-10-21)
+- **5 tiers** on affixes; better tiers unlock with item level (approximately every 6–8 levels).
+- **MVP pool ≈ 24 affixes:** 12 prefixes + 12 suffixes.
+- **Division as in PoE:**
+  - **Prefixes:** damage (flat / increased), life, ES, defense (armor).
+  - **Suffixes:** resistances, attack / cast / move speed, crit, regeneration, cooldown recovery.
+- **Tiers visible to players:** when hovered or clicked, the tier (T1–T5) and value range are displayed.
 
-### Вбудовані стати баз (implicit)
-- **У кожної бази 1 фіксований стат** (не реролиться): напр. перстень — опір, амулет — життя, жезл — швидкість касту.
+### Implicit Stats (built-in)
+- **Each base has 1 fixed stat** (not re-rolled): e.g., ring — resistance, amulet — life, staff — cast speed.
 
-### Рівень предмета
-- **Рівень предмета = рівень карти**; предмети з боса — **+1**. Стеля — **рівень карти + 3** (рішення 2026-10-23, `maps.md`).
+### Item Level
+- **Item level = map level;** boss items — **+1**. Stele — **map level + 3** (decision 2026-10-23, `maps.md`).
 
-### Шанси рідкості (скриня)
-> PROPOSAL (agent), остаточно після балансу: звичайний 55% · магічний 33% · рідкісний 11% · унікальний 1%. Бонус за швидкість зсуває шанси вгору.
+### Rarity Chances (chest)
+> PROPOSAL (agent), final after balancing: common 55% · magical 33% · rare 11% · unique 1%. Bonus for speed shifts chances upward.
 
-### Унікальні предмети
-- **У MVP: 5–10 унікальних предметів** з механіками, що змінюють гру (не лише числа).
-- Потребують підтримки «особливих ефектів» у ядрі (як ключові вузли пасивок).
-- **Звідки:** будь-яка скриня з малим шансом; з боса шанс вищий.
+### Unique Items
+- **In MVP: 5–10 unique items** with mechanics that change the game (not just numbers).
+- Require support for "special effects" in the core (as key passives keystones).
+- **Source:** any chest with a small chance; higher chance from bosses.
 
-**Рішення (2026-10-21): усі 10 прийнято**, числа — орієнтири для балансу.
+**Decision (2026-10-21): all 10 accepted**, numbers — guidelines for balance.
 
-**Рішення (2026-10-25), унікальні й легендарні:**
-- **Стати:** у кожного предмета свій **фіксований набір статів**, числа випадають **у діапазоні** (є сенс шукати кращий екземпляр), плюс його механіка.
-- **Рівень:** предмет падає з рівнем карти, **числа статів ростуть з рівнем предмета** (беруться з тиру цього рівня) — той самий унік можна носити до кінця.
-- **Легендарні:** лише з боса **з карти 30**, шанс **~1/500** (замість 1/2000).
-- **Крафт:** валюта на унікальні й легендарні **не діє**; їх можна лише розібрати (25 / 100 осколків).
-- Рішення 2026-10-26: легендарний предмет — **додатковий** у скрині (джерело — бос з карти 30; «лише з ключів +10» з `endgame.md` замінено). Унікальна **зброя падає лише своєму класу**. Унікальні й легендарні **не розбираються автоматично** при повній схованці. Усі інші нічні рішення — у `overnight-questions.md` (підтверджені).
+**Decision (2026-10-25), unique and legendary:**
+- **Stats:** each item has its own **fixed set of stats**, values fall **within a range** (it makes sense to search for a better instance), plus its mechanics.
+- **Level:** the item drops with the map level, **stat values increase with the item level** (taken from the tier of that level) — the same unique can be worn until the end.
+- **Legendary:** only from bosses on **map level 30**, chance **~1/500** (instead of 1/2000).
+- **Crafting:** currency for unique and legendary items **does not apply**; they can only be disassembled (25 / 100 fragments).
+- Decision 2026-10-26: legendary item — **additional** in chests (source — boss from map level 30; "only with keys +10" from `endgame.md` replaced). Unique **weapon drops only for its class**. Unique and legendary items **do not auto-disassemble** upon full hide. All other night decisions — in `overnight-questions.md` (confirmed).
 
-### Легендарні предмети (окрема рідкість)
-- Падають **тільки з боса на високих рівнях карт**, шанс ≈ 1 / 2000 (PROPOSAL). Окремий спалах і звук у скрині.
-- **Рішення: беремо всі три.**
+### Legendary items (separate rarity)
+- Drop only from bosses on **high-level maps**, chance ≈ 1 / 2000 (PROPOSAL). Special flash and sound in the chest.
+- **Decision: take all three.**
 
-| Назва | Слот | Механіка | Ціна |
+| Name | Slot | Mechanic | Price |
 |---|---|---|---|
-| **Око Безодні** | амулет | Убиті вороги на 8 с повстають вашими скелетами-союзниками (макс. 6 одночасно) | мана не регенерує сама — лише коли ваші скелети вбивають |
-| **Годинник Останньої Миті** | амулет | Смертельний удар не вбиває: час зупиняється на 3 с (вороги й снаряди застигають), раз на 90 с | поки годинник «заводиться», ви отримуєте на 20% більше урону |
-| **Корона Пожирача** | шолом | Кожне вбивство — душа; на 30 душах наступний скіл спрацьовує двічі (луна) | без душ урон −30% |
+| **Eye of the Abyss** | amulet | Enemies killed within 8 seconds spawn as your skeleton allies (max 6 at once) | mana does not regenerate automatically — only when your skeletons kill enemies |
+| **Clock of the Last Moment** | amulet | Fatal strike does not kill: time stops for 3 seconds (enemies and projectiles freeze), once every 90 seconds | while the hourglass is "winding up", you deal 20% more damage |
+| **Devourer's Crown** | helmet | Every kill grants a soul; after 30 souls, the next skill activates twice (luna) | -30% damage without souls |
 
-> Два легендарні амулети не можна носити разом (один слот амулета) — це свідомий вибір гравця.
+> Two legendary amulets cannot be worn simultaneously (one amulet slot) — this is a player's conscious choice.
 
-| # | Назва | Слот | Механіка | Ціна |
+| # | Name | Slot | Mechanic | Price |
 |---|---|---|---|---|
-| 1 | Клятва Залізного Серця | броня | Броня діє і проти стихійного урону з 50% ефективністю | −20% швидкості руху |
-| 2 | Жнець Курганів | меч / сокира | Рублячий удар дає 2 мани за кожного враженого ворога | — |
-| 3 | Ріг Предків | амулет | Бойовий клич оглушає ворогів довкола на 1 с, кулдаун клича −50% | −10% життя |
-| 4 | Розщеплювач | арбалет | Болти пробивають ще 2 цілі | на 25% менше урону (more) |
-| 5 | Чоботи Тіні | чоботи | Після перекату наступна атака — гарантований крит | — |
-| 6 | Рукавиці Безумця | рукавиці | Вибухова пастка ставить 3 пастки віялом | кулдаун пастки ×2 |
-| 7 | Серце Зими | жезл | Вогняна куля стає крижаною: холодний урон + сповільнення (виняток із «без конверсії») | — |
-| 8 | Перстень Розлому | перстень | Телепорт без кулдауну, на місці старту — вибух | телепорт коштує 15% поточного життя |
-| 9 | Кривава Зіниця | перстень | Крити відновлюють 2% максимального життя | −15% максимального життя |
-| 10 | Вінець Скляної Гармати | шолом | +50% більше урону (more) | отримуєте на 40% більше урону |
+| 1 | Iron Heart Oath | armor | Armor works against elemental damage with 50% effectiveness | -20% movement speed |
+| 2 | Barrow Reaper | sword / saber | Each hit deals 2 mana per enemy hit | — |
+| 3 | Ancestral Horn | amulet | Combat cry stuns enemies around for 1s; cooldown of the cry reduced by 50% | -10% life |
+| 4 | Splitter | Crossbow | Bolts pierce 2 additional targets | 25% less damage (more) |
+| 5 | Shadow Boots | boots | After a dodge, the next attack is guaranteed critical | — |
+| 6 | Madman's Gloves | gloves | Explosive trap places 3 traps with a fan | trap cooldown ×2 |
+| 7 | Heart of Winter | staff | Fire bullet becomes icy: cold damage + slow (excluded from "no conversion") | — |
+| 8 | Rift Ring | ring | Teleport without cooldown; at the starting position — explosion | teleport costs 15% of current life |
+| 9 | Bloody Pupil | ring | Criticals restore 2% of maximum life | -15% maximum life |
+| 10 | Glass Cannon Crown | helmet | +50% more damage (more) | receives 40% more damage |
 
-### Бази
-- **Кілька баз на слот.** Кращі бази відкриваються на вищих рівнях предмета (наприклад, «залізний шолом» → «сталевий шолом»).
-- Захисні бази бувають з бронею, з ЕЩ або змішані (див. `stats.md`).
-- Зброя прив'язана до класу (див. `classes.md`).
+### Bases
+- **Multiple base slots.** Better bases unlock at higher item levels (for example, "iron armor" → "steel armor").
+- Defensive bases exist with armor, with ES, or mixed (see `stats.md`).
+- Weapons are tied to class (see `classes.md`).
 
-### Вимоги
-- **Потрібний рівень персонажа** для нового предмета з карти дорівнює рівню карти. Бонуси боса й швидкості підвищують рівень предмета для генерації та крафту. Вимога зберігається під час крафту й передавання через спільну схованку, зокрема для унікальних і легендарних речей.
-- Якщо вимоги немає (старе збереження або інше джерело), використовуємо рівень предмета. В обох випадках вимога не перевищує максимального рівня героя.
+### Requirements
+- **Character level requirement** for a new item from the map equals the map level. Boss bonuses and speed bonuses increase the item level for generation and crafting. The requirement is preserved during crafting and transfer through a shared stash, including unique and legendary items.
+- If no requirement exists (old save or another source), use the item's level. In both cases, the requirement does not exceed the maximum character level.
 
-### Інвентар
-- **Сітка обмеженого розміру**, кожен предмет займає 1 клітинку.
-> PROPOSAL (agent): 30 клітинок; розширення — пізніше (можлива нагорода).
+### Inventory
+- **Fixed-size grid**, each item occupies 1 cell.
+> PROPOSAL (agent): 30 cells; expansion — later (possible reward).
 
-### Звідки предмети
-- **Скриня в кінці забігу:** 2–4 предмети + валюта. Кращий бонус за швидкість дає більше предметів і вищу рідкість.
-- Втішна нагорода при смерті / провалі (див. `maps.md`).
+### Item Sources
+- **Treasure chest at the end of a run:** 2–4 items + currency. A better speed bonus gives more items and higher rarity.
+- Comfortable reward on death / failure (see `maps.md`).
 
-### Непотрібні предмети
-- **Розбираються на валюту крафту.** Рідкість впливає на вихід.
+### Unwanted Items
+- **Breakable into crafting currency.** Rarity affects the output.
 
-## Відкриті питання
-- [x] Список унікальних предметів і їхні механіки (2026-10-21), стати й рівень (2026-10-25).
-- [ ] Скільки баз на кожен слот і на яких рівнях відкриваються.
-- [ ] Що саме дає розбирання (яка валюта з якої рідкості).
+## Open Questions
+- [x] List of unique items and their mechanics (2026-10-21), stats and level (2026-10-25).
+- [ ] How many bases per slot and on which levels they open.
+- [ ] What exactly does disassembly yield (which currency from which rarity).
 
-## Реалізація (M2, 2026-10-21) — числа PROPOSAL у `src/data/items.ts`
-- **Бази (39):** зброя по 3 на клас (меч / арбалет / жезл, рівні 1 / 10 / 20); шолом, броня, рукавиці, чоботи — броня / ЕЩ / гібрид на рівнях 1 і 15; 4 персні (життя / вогонь / холод / блискавка); 3 амулети (життя / реген / мана).
-- **Вбудовані стати:** зброя — крит (меч), урон снарядів (арбалет), урон заклинань (жезл); шолом — мана; броня — життя; рукавиці — крит; чоботи — швидкість руху.
-- **Префікси (12):** +життя, %життя, +ЕЩ, %ЕЩ, +броня, %броня, +фіз / вогонь / холод / блискавка урон, %урон атак, %урон заклинань.
-- **Суфікси (12):** опори до вогню / холоду / блискавки, швидкість атаки / касту / руху, шанс і множник криту, реген життя / мани, +мана, відновлення кулдаунів.
-- **Тири:** рівні предмета 1 / 8 / 15 / 23 / 30; ваги T1→T5: 10 / 25 / 50 / 80 / 100.
-- **Розбирання:** звичайний 1, магічний 3, рідкісний 8, унікальний 25, легендарний 100 осколків.
-- **Тимчасова нагорода арени** (поки немає скрині): 1 предмет за кожні 20 вбивств (макс. 3), рівень предмета = рівень зони (= рівень героя на старті забігу) + хвиля / 3, але не більше ніж +3 (рішення 2026-10-23).
+## Implementation (M2, 2026-10-21) — numbers PROPOSAL in `src/data/items.ts`
+- **Bases (39):** weapons by 3 per class (sword / crossbow / staff, levels 1 / 10 / 20); helm, armor, gloves, boots — armor / ES / hybrid at levels 1 and 15; 4 perks (life / fire / cold / lightning); 3 amulets (life / regen / mana).
+- **Built-in stats:** weapons — crit (sword), projectile damage (crossbow), spell damage (staff); helm — mana; armor — life; gloves — crit; boots — movement speed.
+- **Affixes (12):** +life, %life, +ES, %ES, +armor, %armor, +physical / fire / cold / lightning damage, %attack damage, %spell damage.
+- **Affixes (12):** resistance to fire / cold / lightning, attack speed / cast speed / movement speed, chance and multiplier of crit, life / mana regeneration, +mana, cooldown reduction.
+- **Tiers:** item level 1 / 8 / 15 / 23 / 30; weights T1→T5: 10 / 25 / 50 / 80 / 100.
+- **Breakdown:** common 1, magical 3, rare 8, unique 25, legendary 100 fragments.
+- **Temporary arena reward** (until screen is available): 1 item per 20 kills (max 3), item level = zone level (= hero level at start of run) + wave / 3, but not more than +3 (decision 2026-10-23).
 
-## Відкриті питання (лут)
-- [ ] Чи підкручувати випадіння під клас (зараз магу може випасти арбалет)?
-- [ ] Назви магічних предметів у стилі «Префікс База Суфікса»?
+## Open Questions (loot)
+- [ ] Should loot be adjusted by class (currently a mage can drop a crossbow)?
+- [ ] Should magical item names follow the style "Prefix Base Affix"?
 
-## Інвентар (M2, 2026-10-21)
-- Екран з головного меню («Inventory»): лялька героя з 8 слотами + атрибути, схованка 30 клітинок, панель предмета.
-- Керування для дотику: тап / клік — вибрати, кнопки «Equip» / «Unequip» / «Salvage»; подвійний тап — вдягнути / зняти. На широкому екрані наведення показує предмет.
-- Підказка: назва кольором рідкості, база, вбудований стат, афікси з префіксом / суфіксом, тиром і діапазоном тиру, рівень предмета.
-- Цінні предмети (рідкісні й вище) розбираються з підтвердженням.
-- Афікси на захист прив'язані до типу бази: %ЕЩ / +ЕЩ лише на базах з ЕЩ, броня — на базах з бронею (біжутерія без обмежень).
-- Якщо рівень героя нижчий за потрібний, предмет не вдягається. У схованці він притемнений і показує потрібний рівень, а підказка відображає обидва рівні.
+## Inventory (M2, 2026-10-21)
+- Main menu screen ("Inventory"): hero figurine with 8 slots + attributes, 30 hidden cells, item panel.
+- Touch controls: tap / click — select, buttons "Equip" / "Unequip" / "Salvage"; double tap — equip / unequip. On wide screen, hovering shows the item.
+- Tooltip: name in color of rarity, base, built-in stats, affixes with prefix / suffix, tier and range of attack, item level.
+- Rare and higher-tier items require confirmation to break down.
+- Protection affixes are tied to base type: %ES / +ES only on bases with ES, armor — on armor bases (jewelry without restrictions).
+- If hero level is lower than required, the item cannot be equipped. It appears dimmed in the hidden compartment and shows the required level, while the tooltip displays both levels.

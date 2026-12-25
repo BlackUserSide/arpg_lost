@@ -1,32 +1,32 @@
-# Дизайн-документи
+# Design Documents
 
-Зона геймдизайнера. Ці файли є джерелом істини щодо *задуму*. Агенти читають їх перед роботою й не вигадують дизайн самостійно. Якщо чогось бракує, вони позначають питання як `DESIGN-TBD` і повертають його дизайнеру.
+The game designer owns these documents. They define the *design intent*. Agents read them before starting work and flag missing decisions as `DESIGN-TBD` for the designer to resolve.
 
-## Структура
+## Structure
 
-Один файл на систему. Створюйте за потреби за шаблоном `_template.md`.
+One file per system. Create as needed using the template `_template.md`.
 
-| Файл | Система |
+| File | System |
 |---|---|
-| `combat.md` | Хіт, крит, опори, статуси, смерть |
-| `stats.md` | Стати, модифікатори, теги |
-| `classes.md` | Класи та їхні скіли |
-| `skill-modifiers.md` | Модифікатори скілів (камені підтримки) |
-| `items.md` | Слоти, рідкість, афікси, тири |
-| `crafting.md` | Валюта та операції крафту |
-| `passives.md` | Дерево пасивок, ключові вузли |
-| `progression.md` | Досвід, рівні, розблокування |
-| `maps.md` | Карти, хвилі, боси, рівні карт, лут |
-| `endgame.md` | Після 40 рівня: карти-ключі, нагороди за досвід |
-| `mobs.md` | Мобы, поведінка, боси |
-| `hub-ui.md` | Хаб, інвентар, меню |
-| `account.md` | Акаунт CrazyGames, персонажі, профіль, рекорди |
-| `art.md` | Арт-напрям |
-| `sound.md` | Звучання бою, здобичі та інтерфейсу |
-| `controls.md` | Керування на десктопі й мобільних |
+| `combat.md` | Combat, crit, resistances, status effects, death |
+| `stats.md` | Stats, modifiers, tags |
+| `classes.md` | Classes and their skills |
+| `skill-modifiers.md` | Skill modifiers (support stones) |
+| `items.md` | Slots, rarity, affixes, tiers |
+| `crafting.md` | Currency and crafting operations |
+| `passives.md` | Passive tree, keystones |
+| `progression.md` | Experience, levels, unlocks |
+| `maps.md` | Maps, waves, bosses, map levels, loot |
+| `endgame.md` | After level 40: map keys, experience rewards |
+| `mobs.md` | Mobs, behavior, bosses |
+| `hub-ui.md` | Hub, inventory, menus |
+| `account.md` | CrazyGames account, characters, profile, records |
+| `art.md` | Art direction |
+| `sound.md` | Combat, victory, and UI sound effects |
+| `controls.md` | Controls on desktop and mobile |
 
-## Правила
+## Rules
 
-- Числа в документі є орієнтирами задуму. Остаточні значення живуть у `src/data/`, ними займається balance-analyst.
-- Пропозиції агентів у документі позначаються `> PROPOSAL (agent):` і чекають рішення дизайнера.
-- Статус документа вказується вгорі: `draft` / `approved` / `implemented`.
+- Numbers in the document illustrate design intent. Final values live in `src/data/`, managed by the balance analyst.
+- Agent proposals in the document are marked as `> PROPOSAL (agent):` and wait for designer's decision.
+- The document status is indicated at the top: `draft` / `approved` / `implemented`.

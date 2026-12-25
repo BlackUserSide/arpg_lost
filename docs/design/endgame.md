@@ -1,41 +1,41 @@
-# Ендгейм: після 40 рівня
+# Endgame: after level 40
 
-**Статус:** draft
-**Етап:** M3–M4 (версії 0.3–0.4)
+**Status:** draft
+**Stage:** M3–M4 (versions 0.3–0.4)
 
-## Мета
-Після 40 рівня у гравця має лишитися причина повертатися: драбина складності, яку проходиш на швидкість (як ключі Mythic+ у WoW), і погоня за найкращим лутом. Сила героя при цьому не роздувається безмежно.
+## Goal
+After level 40, the player must have a reason to return: the difficulty curve they're progressing through (like Mythic+ in WoW), and the pursuit of the best loot. The hero's power does not grow without bounds.
 
-## Правила
+## Rules
 
-### Досвід після 40 рівня
-- Шкала досвіду не зупиняється. **Кожна заповнена шкала дає нагороду: валюту крафту або скриню.** Статів не дає.
-> PROPOSAL (agent): шкала після 40 має розмір шкали 39→40; нагорода складається переважно з валюти крафту, іноді випадає скриня з предметом рівня найвищої закритої карти. Числа в data.
+### Experience after level 40
+- The experience bar does not stop. **Each filled experience bar grants a reward: crafting currency or a chest.** Stats are not awarded.
+> PROPOSAL (agent): the bar after level 40 has a size of 39→40; the reward is mostly crafting currency, occasionally a chest containing an item from the highest closed map tier. Numbers in data.
 
-### Карти-ключі
-- **Після 40 рівня карта — це ключ з афіксами** (див. «Ключ героя»). Чим вищий рівень ключа, тим сильніші моби й кращий лут.
-- **Відкриття наступного рівня — як ключі в WoW Mythic+.** Убив боса вчасно, і рівень ключа росте. Що швидше пройдено, то більше стрибок:
-  - закрив у межах ліміту → **+1**;
-  - закрив помітно швидше → **+2**;
-  - закрив дуже швидко → **+3**.
-> PROPOSAL (agent): пороги як у WoW: +1 у межах 5 хв, +2 якщо лишилось ≥ 20% часу, +3 якщо лишилось ≥ 40%. Числа в data.
+### Map Keys
+- **After level 40, a map is a key with affixes** (see "Hero Key"). The higher the key level, the stronger the mobs and the better the loot.
+- **Progressing to the next level is like keys in WoW Mythic+.** Killing the boss on time increases the key level. The faster you complete it, the more jumps:
+  - Completed within the limit → **+1**;
+  - Completed noticeably faster → **+2**;
+  - Completed very quickly → **+3**.
+> PROPOSAL (agent): thresholds like in WoW: +1 within 5 minutes, +2 if ≥20% time remains, +3 if ≥40% time remains. Numbers in data.
 
-### Ключ героя
-- **У кожного героя один ключ.** Вчасне закриття піднімає рівень ключа (+1/+2/+3), **провал (смерть або вийшов час) — −1.** Втішна нагорода при провалі лишається (див. `maps.md`).
-- **Перший ключ (+1, тобто карта 41) герой отримує на 40 рівні.** До того звичайні карти йдуть за рівнем героя.
-- **Показуємо як «Ключ +N»** (= карта 40+N).
-- **Афікси ключа додаються самі за рівнем:** на +4 перший, на +7 другий, на +10 третій (як у WoW). Гравець їх не вибирає.
-> PROPOSAL (agent): склад афіксів на кожному порозі фіксований на тиждень/сезон або випадковий при отриманні рівня — вирішимо разом зі списком афіксів.
-- **Стелі немає:** ключ росте без кінця, найвищий закритий ключ записується в рекорди профілю (див. `account.md`).
-- **Ключ можна знизити вручну** кнопкою «−1», щоб повернутися на зручний рівень.
-- **На старті 4–6 афіксів ключа.** Список і числа підбирають balance-analyst і дизайнер.
+### Hero Key
+- **Each hero has one key.** Finishing in time raises its level (+1/+2/+3). **Failure (death or timeout) lowers it by −1.** The consolation reward still applies (see `maps.md`).
+- **The first key (+1, i.e., map 41) is obtained at level 40.** Before that, regular maps follow the hero's level.
+- **We display it as "Key +N"** (= map 40+N).
+- **Affixes of the key are added automatically by level:** on +4 the first, on +7 the second, on +10 the third (like in WoW). The player does not choose them.
+> PROPOSAL (agent): affix composition on each tier is fixed per week/season or randomized upon level acquisition — let's decide together with the list of affixes.
+- **No ceiling:** the key grows without bound, the highest capped key is recorded in the profile records (see `account.md`).
+- **The key can be manually reduced** via the «−1» button to return to a comfortable level.
+- **At start, 4–6 key affixes.** The list and numbers are selected by the balance analyst and designer.
 
-### Мотивація
-- **Легендарні предмети падають лише з ключів +10 і вище**; найкращі унікальні теж прив'язані до високих ключів (див. `items.md`).
+### Motivation
+- **Legendary items drop only from keys +10 and above**; the best unique items are also tied to high-tier keys (see `items.md`).
 
-### Відкладено
-- Модифікатори, які гравець сам вмикає перед забігом заради бонусу до скрині, — у 0.4+, разом з елітами.
+### Deferred
+- Modifiers that players enable manually before a run for a screen bonus — in 0.4+ along with elites.
 
-## Відкриті питання
-- [ ] Список 4–6 афіксів ключа й чи вони постійні на порозі, чи випадкові.
-- [ ] Точні пороги часу для +2/+3 і розмір шкали досвіду після 40 (balance-analyst).
+## Open Questions
+- [ ] The list of 4–6 key affixes and whether they are fixed per tier or randomized.
+- [ ] Exact time thresholds for +2/+3 and size of experience scale after 40 (balance-analyst).

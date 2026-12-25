@@ -1,51 +1,51 @@
-# Збірки й релізи: як це працює
+# Builds and Releases: How It Works
 
-Усе робить GitHub Actions (`.github/workflows/ci.yml`). Руками на GitHub треба лише один раз налаштувати Pages і секрет, а для релізу — поставити тег.
+Everything is handled by GitHub Actions (`.github/workflows/ci.yml`). On GitHub, you need to set up Pages and secrets only once, and for a release — just add a tag.
 
-| Подія | Що відбувається | Де результат |
+| Event | What happens | Where the result is located |
 |---|---|---|
-| Pull Request у `main` | перевірки: типи, lint, тести, збірка | вкладка **Actions**, позначка біля PR |
-| Push (злиття) у `main` | перевірки → **тестова збірка з бета-замком** → GitHub Pages | https://blackuserside.github.io/arpg_lost/ |
-| Тег `v*` (напр. `v0.5.0`) | перевірки → **збірка для CrazyGames без замка** → ZIP | **Releases** → реліз `v0.5.0` → файл `arpg-lost-v0.5.0.zip` |
+| Pull Request to `main` | Checks: types, lint, tests, build | **Actions** tab, badge next to PR |
+| Push (merge) to `main` | Checks → **Beta build with lock** → GitHub Pages | https://blackuserside.github.io/arpg_lost/ |
+| Tag `v*` (e.g. `v0.5.0`) | Checks → **CrazyGames build without lock** → ZIP | **Releases** → Release `v0.5.0` → file `arpg-lost-v0.5.0.zip` |
 
-## Один раз: налаштування на GitHub
+## One-time Setup: GitHub Configuration
 
-1. **Секрет з кодом доступу.** Settings → Secrets and variables → Actions → **New repository secret**.
-   Name: `BETA_CODE`, Secret: код, який отримають тестувальники (регістр і пробіли не важать: «Ember Gate» = «embergate»).
-   Беріть **довгу випадкову фразу** (4–5 випадкових слів або 20+ випадкових символів): сіль і хеш у збірці публічні, тож короткий код чи звичайне слово можна підібрати перебором офлайн.
-   Код лише з пробілів збірка відхиляє з помилкою (інакше вийшла б збірка без замка).
-   Без цього секрету тестова збірка **не публікується** (крок падає з поясненням): репозиторій публічний, адресу Pages легко вгадати, тож збірка без замка відкрила б бету всім.
+1. **Repository secret with access code.** Settings → Secrets and variables → Actions → **New repository secret**.
+Name: `BETA_CODE`, Secret: the code that testers receive (case and spaces don't matter: "Ember Gate" = "embergate").
+Use a **long random phrase** (4–5 random words or 20+ random characters): the salt and hash in the build are public, so a short code or common word can be brute-forced offline.
+The code must not contain only spaces — otherwise the build would be unlocked.
+Without this secret, the beta build **will not be published** (step fails with explanation): the repository is public, and the Pages URL is easy to guess, so an unlocked build would expose the beta to everyone.
 2. **Pages.** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-   Якщо завантаження зупиняється на 29%, перевірте джерело Pages і HTML опублікованої сторінки. У режимі **Deploy from a branch** корінь `main` публікується паралельно з CI. Його `index.html` посилається на `./src/main.ts`, який браузер не може запустити напряму. У збірці CI має бути посилання на `./assets/index-*.js`.
-3. Після злиття в `main` (або Actions → CI → **Run workflow** на `main`) за 2–3 хвилини гра з'явиться за адресою вище. Посилання на сайт є й у самому запуску: Actions → CI → job «Test build → GitHub Pages».
+If the download stops at 29%, check the Pages source and the HTML of the published page. In **Deploy from a branch** mode, the root `main` is published in parallel with CI. Its `index.html` redirects to `./src/main.ts`, which the browser cannot run directly. The CI build must contain a link to `./assets/index-*.js`.
+3. After merging into `main` (or Actions → CI → **Run workflow** on `main`), the game will appear at the address above within 2–3 minutes. A link to the site is also provided in the workflow itself: Actions → CI → job «Test build → GitHub Pages».
 
-Змінити код: оновіть секрет `BETA_CODE` і перезапустіть Actions → CI → Run workflow на `main`. Тестувальники введуть новий код один раз (старий запам'ятований доступ перестане діяти).
+Update the code: update the secret `BETA_CODE` and restart Actions → CI → Run workflow on `main`. Testers will enter the new code once (the old saved access will no longer work).
 
-## Бета-замок
+## Beta Lock
 
-- Вікно «Закритий бета-тест — не поширюйте посилання; прогрес можуть скинути» з полем коду (мова — як у грі: збережена або мова браузера).
-- Правильний код запам'ятовується на пристрої (в тому ж сховищі, що й сейви); неправильний — коротка помилка, без блокування.
-- Є **лише** в тестовій збірці на Pages. Локально (`npm run dev`) і в ZIP для CrazyGames замка немає — його коду навіть немає в збірці.
-- Це замок від випадкових людей із посиланням, **не захист**: код гри відкритий, у збірці лише солений SHA-256 коду, а не сам код. Сіль і хеш публічні, тому код — довга випадкова фраза, а не коротке слово (коротке підбирається перебором).
-- Після збірки CI перевіряє, що замок справді потрапив у збірку (файл `dist/assets/betaGate-*.js`); якщо ні — Pages не оновлюється.
+- The window "Closed beta test — do not share links; progress may be reset" with a code field (language — as in the game: saved or browser language).
+- The correct code is saved on the device (in the same storage as saves); an incorrect code results in a brief error message, without blocking access.
+- It exists **only** in the test build on Pages. It is absent locally (`npm run dev`) and in the ZIP for CrazyGames — the lock code is even not present in the build.
+- This lock is for random people via a link, **not a security measure**: the game code is open, and the build only contains salted SHA-256 hashes, not the actual code. The salt and hash are public, so the code is a long random phrase, not a short word (short words are guessed by brute force).
+- After CI build, it checks that the lock actually exists in the build (file `dist/assets/betaGate-*.js`); if not — Pages will not be updated.
 
-## QA-попап
+## QA Popup
 
-- Тестовий режим (7 натискань на номер версії в меню) є в `npm run dev` і в тестовій збірці на Pages — **лише в закритій беті**.
-- У ZIP для CrazyGames його немає, навіть коду в збірці (`__QA_MODE__` = false). За замовчуванням QA вмикається там, де є бета-замок; змінна `QA_MODE=1` / `QA_MODE=0` примусово вмикає / вимикає (реліз у CI збирається з `QA_MODE=0`).
+- The QA mode (7 clicks on version number in the menu) is present in `npm run dev` and in the test build on Pages — **only in closed beta**.
+- It is absent in the ZIP for CrazyGames, even the code is missing (`__QA_MODE__` = false). QA is enabled by default where a beta lock exists; the variable `QA_MODE=1` / `QA_MODE=0` forcibly enables or disables it (the CI release is built with `QA_MODE=0`).
 
-## Реліз для CrazyGames
+## Release for CrazyGames
 
-1. Версія в `package.json` має збігатися з тегом (тег `v0.5.0` ⇔ `"version": "0.5.0"`), інакше реліз зупиниться з поясненням. Версію піднімаємо в гілці й зливаємо в `main` як звичайно.
-2. Поставити тег на `main`:
-   - через git: `git tag v0.5.0` → `git push origin v0.5.0`;
-   - або на сайті: **Releases → Draft a new release → Choose a tag** → ввести `v0.5.0` (Create new tag on publish, target `main`) → **Publish release**.
-3. За кілька хвилин у релізі з'явиться `arpg-lost-v0.5.0.zip` (у корені архіву — `index.html`). Розмір ZIP і збірки видно в підсумку запуску (Actions → CI → цей запуск → Summary).
-4. Завантажити ZIP у CrazyGames Developer Portal і перевірити в Preview — вручну.
+1. The version in `package.json` must match the tag (tag `v0.5.0` ⇔ `"version": "0.5.0"`), otherwise the release will stop with an explanation. The version is incremented in the branch and then merged into `main` as usual.
+2. Tag the `main` branch:
+   - via git: `git tag v0.5.0` → `git push origin v0.5.0`;
+   - or on the website: **Releases → Draft a new release → Choose a tag** → enter `v0.5.0` (Create new tag on publish, target `main`) → **Publish release**.
+3. Within a few minutes, the release will show `arpg-lost-v0.5.0.zip` (in the root of the archive — `index.html`). The ZIP size and build size are visible in the run summary (Actions → CI → this run → Summary).
+4. Upload the ZIP to CrazyGames Developer Portal and check it manually in Preview.
 
-## Локально
+## Locally
 
-- `npm run build` — локальна збірка без замка і без QA-попапу, якщо не задано змінних оточення.
-- `npm run build -- --mode crazygames` — збірка для CrazyGames Basic Launch. Без `BETA_CODE` вона завантажує SDK v3 та надсилає події завантаження й гри. Прогрес зберігається локально. У закритій бета-версії SDK вимкнено.
-- Після збірки `tools/check-build.mjs` рахує файли і розмір усього `dist/` до архівації. Понад 18 МБ спрацьовує попередження, понад 250 МБ або 1500 файлів збірка завершується помилкою. Перед випуском перевірити завантаження до першої події `gameplayStart` у CrazyGames Preview. [Технічні вимоги](https://docs.crazygames.com/requirements/technical/) обмежують початкове завантаження до 50 МБ, для головної сторінки на мобільних пристроях до 20 МБ.
-- Перевірити збірку із замком: PowerShell `$env:BETA_CODE='мій код'; npm run build; Remove-Item Env:BETA_CODE`, потім `npx vite preview`. Код перевіряється через Web Crypto, тож відкривати треба з `localhost` або https (не з IP у локальній мережі по http).
+- `npm run build` — local build without lock and without QA popup, if no environment variables are set.
+- `npm run build -- --mode crazygames` — build for CrazyGames Basic Launch. Without `BETA_CODE`, it loads SDK v3 and sends load and game start events. Progress is saved locally. In closed beta, the SDK is disabled.
+- After building, `tools/check-build.mjs` counts files and total size of the entire `dist/` folder before archiving. Over 18 MB triggers a warning; over 250 MB or 1500 files causes the build to fail. Before release, verify the download up to the first `gameplayStart` event in CrazyGames Preview. [Technical requirements](https://docs.crazygames.com/requirements/technical/) limit initial download to 50 MB, and for the main page on mobile devices to 20 MB.
+- Check the build with a lock: PowerShell `$env:BETA_CODE='my code'; npm run build; Remove-Item Env:BETA_CODE`, then `npx vite preview`. The code is verified through Web Crypto, so it must be opened from `localhost` or https (not from an IP in a local network via http).
