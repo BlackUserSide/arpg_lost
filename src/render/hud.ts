@@ -353,7 +353,7 @@ export class Hud {
     this.levelSeal.clear();
     this.levelText.setOrigin(touch && !this.bars ? 1 : 0.5, 0.5);
     this.resourceName.setVisible(!this.bars);
-    this.resourceNote.setText(t('hud.skillsCostLife').replaceAll('\n', this.bars ? ' ' : '\n'));
+    this.resourceNote.setFontSize(touch ? UI.size.small : 12).setText(t('hud.skillsCostLife').replaceAll('\n', this.bars ? ' ' : '\n'));
     for (const slot of this.slots) slot.key.setVisible(!touch);
     this.potion?.setKeyHint(!touch);
     if (touch) {
@@ -420,13 +420,13 @@ export class Hud {
 
     // Orbs, top left; the resource name sits above its orb.
     const r = z.orb;
-    const nameH = phone ? 12 : compact ? 14 : 16;
+    const nameH = phone ? 19 : 16;
     const narrow = width < 560;
     const orbY = top + nameH + r + 4;
     this.placeOrb(this.life, left + r + 4, orbY, r);
     if (narrow) this.placeOrb(this.resource, this.life.x, orbY + r * 2 + nameH + 12, r);
     else this.placeOrb(this.resource, this.life.x + r * 2 + (phone ? 14 : 18), orbY, r);
-    this.resourceName.setPosition(this.resource.x, this.resource.y - r - (phone ? 5 : compact ? 6 : 8)).setFontSize(compact ? 11 : 12);
+    this.resourceName.setPosition(this.resource.x, this.resource.y - r - 9).setFontSize(UI.size.small);
     this.resourceNote.setPosition(this.resource.x, this.resource.y);
 
     // XP bar under the orbs, the level number left of it.
@@ -434,7 +434,7 @@ export class Hud {
     const xpLeft = left + (compact ? 22 : 26);
     const xpRight = Math.max(xpLeft + (phone ? 90 : 110), this.resource.x + r + 4);
     this.xpRect = { x: xpLeft, y: this.resource.y + r + (phone ? 10 : compact ? 12 : 16), w: xpRight - xpLeft, h: barH };
-    this.levelText.setPosition(this.xpRect.x - 8, this.xpRect.y + barH / 2).setFontSize(compact ? 13 : 15);
+    this.levelText.setPosition(this.xpRect.x - 8, this.xpRect.y + barH / 2).setFontSize(compact ? UI.size.small : 15);
     if (this.bars) this.xpRect = { x: insets.left + 14, y: insets.top + 68, w: this.barWidth + 46, h: 3 };
     this.buffAnchor = { x: left + BUFF_SIZE / 2, y: this.xpRect.y + barH + 10 + BUFF_SIZE / 2 };
     // Badges under the buff row (its timer caption included).
@@ -841,7 +841,7 @@ export class Hud {
       const x = this.buffAnchor.x + i * (size + 6);
       const y = this.buffAnchor.y;
       const icon = this.scene.add.image(x, y, skillIcon(this.scene, source?.id ?? buff.id)).setDisplaySize(size, size).setScrollFactor(0).setDepth(DEPTH);
-      const time = label(this.scene, x, y + size / 2 + 6, t('hud.buffSeconds', { seconds: Math.ceil(buff.remaining) }), 12, UI.goldBrightText, true)
+      const time = label(this.scene, x, y + size / 2 + 6, t('hud.buffSeconds', { seconds: Math.ceil(buff.remaining) }), this.touch ? UI.size.small : 12, UI.goldBrightText, true)
         .setOrigin(0.5)
         .setScrollFactor(0)
         .setDepth(DEPTH + 1);

@@ -88,14 +88,15 @@ export class RunHud {
     const compact = width < 820 || height < 520;
     this.compact = compact;
     const phone = densityOf(width, height, compact) === 'phone';
+    const touch = touchClusterTop !== undefined;
     const margin = (phone ? 2 : compact ? 6 : 14) + top;
     // Centred origin: the warning pulse grows the timer both ways instead of into the info line under it.
     this.timer.setFontSize(phone ? 24 : compact ? 30 : 42);
     if (this.timer.text === '') this.timer.setText('0:00');
     this.timer.setPosition(width / 2, margin + this.timer.height / 2);
     this.infoMaxW = Math.max(160, 2 * (width - rightReserved - width / 2) - 24);
-    const infoY = margin + (phone ? 27 : compact ? 34 : 48);
-    this.info.setFontSize(compact ? 13 : UI.size.small).setPosition(width / 2, infoY);
+    const infoY = margin + (phone ? (touch ? 30 : 27) : compact ? 34 : 48);
+    this.info.setOrigin(0.5, 0).setPosition(width / 2, infoY);
     const right = width - rightReserved - 10;
     const left = barLeft === undefined ? 10 : barLeft + (compact ? 231 : 275);
     const stripW = Math.min(410, right - left);
@@ -112,6 +113,7 @@ export class RunHud {
       const infoLeft = short ? 78 : 112;
       this.infoMaxW = stripW - infoLeft - 13;
       this.info.setPosition(x + infoLeft + this.infoMaxW / 2, cy - (compact ? 10 : 11));
+      if (touch) this.info.setOrigin(0.5).setY(cy);
       this.sun.setPosition(x + 23, cy).setVisible(!short).lineStyle(1, UI.gold).strokeCircle(0, 0, 7);
       this.sun.fillStyle(UI.gold).fillCircle(0, 0, 4);
       for (let i = 0; i < 12; i++) {
@@ -121,11 +123,16 @@ export class RunHud {
       }
       this.sun.lineBetween(83, -11, 83, 11);
     }
+    // Centre both lines inside the strip without shrinking translated text below 14 px.
+    if (touch) this.info.setWordWrapWidth(this.infoMaxW).setAlign('center');
     this.shownRoom = -1;
     const barW = Math.min(compact ? 300 : 460, this.infoMaxW);
-    const barH = compact ? 14 : 18;
-    this.bossRect = { x: width / 2 - barW / 2, y: horizontal ? top + (compact ? 57 : 65) : infoY + (phone ? 18 : compact ? 22 : 26), w: barW, h: barH };
-    this.bossName.setPosition(width / 2, this.bossRect.y + barH / 2).setFontSize(compact ? 11 : 12);
+    const barH = compact && !touch ? 14 : 18;
+    const barCenter = horizontal && touch ? this.strip.x : width / 2;
+    const infoGap = phone ? (touch ? 23 : 18) : compact ? 22 : 26;
+    const barY = horizontal ? top + (compact ? 57 : 65) : infoY + infoGap;
+    this.bossRect = { x: barCenter - barW / 2, y: barY, w: barW, h: barH };
+    this.bossName.setPosition(barCenter, this.bossRect.y + barH / 2).setFontSize(touch ? UI.size.small : compact ? 11 : 12);
     this.placeAwaken();
   }
 
@@ -163,7 +170,7 @@ export class RunHud {
       this.shownPhase = run.phase;
       this.shownWaves = run.wavesSpawned;
       this.info.setText(runInfoLine(run)).setFontSize(this.compact ? 14 : 16);
-      fitText(this.info, this.infoMaxW);
+      if (this.touchClusterTop === undefined) fitText(this.info, this.infoMaxW);
     }
     this.drawBossBar(run, dt);
 
@@ -230,7 +237,7 @@ export class RunHud {
     const compact = this.compact;
     const phone = densityOf(this.width, this.height, compact) === 'phone';
     const w = phone ? 170 : compact ? 190 : 250;
-    const h = phone ? 38 : compact ? 40 : 48;
+    const h = phone && this.touchClusterTop === undefined ? 38 : compact ? 40 : 48;
     const margin = phone ? 8 : compact ? 12 : 22;
     // Touch layout: just above the skill buttons.
     if (this.touchClusterTop !== undefined) return { x: this.width - margin - w / 2, y: this.touchClusterTop - (phone ? 10 : compact ? 12 : 18) - h / 2, w, h };
