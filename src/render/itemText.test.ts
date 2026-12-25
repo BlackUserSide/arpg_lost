@@ -106,7 +106,7 @@ describe('item text', () => {
     setLocale('uk');
     const t = describeItem(magic, itemsData);
     expect(t.title).toBe('Іржавий меч');
-    expect(t.lines.map((l) => l.text)).toEqual(['Фізичний урон: 6–11', 'Атак за секунду: 1,6', 'Шанс критичного удару: 5%', 'Рівень предмета 1 · Потрібен рівень 1']);
+    expect(t.lines.map((l) => l.text)).toEqual(['Фізичний урон: 16–22', 'Атак за секунду: 1,6', 'Шанс критичного удару: 5%', 'Рівень предмета 1 · Потрібен рівень 1']);
     expect(describeItem(rare, itemsData).subtitle).toBe('Кольчуга');
     expect(describeItem(rare, itemsData).lines[1]!.text).toBe('+12 життя');
   });

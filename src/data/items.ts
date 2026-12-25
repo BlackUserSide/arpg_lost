@@ -68,9 +68,9 @@ const range = (min: number, max: number, step = 1): { min: number; max: number; 
 
 const baseList: BaseDef[] = [
   // Weapons: one type per class (docs/design/classes.md).
-  { id: 'rusty_sword', slot: 'weapon', level: 1, weapon: { type: 'sword', damage: { physical: { min: 6, max: 11 } }, attacksPerSecond: 1.6, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.1, 0.15, 0.01) } },
-  { id: 'broadsword', slot: 'weapon', level: 10, weapon: { type: 'sword', damage: { physical: { min: 9, max: 16 } }, attacksPerSecond: 1.55, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.15, 0.2, 0.01) } },
-  { id: 'war_sword', slot: 'weapon', level: 20, weapon: { type: 'sword', damage: { physical: { min: 13, max: 22 } }, attacksPerSecond: 1.5, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.2, 0.25, 0.01) } },
+  { id: 'rusty_sword', slot: 'weapon', level: 1, weapon: { type: 'sword', damage: { physical: { min: 16, max: 22 } }, attacksPerSecond: 1.6, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.1, 0.15, 0.01) } },
+  { id: 'broadsword', slot: 'weapon', level: 10, weapon: { type: 'sword', damage: { physical: { min: 24, max: 34 } }, attacksPerSecond: 1.55, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.15, 0.2, 0.01) } },
+  { id: 'war_sword', slot: 'weapon', level: 20, weapon: { type: 'sword', damage: { physical: { min: 39, max: 54 } }, attacksPerSecond: 1.5, critChance: 0.05 }, implicit: { stat: 'critChance', kind: 'increased', range: range(0.2, 0.25, 0.01) } },
   { id: 'light_crossbow', slot: 'weapon', level: 1, weapon: { type: 'crossbow', damage: { physical: { min: 6, max: 12 } }, attacksPerSecond: 1.4, critChance: 0.06 }, implicit: { stat: 'damage', kind: 'increased', tags: ['projectile'], range: range(0.06, 0.1, 0.01) } },
   { id: 'heavy_crossbow', slot: 'weapon', level: 10, weapon: { type: 'crossbow', damage: { physical: { min: 10, max: 18 } }, attacksPerSecond: 1.3, critChance: 0.06 }, implicit: { stat: 'damage', kind: 'increased', tags: ['projectile'], range: range(0.1, 0.14, 0.01) } },
   { id: 'arbalest', slot: 'weapon', level: 20, weapon: { type: 'crossbow', damage: { physical: { min: 14, max: 25 } }, attacksPerSecond: 1.3, critChance: 0.06 }, implicit: { stat: 'damage', kind: 'increased', tags: ['projectile'], range: range(0.14, 0.18, 0.01) } },

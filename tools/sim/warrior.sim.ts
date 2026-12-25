@@ -96,6 +96,7 @@ interface Trial {
   adaptive?: boolean; melee?: number; cleave?: number; physical?: number;
 }
 const trials: Record<string, Trial> = {
+  basic: {}, rank1: {}, rusty_sword: {}, broadsword: {}, war_sword: {},
   live: {}, base: {}, reach: { adaptive: true }, life: { hp: 8 }, armour: { armour: 6 }, regen: { regen: 3 },
   initial: { lifeBase: 140, armourBase: 100 }, wide: { radius: 120 }, full: { radius: 120, adaptive: true },
   guard: { guard: 0.2 }, dash: { dash: 0.4 }, cry: { cry: 0.3 }, leech: { leech: 0.05 },
@@ -150,7 +151,7 @@ const median = (xs: number[]) => {
 it('compares warrior balance on identical seeds and gear', () => {
   expect(Number.isInteger(n) && n > 0).toBe(true);
   expect(Number.isInteger(start) && start >= 0).toBe(true);
-  console.log('columns trial,map,spec,gear,start,n,won,boss,death,timeout,winSeconds,bossSeconds,pool,armour,rooms,potions,charges,cries,counters,cleaveTargets,hitsTaken');
+  console.log('columns trial,map,spec,gear,start,n,won,boss,death,timeout,winSeconds,bossSeconds,pool,armour,rooms,potions,charges,cries,counters,cleaveTargets,hitsTaken,normalKills,medianHits,oneHits');
   for (const level of list('LEVELS', '20,40').map(Number)) for (const spec of list('SPECS', 'bz,gd')) {
     if (!Number.isInteger(level) || level < 1 || level > content.progression.maxLevel) throw Error('Invalid level ' + level);
     if (!Object.hasOwn(ids, spec)) throw Error('Unknown specialization ' + spec);
@@ -164,7 +165,10 @@ it('compares warrior balance on identical seeds and gear', () => {
         const t = trials[name];
         if (!t) throw Error('Unknown trial ' + name);
         if (id !== 'warrior' && name !== 'base' && name !== 'live') continue;
-        const game = id === 'warrior' && name !== 'live' ? experiment(t, level) : content;
+        const sword = items.bases[name]?.weapon;
+        const current = sword || ['live', 'basic', 'rank1'].includes(name);
+        const game = id === 'warrior' && !current ? experiment(t, level) : content;
+        const normalHits: number[] = [];
         const rows = builds.map((b, i) => {
           const mods: Modifier[] = [...(b.modifiers ?? [])];
           // Damage uses the starting level. HP and armour also update on level-ups inside a map.
@@ -176,7 +180,10 @@ it('compares warrior balance on identical seeds and gear', () => {
           if (t.guard) mods.push({ stat: 'damageTaken', kind: 'more', value: -t.guard });
           const mechanics = [...(b.mechanics ?? [])];
           if (t.leech) mechanics.push({ kind: 'lifeLeech', fraction: t.leech, maxPerSecond: 0.2 });
-          return playMap(game, maps, id, level, spec, seeds[i]!, { ...b, modifiers: mods, mechanics }, id === 'warrior', true, false, t.adaptive);
+          // Isolate the weapon base or skill ranks, keeping affixes, supports and passives identical.
+          const loadout = { ...b, modifiers: mods, mechanics, ...(sword && { weapon: sword }), ...(name === 'rank1' && { skills: {} }) };
+          return playMap(game, maps, id, level, spec, seeds[i]!, loadout, id === 'warrior', true, false, t.adaptive,
+            { field: false, retreat: false, normalHits, basicOnly: name === 'basic' });
         });
         const wins = rows.filter(x => x.result === 'won');
         const died = rows.filter(x => x.result === 'death').length;
@@ -186,7 +193,8 @@ it('compares warrior balance on identical seeds and gear', () => {
         console.log('DATA ' + [name, level, spec, gear, start, n, wins.length, rows.filter(x => x.boss).length, died, timeout,
           median(wins.map(x => x.time)), median(wins.map(x => x.boss)), med(x => x.initial), med(x => x.armour),
           med(x => x.rooms), med(x => x.potions), med(x => x.charges), med(x => x.cries), med(x => x.counters),
-          med(x => x.contacts / Math.max(1, x.cleaves)), med(x => x.hitsTaken)].join(','));
+          med(x => x.contacts / Math.max(1, x.cleaves)), med(x => x.hitsTaken),
+          normalHits.length, median(normalHits), normalHits.filter(h => h === 1).length].join(','));
       }
     }
   }

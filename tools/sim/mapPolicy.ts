@@ -1,3 +1,4 @@
+import { mobRank } from '../../src/core/world/state';
 import { itemsData as items } from '../../src/data/items';
 import { distance, dot, normalize, rotate, sub, vec } from '../../src/core/math';
 import { createRun, currentTemplate, openDoor, stepRun } from '../../src/core/run/run';
@@ -58,7 +59,7 @@ export function gearPriority(item: Item, data: ItemsData, classId: string) {
 /** Deterministic input policy shared with the original class comparison. */
 export function playMap(game: Content, layout: MapsData, id: string, level: number, spec: string,
   seed: number, loadout: Loadout, close: boolean, mobility: boolean, orbit: boolean, adaptive = false,
-  experiment?: { field: boolean; retreat: boolean }) {
+  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean }) {
   const cls = game.classes[id]!;
   const run = createRun(game, layout, id, seed, loadout, level);
   const w = run.world;
@@ -79,9 +80,13 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   let lastHit = 0;
   let retreatUntil = 0;
   let fieldCleared = false;
+  const normal = new Map<number, number>();
   for (let i = 0; run.status === 'active'; i++) {
     if (i > 19000) throw Error('timer');
     const t = currentTemplate(run, layout);
+    if (experiment?.normalHits) for (const m of w.mobs) {
+      if (!normal.has(m.id) && mobRank(game.mobs[m.defId]!, m) === 'normal') normal.set(m.id, 0);
+    }
     const dist = (m: { pos: typeof p.pos }) => distance(p.pos, m.pos);
     const enemy = [...w.mobs].sort((a, b) => dist(a) - dist(b))[0];
     const aim = enemy?.pos ?? openDoor(run, layout) ?? (t.kind === 'boss' ? t.altar : p.pos);
@@ -104,7 +109,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const extended = adaptive && melee && p.resource >= p.actions.skills[0]!.resourceCost;
     const attack = !!enemy && d < (melee ? (extended ? radius : 70) + enemy.radius : 490);
     const trap = ranger && actionReady(p, p.actions.skills[1]!) && d <= 295 && (spec === 'tr' || d > 155) && p.resource >= 14;
-    const cry = melee && actionReady(p, p.actions.skills[2]!) && p.resource >= 15 && !p.buffs.some(b => b.id === 'battle_cry');
+    const cry = !experiment?.basicOnly && melee && actionReady(p, p.actions.skills[2]!) && p.resource >= 15 && !p.buffs.some(b => b.id === 'battle_cry');
     const nova = id === 'mage' && actionReady(p, p.actions.skills[1]!) && d < 135 && w.mobs.length >= 3;
     const primary = melee ? w.mobs.filter(m => dist(m) < (adaptive ? radius + m.radius : 105)).length >= 2 || level >= 10 :
       !ranger || d < 140 || w.mobs.length >= 3;
@@ -117,9 +122,14 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     if (i < retreatUntil && enemy && d < 190 && !danger && !fan) move = sub(p.pos, enemy.pos);
     const events = stepRun(run, {
       move, aim: evade ? vec(p.pos.x + escape.x, p.pos.y + escape.y) : aim, interact: true, potion: i % 60 === 0 && p.life + p.energyShield < 0.62 * pool(),
-      basicAttack: attack, skills: evade ? [false, false, true] : charge ? [false, true, false] : [attack && primary && !trap && !cry && !nova, attack && (trap || nova), attack && cry],
+      basicAttack: attack, skills: experiment?.basicOnly ? [false, false, false] : evade ? [false, false, true] : charge ? [false, true, false] : [attack && primary && !trap && !cry && !nova, attack && (trap || nova), attack && cry],
     }, game, layout, dt);
     for (const e of events) {
+      if (e.type === 'hit' && normal.has(e.targetId)) normal.set(e.targetId, normal.get(e.targetId)! + 1);
+      if (e.type === 'death' && normal.has(e.id)) {
+        experiment?.normalHits?.push(normal.get(e.id)!);
+        normal.delete(e.id);
+      }
       if (e.type === 'potionDrink') potions++;
       if (e.type === 'counter') counters++;
       if (e.type === 'action' && e.actionId === 'shield_charge') charges++;

@@ -192,6 +192,7 @@ describe('skill levels: change sets', () => {
         duration: 6,
         modifiers: [
           { stat: 'damage', kind: 'increased', value: 0.4 },
+          { stat: 'damageTaken', kind: 'more', value: -0.4 },
           { stat: 'damage', kind: 'increased', value: 0.1 },
         ],
       },
@@ -203,6 +204,7 @@ describe('skill levels: change sets', () => {
         duration: 6,
         modifiers: [
           { stat: 'damage', kind: 'increased', value: 0.4 },
+          { stat: 'damageTaken', kind: 'more', value: -0.4 },
           { stat: 'damage', kind: 'increased', value: 0.1 },
           { stat: 'damage', kind: 'increased', value: 0.1 },
           { stat: 'attackSpeed', kind: 'increased', value: 0.2 },
