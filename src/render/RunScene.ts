@@ -865,7 +865,7 @@ export class RunScene extends Phaser.Scene {
     this.pauseButton?.destroy();
     this.pauseButton = undefined;
     // Phones: square icon buttons (designer decision 2026-10-27), at least the touch minimum.
-    const h = phone ? TOUCH_MIN : compact ? 34 : 40;
+    const h = phone || this.touch ? TOUCH_MIN : compact ? 34 : 40;
     const w = phone ? h : compact ? 96 : 150;
     const pw = phone ? h : compact ? 84 : 120;
     const right = margin + (insets?.right ?? 0);
@@ -898,7 +898,8 @@ export class RunScene extends Phaser.Scene {
       HUD_UI_DEPTH,
     );
     // The unspent points badge sits on the Talents button's top right corner.
-    this.badge.setPosition(width - right - 4, buttonY - h / 2 + 4, compact ? 10 : 12);
+    const inset = this.touch ? 8 : 4;
+    this.badge.setPosition(width - right - inset, buttonY - h / 2 + inset, compact && !this.touch ? 10 : 12);
   }
 
   private refreshBanner(): void {
@@ -1967,7 +1968,12 @@ export class RunScene extends Phaser.Scene {
         this.bossFx.roar(s.x, s.y, mob?.radius ?? 26);
         this.cameras.main.shake(event.transition * 1000, 0.004);
         this.cameras.main.flash(260, 70, 30, 110);
-        if (mob) this.announce(mobName(mob.defId), t('boss.phase', { phase: event.phase }));
+        if (mob) {
+          const phase = t('boss.phase', { phase: event.phase });
+          // The boss bar already names the enemy. Keep the warning above the action on phones.
+          if (this.touch && isPhone(this.game)) this.announce(phase);
+          else this.announce(mobName(mob.defId), phase);
+        }
         break;
       }
       case 'immune': {
