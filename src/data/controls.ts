@@ -13,8 +13,7 @@ export interface TouchControlsTuning {
   /** Screen px a finger must drag from where it pressed a skill button before the press becomes manual aiming. */
   readonly aimDragThreshold: number;
   /**
-   * Screen px of drag that means full range for distance-aimed skills (traps, Teleport): a shorter drag throws /
-   * teleports proportionally closer (designer decision 2026-10-26).
+   * Maximum drag length for full reach (traps, Teleport). A closer screen edge ends the scale sooner.
    */
   readonly aimDragRadius: number;
 }

@@ -164,10 +164,32 @@ export function isDistanceAimed(delivery: Delivery): boolean {
 /** Shortest share of the reach a distance-aimed drag gives (a tiny drag still lands clearly ahead of the hero). */
 export const MIN_DRAG_DISTANCE = 0.15;
 
-/** Drag length on screen → share of the reach (0..1): the edge of the drag radius = full reach. */
-export function dragFraction(length: number, dragRadius: number): number {
-  if (dragRadius <= 0) return 1;
-  return Math.min(1, Math.max(MIN_DRAG_DISTANCE, length / dragRadius));
+/** Map the usable part of the current drag ray to the skill's reach, in HUD pixels. */
+export function dragFraction(
+  press: { startX: number; startY: number; x: number; y: number; button: { x: number; y: number; r: number } },
+  screen: { width: number; height: number },
+  tuning: { aimDragThreshold: number; aimDragRadius: number },
+): number {
+  const { startX, startY, button } = press;
+  const dx = press.x - startX;
+  const dy = press.y - startY;
+  const length = Math.hypot(dx, dy);
+  if (!length) return MIN_DRAG_DISTANCE;
+  const ux = dx / length;
+  const uy = dy / length;
+  // Project the button centre onto the ray. The far end of the chord is the exit.
+  const bx = button.x - startX;
+  const by = button.y - startY;
+  const across = bx * uy - by * ux;
+  const exit = bx * ux + by * uy + Math.sqrt(Math.max(0, button.r ** 2 - across ** 2));
+  // The rim itself cancels. Reserve the first pixel beyond it for the shortest throw.
+  const near = Math.max(tuning.aimDragThreshold, exit + 1);
+  const edgeX = ux === 0 ? Infinity : ((ux > 0 ? screen.width - 1 : 0) - startX) / ux;
+  const edgeY = uy === 0 ? Infinity : ((uy > 0 ? screen.height - 1 : 0) - startY) / uy;
+  const far = Math.min(tuning.aimDragRadius, edgeX, edgeY);
+  if (length >= far) return 1;
+  if (length <= near) return MIN_DRAG_DISTANCE;
+  return MIN_DRAG_DISTANCE + (1 - MIN_DRAG_DISTANCE) * ((length - near) / (far - near));
 }
 
 /**

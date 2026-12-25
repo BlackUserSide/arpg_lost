@@ -80,7 +80,7 @@ import { makeFullscreenButton } from './fullscreen';
 import { TouchControls } from './touchControls';
 import { ORIENTATION_BLOCKED, orientationBlocked } from './orientationGate';
 import { isPhone, safeInsets, touchControlsOn } from './touchMode';
-import { deliveryReach, dragFraction, firstUsableSkill, idleAim, isAimed, isDistanceAimed, manualAim, onScreen, tapAim, type AimTarget } from './touchAim';
+import { deliveryReach, firstUsableSkill, idleAim, isAimed, isDistanceAimed, manualAim, onScreen, tapAim, type AimTarget } from './touchAim';
 
 // A map run (docs/design/maps.md) on screen: combat rooms one after another, then the boss room with its altar.
 // Dark Miniature scenery and actors (tools/dark-miniature). Core (core/run) owns every rule:
@@ -1454,7 +1454,7 @@ export class RunScene extends Phaser.Scene {
         const world = normalize(screenDirToWorld(dir));
         aim.dir.x = world.x;
         aim.dir.y = world.y;
-        aim.fraction = dragFraction(Math.hypot(dir.x, dir.y), touchTuning.aimDragRadius);
+        aim.fraction = release.fraction;
       }
     }
     // Keyboard skills (Q / E as on desktop; RMB is mouse aim, left out) cast with auto-aim, held = repeated like keys.
@@ -1515,7 +1515,7 @@ export class RunScene extends Phaser.Scene {
     }
     const dir = normalize(screenDirToWorld(vec(drag.dx, drag.dy)));
     const distance = isDistanceAimed(delivery);
-    const reach = deliveryReach(delivery) * (distance ? dragFraction(Math.hypot(drag.dx, drag.dy), touchTuning.aimDragRadius) : 1);
+    const reach = deliveryReach(delivery) * drag.fraction;
     const hero = this.hero.display;
     const target = vec(hero.x + dir.x * reach, hero.y + dir.y * reach);
     // Traps / Teleport land where core puts them: kept inside the room and out of obstacles (core clampToArena).

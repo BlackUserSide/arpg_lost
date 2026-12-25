@@ -41,7 +41,7 @@ describe('touch skill releases', () => {
     send('down', 525);
     send('move', 555);
     send('up', 555);
-    expect(controls.nextRelease()).toEqual({ slot: 3, dir: undefined });
+    expect(controls.nextRelease()).toEqual({ slot: 3, dir: undefined, fraction: 1 });
   });
 
   it('uses the preview vector at the screen edges and cancels on return in all eight directions', () => {
@@ -55,11 +55,17 @@ describe('touch skill releases', () => {
           const dy = Math.sin(i * Math.PI / 4);
           const length = Math.min(120, dx > 0 ? (567 - x) / dx : Infinity, dy > 0 ? (319 - y) / dy : Infinity);
           send('down', x, y);
+          // Walk outwards to the first whole pixel that activates manual aim.
+          for (let step = 22; step <= length && !controls.dragAim(); step++) {
+            send('move', x + dx * step, y + dy * step);
+          }
+          expect(controls.dragAim()?.fraction).toBeCloseTo(0.15);
           send('move', x + dx * length, y + dy * length);
           const preview = controls.dragAim()!;
           expect(preview.cancel).toBe(false);
+          expect(preview.fraction).toBeCloseTo(1);
           send('up', x + dx * length, y + dy * length);
-          expect(controls.nextRelease()).toEqual({ slot: button.slot, dir: { x: preview.dx, y: preview.dy } });
+          expect(controls.nextRelease()).toEqual({ slot: button.slot, dir: { x: preview.dx, y: preview.dy }, fraction: preview.fraction });
           send('down', x, y);
           send('move', x + dx * length, y + dy * length);
           send('up', x, y);
