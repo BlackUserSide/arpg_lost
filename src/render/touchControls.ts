@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { vec, type Vec2 } from '../core/math';
 import type { TouchControlsTuning } from '../data/controls';
 import type { TouchButton } from './hud';
-import { stickDirection } from './touchAim';
+import { dragFraction, stickDirection } from './touchAim';
 import { pinToScreen } from './ui';
 
 // Mobile run controls (docs/design/controls.md): a floating stick on the left half of the screen and the HUD's skill
@@ -46,8 +46,13 @@ interface Press {
   y: number;
   /** Dragged past the threshold and off the button: manual aim (skills only). */
   dragging: boolean;
+  fraction: number;
   /** Dragging, came back onto the button: releasing now cancels. */
   cancel: boolean;
+}
+
+function insideButton(button: TouchButton, x: number, y: number): boolean {
+  return Math.hypot(x - button.x, y - button.y) <= button.r;
 }
 
 /** A skill button let go: `dir` is the drag on screen (direction and length) for manual aim, undefined for a tap. */
@@ -55,6 +60,7 @@ export interface SkillRelease {
   /** HUD slot: 1..3 = skills. */
   readonly slot: number;
   readonly dir: Vec2 | undefined;
+  readonly fraction: number;
 }
 
 /** A skill being aimed by dragging: its slot, the drag offset on screen (px), whether releasing now cancels. */
@@ -62,6 +68,7 @@ export interface DragAim {
   readonly slot: number;
   readonly dx: number;
   readonly dy: number;
+  readonly fraction: number;
   readonly cancel: boolean;
 }
 
@@ -72,7 +79,7 @@ export class TouchControls {
   private readonly releases: SkillRelease[] = [];
   private enabled = true;
   private lastTouch = Number.NEGATIVE_INFINITY;
-  private readonly drag = { slot: 0, dx: 0, dy: 0, cancel: false };
+  private readonly drag = { slot: 0, dx: 0, dy: 0, fraction: 1, cancel: false };
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -139,6 +146,7 @@ export class TouchControls {
     this.drag.slot = found.button.slot;
     this.drag.dx = found.x - found.startX;
     this.drag.dy = found.y - found.startY;
+    this.drag.fraction = found.fraction;
     this.drag.cancel = found.cancel;
     return this.drag;
   }
@@ -174,7 +182,7 @@ export class TouchControls {
     if (button) {
       // One finger per button: a second finger on a held button does nothing.
       for (const press of this.presses.values()) if (press.button.slot === button.slot) return;
-      this.presses.set(pointer.id, { button, startX: pointer.x, startY: pointer.y, x: pointer.x, y: pointer.y, dragging: false, cancel: false });
+      this.presses.set(pointer.id, { button, startX: pointer.x, startY: pointer.y, x: pointer.x, y: pointer.y, dragging: false, fraction: 1, cancel: false });
       this.onButtonState(button.slot, 'pressed');
       return;
     }
@@ -204,9 +212,12 @@ export class TouchControls {
     press.x = pointer.x;
     press.y = pointer.y;
     if (press.button.slot === 0) return;
-    const onButton = Math.hypot(press.x - press.button.x, press.y - press.button.y) <= press.button.r;
+    const onButton = insideButton(press.button, press.x, press.y);
     if (!press.dragging && !onButton && Math.hypot(press.x - press.startX, press.y - press.startY) >= this.tuning.aimDragThreshold) press.dragging = true;
     if (!press.dragging) return;
+    if (!onButton && this.distanceAimed(press.button.slot)) {
+      press.fraction = dragFraction(press, this.scene.scale, this.tuning);
+    }
     const cancel = onButton;
     if (cancel !== press.cancel) {
       press.cancel = cancel;
@@ -223,7 +234,9 @@ export class TouchControls {
     this.onButtonState(slot, 'idle');
     // A cancelled touch (Phaser reports touchcancel as a pointer up) is dropped like a cancelled aim.
     if (!this.enabled || slot === 0 || press.cancel || pointer.wasCanceled) return;
-    this.releases.push({ slot, dir: press.dragging ? vec(press.x - press.startX, press.y - press.startY) : undefined });
+    // Touchend can carry a return to the button without a final move. Keep the last preview for other releases.
+    if (press.dragging && insideButton(press.button, pointer.x, pointer.y)) return;
+    this.releases.push({ slot, dir: press.dragging ? vec(press.x - press.startX, press.y - press.startY) : undefined, fraction: press.fraction });
   }
 
   /** The button under (x, y): the nearest one whose hit circle contains the point. */

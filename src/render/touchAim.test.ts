@@ -150,10 +150,34 @@ describe('on-screen filter', () => {
 });
 
 describe('drag distance', () => {
-  it('maps the drag length to a share of the reach, with a floor', () => {
-    expect(dragFraction(55, 110)).toBe(0.5);
-    expect(dragFraction(500, 110)).toBe(1);
-    expect(dragFraction(1, 110)).toBe(MIN_DRAG_DISTANCE);
+  const screen = { width: 568, height: 320 };
+  const tuning = { aimDragRadius: 120, aimDragThreshold: 22 };
+  const button = { x: 525, y: 189, r: 35 };
+  function fraction(x: number, y = 189, startX = 525) {
+    return dragFraction({ startX, startY: 189, x, y, button }, screen, tuning);
+  }
+
+  it('spans the short right edge and the full leftward drag', () => {
+    expect(fraction(561)).toBe(MIN_DRAG_DISTANCE);
+    expect(fraction(564)).toBeCloseTo(0.575);
+    expect(fraction(567)).toBe(1);
+    expect(fraction(447)).toBeCloseTo(0.575);
+    expect(fraction(405)).toBe(1);
+    expect(fraction(310)).toBe(1);
+  });
+
+  it('uses the threshold for an outward offset and the circle exit for an inward offset', () => {
+    expect(fraction(563, 189, 541)).toBe(MIN_DRAG_DISTANCE);
+    expect(fraction(565, 189, 541)).toBeCloseTo(0.575);
+    expect(fraction(561, 189, 509)).toBe(MIN_DRAG_DISTANCE);
+    expect(fraction(564, 189, 509)).toBeCloseTo(0.575);
+    expect(fraction(567, 189, 545)).toBe(1);
+  });
+
+  it('accounts for the shorter chord on a vertical drag from an offset press', () => {
+    const exit = Math.sqrt(35 ** 2 - 16 ** 2);
+    expect(fraction(541, 189 - (exit + 1 + 120) / 2, 541)).toBeCloseTo(0.575);
+    expect(fraction(525)).toBe(MIN_DRAG_DISTANCE);
   });
 
   it('only traps and Teleport use the distance', () => {

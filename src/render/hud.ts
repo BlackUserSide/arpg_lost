@@ -556,13 +556,13 @@ export class Hud {
     this.applySlotState(slot);
     slot.key.setPosition(x, y + size / 2 - 9).setFontSize(14).setColor(UI.text);
     slot.cdText.setPosition(x, y).setFontSize(size > 70 ? 22 : 18);
-    slot.costText.setPosition(x - size / 2 + 4, y - size / 2 + 3);
+    slot.costText.setPosition(x - size / 2 + 4, y - size / 2 + 3).setFontSize(this.touch ? 14 : 12);
     // Charge badge on the frame's top-right corner (key caption is bottom-centre, life cost top-left).
     const br = compact ? 10 : 11;
     const bx = x + size / 2 - br + 3;
     const by = y - size / 2 + br - 3;
     slot.chargeBadge.setPosition(bx, by).setRadius(br);
-    slot.chargeText.setPosition(bx, by).setFontSize(compact ? 12 : 14);
+    slot.chargeText.setPosition(bx, by).setFontSize(compact && !this.touch ? 12 : 14);
   }
 
   update(world: WorldState, dt: number): void {
