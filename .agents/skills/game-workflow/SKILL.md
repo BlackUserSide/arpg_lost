@@ -1,6 +1,6 @@
-﻿---
+---
 name: game-workflow
-description: Manage GitHub issues, project tasks, development status and task handoffs using GitHub CLI.
+description: Run the implementation and bug-fix workflow from GitHub Issue through pull request and Review.
 ---
 
 # Game Workflow
@@ -10,58 +10,75 @@ description: Manage GitHub issues, project tasks, development status and task ha
 - Repository: BlackUserSide/arpg_lost
 - Project owner: BlackUserSide
 - Project number: 2
-- Use GitHub CLI instead of browser automation.
+- Use GitHub CLI (`gh`) for routine GitHub operations. Do not use a browser, MCP or subagents for them. Never poll GitHub or CI in a loop.
 - Never read, print or request authentication tokens.
-
-## Task lifecycle
-
-- Backlog: unapproved or future work.
-- Ready: requirements approved by the user.
-- In Progress: implementation started.
-- Review: implementation and relevant checks completed.
-- Done: accepted and closed by the user.
-- Never close issues or mark them Done without user approval.
 
 ## Task execution
 
-- Work on one primary issue per thread.
-- Read the selected issue before implementation.
-- Read only relevant documentation and skills.
-- Do not expand task scope without approval.
-- Update task status when starting or finishing implementation.
-- Do not repeatedly poll GitHub for changes.
-- Do not automatically create unrelated issues.
-- Do not commit, push or merge without authorization.
+A direct implementation or fix request starts work automatically without Ready approval. Respect system security prompts. Keep one primary thread per Issue. Only the user merges PRs, closes Issues or sets Done.
+
+1. Check `git status --short --branch`. Isolate unrelated uncommitted changes before starting. Never carry them into the task. Stop and report a blocker if safe isolation is impossible.
+2. Read the specified Issue or look for a matching one. Create one only if missing, following Task metadata, Issue body and CLI. Never create extra Issues for routine documentation. Ensure project membership.
+3. Set project Status to In Progress from Backlog, Ready or Review. Reserve Ready for approved work deferred until later.
+4. For follow-ups, resume the existing branch and PR. For a new branch, run `git fetch origin main` once, then `git switch --no-track -c <prefix>/<issue-number>-<short-slug> origin/main` only after a successful fetch. Never base new work on the current local branch. Use the prefix below and a short English kebab-case slug. Do not automatically merge or rebase.
+5. Select relevant skills, implement and verify per AGENTS.md. Inspect the staged diff before committing.
+6. Commit and push the working branch only. Never force push or push to main. Reuse the known PR or check `gh pr list --head BRANCH` before creating one with `gh pr create --base main --head BRANCH`. Include `Refs #NUMBER` in commit messages and the PR body. Avoid closing keywords such as Closes, Fixes and Resolves.
+7. Set project Status to Review only after required checks pass and the PR exists. Otherwise keep In Progress and report failed or pending checks.
+8. Verify final metadata and status. Include Issue and PR links in the completion summary.
 
 ## CLI
 
-- Read issue:
-  gh issue view NUMBER --repo BlackUserSide/arpg_lost --json number,title,body,state,labels
+Batch supported operations, filter output and reuse IDs, metadata and responses. Verify only missing evidence with the fewest requests, never one per field. Report failed operations and missing metadata without repeated retries.
 
-- List project items:
-  gh project item-list 2 --owner BlackUserSide --format json
-
-- Read project ID:
-  gh project view 2 --owner BlackUserSide --format json
-
-- Read field and option IDs:
-  gh project field-list 2 --owner BlackUserSide --format json
-
-- Update a single-select field:
-  gh project item-edit --id ITEM_ID --project-id PROJECT_ID --field-id FIELD_ID --single-select-option-id OPTION_ID
-
-- Resolve IDs from actual CLI results. Never guess IDs.
-- Filter JSON output to relevant fields whenever practical.
-- Reuse resolved IDs within the current task.
-- If permissions fail, report the blocker instead of retrying repeatedly.
+- Use REST via `gh api` for Issues. For PowerShell quoting, pass a temporary UTF-8 JSON file via `--input FILE`.
+- Prefer one `gh api --method POST repos/BlackUserSide/arpg_lost/issues --input FILE` with `title`, `body`, `type`, `labels` (names) and `issue_field_values` (array of objects like `{"field_id":51924745,"value":"P2"}`). Use exact option names.
+- Retain the returned Issue number. If creation is uncertain, look up the Issue before retrying. If inline fields are unsupported, omit them on creation. For missing or changed fields, use `gh api --method POST repos/BlackUserSide/arpg_lost/issues/NUMBER/issue-field-values --input FILE` with only the nonempty `issue_field_values` array inside the JSON object. Never recreate a partially populated Issue. Preserve unrelated values and labels on updates.
+- Check for silently omitted metadata. If needed, GET the same field endpoint once for all values. Use the IDs below without rediscovery. Only on schema changes refresh via `gh api user/issue-fields`.
+- Manage project membership and Status separately via `gh project` or `gh api graphql`. Resolve unknown project, item, Status and option IDs together where possible. Never guess IDs.
 
 ## Task metadata
 
-- Priority: P0, P1, P2, P3.
-- Size: S, M, L, XL.
-- Task Type: Feature, Bug, Balance, Refactor, Design, Chore.
-- Area: Core, UI, Content, Audio, Platform, Tooling.
-- Use milestones for release versions.
+Infer GitHub Type and all four Issue fields from the requirements. Size and Area may be preliminary estimates. Never invent unknown details.
+
+| Issue field | ID | Options |
+| --- | --- | --- |
+| Priority | 51924745 | P0, P1, P2, P3 |
+| Size | 51924766 | S, M, L, XL |
+| Task Type | 51924799 | Balance, Bug, Chore, Design, Feature, Refactor |
+| Area | 51924816 | Audio, Content, Core, Platform, Tooling, UI |
+
+| Task Type | GitHub Type | Branch prefix |
+| --- | --- | --- |
+| Bug | Bug | fix |
+| Feature | Feature | feat |
+| Balance | Task | balance |
+| Chore | Task | chore |
+| Design | Task | design |
+| Refactor | Task | refactor |
+
+Documentation-only changes override the prefix with `docs`.
+
+Apply relevant existing repository labels. Never create labels without permission. Avoid duplicating project fields with labels unless necessary. Set a milestone only when the target release version is known.
+
+## Issue body
+
+Write the title and body in English. Keep the description concise, specific and sufficient for implementation in a new thread. Never invent missing details, bug causes or diagnostic findings.
+
+Use these sections in order for Bug Issues:
+
+- Description
+- Environment (if known)
+- Actual behavior
+- Expected behavior
+- Steps to reproduce (if known)
+- Acceptance criteria
+
+For all other task types:
+
+- Goal
+- Requirements
+- Acceptance criteria
+- Constraints (if needed)
 
 ## Handoff
 
