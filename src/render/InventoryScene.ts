@@ -26,7 +26,7 @@ import { resourceText } from './resourceText';
 import { damageTypeText, num } from './statText';
 import type { PassiveTreeSceneData } from './PassiveTreeScene';
 import type { SupportsSceneData } from './SupportsScene';
-import { CLASS_LOOKS, HERO_SETS, loadSprites, ORIGIN_Y, spriteFrame, textureKey } from './sprites';
+import { CLASS_LOOKS, loadSprites, ORIGIN_Y, spriteFrame, textureKey } from './sprites';
 import { confirmDialog, fadeIn, fitText, heading, label, makeButton, makeCard, makeFrame, showToast, TOUCH_MIN, UI, uiMetrics } from './ui';
 
 // Paper doll (8 slots) + shared stash + item details. Select-then-act controls so it works by touch;
@@ -128,11 +128,13 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadSprites(this, HERO_SETS);
+    this.app = getApp(this);
+    const classId = this.character?.classId;
+    const look = CLASS_LOOKS.find((l) => l.classId === classId);
+    if (look) loadSprites(this, [look.sprite], ['idle']);
   }
 
   create(): void {
-    this.app = getApp(this);
     this.cameras.main.setBackgroundColor(UI.bg);
     // Mail items take any stash room freed since they arrived (oldest first).
     const moved = fillStashFromOverflow(this.app.profile, itemsData);

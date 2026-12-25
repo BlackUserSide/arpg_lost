@@ -26,7 +26,7 @@ import type { PassiveTreeSceneData } from './PassiveTreeScene';
 import type { RunSceneData } from './RunScene';
 import type { SupportsSceneData } from './SupportsScene';
 import { viewportDiagnostics } from './viewport';
-import { CLASS_LOOKS, HERO_SETS, loadSprites, ORIGIN_Y, spriteFrame, textureKey, unloadSprites } from './sprites';
+import { CLASS_LOOKS, HERO_SETS, loadSprites, MENU_ANIMS, ORIGIN_Y, spriteFrame, textureKey, unloadSprites } from './sprites';
 import { confirmDialog, densityOf, fadeIn, fitText, heading, label, makeAvatar, makeButton, makeCard, makeFrame, showToast, TOUCH_MIN, UI, type Density } from './ui';
 
 const AVATAR_KEY = 'user-avatar';
@@ -139,9 +139,9 @@ export class MainMenuScene extends Phaser.Scene {
     this.app.platform.loadingStart();
     // First launch: the preloader bar follows this loader.
     trackPreloaderLoader(this);
-    // Mob and boss sheets of a finished run are not drawn in the hub: free their GPU memory (phones).
-    unloadSprites(this, HERO_SETS);
-    loadSprites(this, HERO_SETS);
+    // Release combat sheets, including those of the selected hero.
+    unloadSprites(this, HERO_SETS, MENU_ANIMS);
+    loadSprites(this, HERO_SETS, MENU_ANIMS);
     preloadBackdrop(this);
     const avatar = this.app.user?.avatarUrl;
     if (avatar && !this.textures.exists(AVATAR_KEY)) {

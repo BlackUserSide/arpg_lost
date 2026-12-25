@@ -10,7 +10,7 @@ import { BODY_FONT } from './fonts';
 import { skillIcon } from './hudIcons';
 import { touchControlsOn } from './touchMode';
 import { MenuBackdrop, preloadBackdrop } from './menuBackdrop';
-import { CLASS_LOOKS, HERO_SETS, loadSprites, ORIGIN_Y, spriteFrame, textureKey } from './sprites';
+import { CLASS_LOOKS, HERO_SETS, loadSprites, MENU_ANIMS, ORIGIN_Y, spriteFrame, textureKey } from './sprites';
 import { actionFrameTexture, densityOf, fadeIn, fitText, heading, label, makeButton, makeCard, makeFrame, UI } from './ui';
 
 const SUGGESTED_NAMES: Record<string, readonly string[]> = {
@@ -48,7 +48,7 @@ export class CreateCharacterScene extends Phaser.Scene {
   }
 
   preload(): void {
-    loadSprites(this, HERO_SETS);
+    loadSprites(this, HERO_SETS, MENU_ANIMS);
     preloadBackdrop(this);
   }
 

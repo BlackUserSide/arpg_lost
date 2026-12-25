@@ -108,19 +108,19 @@ export const ACTION_ANIMS: Readonly<Record<string, string>> = {
 
 export const textureKey = (set: string, anim: string): string => `${set}_${anim}`;
 
-/** Sprite sets of the playable heroes: all that the menus and hub screens draw. */
+export const MENU_ANIMS = ['idle', 'sit'] as const;
 export const HERO_SETS: readonly string[] = CLASS_LOOKS.map((look) => look.sprite);
 
 /**
  * Queues the sheets of `sets` that are not loaded yet on the scene's loader (inside preload it runs with the scene's
  * loading; elsewhere call `scene.load.start()`). Returns how many were queued.
  */
-export function loadSprites(scene: Phaser.Scene, sets: Iterable<string>): number {
+export function loadSprites(scene: Phaser.Scene, sets: Iterable<string>, animations?: readonly string[]): number {
   let queued = 0;
   for (const set of sets) {
     const { frameSize } = spriteLayout(set);
     for (const [anim, def] of Object.entries(SPRITE_SETS[set] ?? {})) {
-      if (!def || scene.textures.exists(textureKey(set, anim))) continue;
+      if (!def || (animations && !animations.includes(anim)) || scene.textures.exists(textureKey(set, anim))) continue;
       if (def.atlas) scene.load.atlas(textureKey(set, anim), `assets/sprites/${def.file}`, `assets/sprites/${def.atlas}`);
       else scene.load.spritesheet(textureKey(set, anim), `assets/sprites/${def.file}`, { frameWidth: frameSize, frameHeight: frameSize });
       queued++;
@@ -149,14 +149,14 @@ export function loadedSpriteKeys(scene: Phaser.Scene, set: string): string[] {
     .filter((key) => scene.textures.exists(key));
 }
 
-/**
- * Frees the GPU textures of every sprite set except `keep` (mob and boss sheets once the run is over: the hub only
- * draws heroes). A later run loads them again (from the HTTP cache).
- */
-export function unloadSprites(scene: Phaser.Scene, keep: readonly string[]): void {
-  for (const set of Object.keys(SPRITE_SETS)) {
-    if (keep.includes(set)) continue;
-    for (const key of loadedSpriteKeys(scene, set)) scene.textures.remove(key);
+/** Keep only the requested sets, optionally restricted to specific animations within those sets. */
+export function unloadSprites(scene: Phaser.Scene, keep: readonly string[], animations?: readonly string[]): void {
+  for (const [set, anims] of Object.entries(SPRITE_SETS)) {
+    for (const anim of Object.keys(anims)) {
+      if (keep.includes(set) && (!animations || animations.includes(anim))) continue;
+      const key = textureKey(set, anim);
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+    }
   }
 }
 
