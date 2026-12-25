@@ -20,6 +20,8 @@ export interface ProgressionRules {
   readonly mapClearBonus: number;
   /** Flat stats gained per level above 1. */
   readonly perLevel: Readonly<Partial<Record<StatId, number>>>;
+  /** Additional flat modifiers per level above the specified threshold. */
+  readonly classBonuses?: Readonly<Record<string, readonly (Modifier & { kind: 'flat'; after: number })[]>>;
 }
 
 export interface HeroProgress {
@@ -67,8 +69,14 @@ export function grantXp(progress: HeroProgress, amount: number, rules: Progressi
 }
 
 /** Stats granted by the hero's level, as flat modifiers. */
-export function levelModifiers(level: number, rules: ProgressionRules): Modifier[] {
+export function levelModifiers(level: number, rules: ProgressionRules, classId: string): Modifier[] {
   const levels = Math.max(0, level - 1);
   if (levels === 0) return [];
-  return Object.entries(rules.perLevel).map(([stat, value]) => ({ stat: stat as StatId, kind: 'flat' as const, value: value * levels }));
+  const mods: Modifier[] = Object.entries(rules.perLevel).map(([stat, value]) => ({
+    stat: stat as StatId, kind: 'flat', value: value * levels,
+  }));
+  for (const { after, ...bonus } of rules.classBonuses?.[classId] ?? []) {
+    if (level > after) mods.push({ ...bonus, value: bonus.value * (level - after) });
+  }
+  return mods;
 }

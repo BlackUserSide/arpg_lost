@@ -1,3 +1,4 @@
+import { canEquip } from '../core/items/equipment';
 import { describe, expect, it } from 'vitest';
 import { applyCraft, CRAFT_OPS } from '../core/items/craft';
 import { equipFromStash } from '../core/items/inventory';
@@ -389,4 +390,24 @@ describe('save validation: supports', () => {
     expect(tab[size - 1]).toEqual({ id: `s${size + 3}`, defId: 'pierce', tier: 1, socket: { skillId: 'volley', slot: 0 } });
     expect(profile.currency.shards).toBe(3 * supportsData.rules.salvage[0]!);
   });
+});
+
+it('keeps map requirements across saves and caps legacy items without touching their crafting level', () => {
+  const storage = memoryStorage();
+  const profile = createProfile();
+  const boots = generateItem(createRng(42), 'i1', { itemLevel: 43, slot: 'boots', rarity: 'rare' }, itemsData);
+  const chest = { ...boots, id: 'i2', level: 23, requiredLevel: 20, affixes: [] };
+  profile.stash.items.push(boots, chest);
+  profile.nextItemId = 3;
+  saveProfile(storage, profile);
+  const [legacy, reward] = loadProfile(storage).profile.stash.items;
+  expect(legacy!.level).toBe(43);
+  expect(canEquip(legacy!, 'boots', { level: 40, weaponType: 'sword' }, itemsData)).toBeNull();
+  expect(canEquip(legacy!, 'boots', { level: 39, weaponType: 'sword' }, itemsData)).toBe('level');
+  expect(reward).toMatchObject({ level: 23, requiredLevel: 20 });
+  for (const requiredLevel of [0, 19, 20.5, 24, NaN]) {
+    const repaired = normalizeItem({ ...chest, requiredLevel }, itemsData);
+    expect(repaired.requiredLevel).toBeUndefined();
+    expect(canEquip(repaired, 'boots', { level: 22, weaponType: 'sword' }, itemsData)).toBe('level');
+  }
 });

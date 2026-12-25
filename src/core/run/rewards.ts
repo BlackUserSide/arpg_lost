@@ -56,6 +56,7 @@ export function essenceFor(elites: number, bossKilled: boolean, rules: RunReward
 }
 
 export interface PlannedItem {
+  readonly focus?: import('../items/types').Slot;
   readonly itemLevel: number;
   /** Rarity luck (rollRarity). */
   readonly luck: number;
@@ -64,6 +65,7 @@ export interface PlannedItem {
 }
 
 export interface RewardPlan {
+  readonly mapLevel: number;
   readonly items: readonly PlannedItem[];
   readonly shards: number;
   /** Fractional essence is kept as is on the profile (addCurrency), so no fraction is ever lost. */
@@ -92,6 +94,7 @@ export function planRunRewards(outcome: RunOutcome, rules: RunRewardRules): Rewa
     const bossMultiplier = outcome.bossKilled ? rules.chest.bossUniqueWeightMultiplier : 1;
     const legendary = rules.chest.legendary;
     return {
+      mapLevel: Math.max(1, outcome.mapLevel),
       items: Array.from({ length: Math.max(0, count) }, (_, i) =>
         i === 0 && bossMultiplier !== 1 ? { itemLevel, luck, uniqueWeightMultiplier: bossMultiplier } : { itemLevel, luck },
       ),
@@ -106,6 +109,7 @@ export function planRunRewards(outcome: RunOutcome, rules: RunRewardRules): Rewa
   const consolation = outcome.reachedBossRoom ? rules.bossRoomConsolationItems : 0;
   const itemLevel = rewardItemLevel(outcome.mapLevel, 0, rules);
   return {
+    mapLevel: Math.max(1, outcome.mapLevel),
     items: Array.from({ length: Math.max(0, consolation) }, () => ({ itemLevel, luck: 0 })),
     shards,
     essence: essenceFor(outcome.elitesKilled, false, rules),
@@ -140,24 +144,27 @@ export interface GrantedRewards {
 export function grantRunRewards(profile: Profile, rng: Rng, plan: RewardPlan, items: ItemsData, weaponType?: WeaponType): GrantedRewards {
   const rolled: Item[] = [];
   for (const p of plan.items) {
-    rolled.push(
-      rollItem(
-        profile,
-        rng,
-        {
-          itemLevel: p.itemLevel,
-          luck: p.luck,
-          ...(p.uniqueWeightMultiplier !== undefined ? { uniqueWeightMultiplier: p.uniqueWeightMultiplier } : {}),
-          ...(weaponType !== undefined ? { uniqueWeaponType: weaponType } : {}),
-        },
-        items,
-      ),
+    const roll = p.focus ? rng.int(1, 99) : 0;
+    const pool = p.focus === 'weapon' && weaponType ? { ...items, bases: Object.fromEntries(
+      Object.entries(items.bases).filter(([, b]) => !b.weapon || b.weapon.type === weaponType)) } : items;
+    const item = rollItem(
+      profile,
+      rng,
+      {
+        ...(p.focus ? { slot: p.focus, rarity: roll <= 55 ? 'normal' as const : roll <= 88 ? 'magic' as const : 'rare' as const } : {}),
+        itemLevel: p.itemLevel,
+        luck: p.luck,
+        ...(p.uniqueWeightMultiplier !== undefined ? { uniqueWeightMultiplier: p.uniqueWeightMultiplier } : {}),
+        ...(weaponType !== undefined ? { uniqueWeaponType: weaponType } : {}),
+      },
+      pool,
     );
+    rolled.push({ ...item, requiredLevel: plan.mapLevel });
   }
   let legendary: Item | undefined;
   if (plan.legendary && rng.chance(plan.legendary.chance)) {
     const def = weightedPick(rng, uniquePool(items, 'legendary', plan.legendary.itemLevel, undefined, weaponType), (u) => u.weight);
-    if (def) legendary = generateUnique(rng, `i${profile.nextItemId++}`, def, plan.legendary.itemLevel, items);
+    if (def) legendary = { ...generateUnique(rng, `i${profile.nextItemId++}`, def, plan.legendary.itemLevel, items), requiredLevel: plan.mapLevel };
   }
   const places = new Map<string, LootPlace | null>();
   let shards = plan.shards;

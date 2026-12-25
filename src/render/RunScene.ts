@@ -1,3 +1,6 @@
+import { chaptersEnabled, objectiveTime } from '../experiment';
+import { missionLabel } from './runText';
+import { missionFor, ward, requiredWins } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { distance, normalize, vec, type Vec2 } from '../core/math';
 import type { Content, MobRank } from '../core/world/content';
@@ -32,6 +35,8 @@ import { mapsData } from '../data/maps';
 import { content } from '../data';
 import { passiveTree } from '../data/passives';
 import { getApp } from './app';
+import { combatAudio } from './combatAudio';
+import { soundButton } from './soundPanel';
 import { CombatFx, STUN_BAR_FLASH, statusLook } from './combatFx';
 import { Hud } from './hud';
 import { RoomView, type AltarLook } from './roomView';
@@ -574,6 +579,8 @@ export class RunScene extends Phaser.Scene {
     return false;
   }
 
+  private beacon: Phaser.GameObjects.Graphics | undefined;
+
   create(): void {
     getApp(this).platform.loadingStop();
     const character = findCharacter(getApp(this).profile, this.characterId);
@@ -591,7 +598,11 @@ export class RunScene extends Phaser.Scene {
           supports: socketedSupports(character),
         }
       : {};
-    this.run = createRun(this.content, mapsData, this.classId, (Math.random() * 2 ** 32) >>> 0, loadout, this.resolveMapLevel(character));
+    const target = this.resolveMapLevel(character);
+    const mission = chaptersEnabled && character ? missionFor(character.maps, target, objectiveTime) : undefined;
+    this.run = createRun(this.content, mapsData, this.classId, (Math.random() * 2 ** 32) >>> 0, loadout, target, mission);
+    if (chaptersEnabled && !mission) this.run.chapterTarget = target;
+    this.beacon = mission?.duration ? this.add.graphics().setDepth(1) : undefined;
     this.world = this.run.world;
     this.summary = undefined;
     this.legendaryCelebrated = false;
@@ -651,6 +662,7 @@ export class RunScene extends Phaser.Scene {
     this.supportFx = new SupportFx(this);
     this.hero = this.createActor(this.heroSet(), this.world.player.pos);
     this.env = environmentAt(this.run.mapLevel);
+    getApp(this).audio.scene('battle', this.env.id === 'crypt' ? 'crypt' : 'temple');
     this.light = this.createLight(this.env);
     this.cameras.main.setBackgroundColor(this.env.light.background);
     this.buildRoom();
@@ -926,7 +938,8 @@ export class RunScene extends Phaser.Scene {
    * changes (EventGuardPlatform), so repeats here are harmless.
    */
   private setGameplay(active: boolean): void {
-    const platform = getApp(this).platform;
+    const { platform, audio } = getApp(this);
+    audio.duck(!active);
     if (active) platform.gameplayStart();
     else platform.gameplayStop();
   }
@@ -1021,6 +1034,7 @@ export class RunScene extends Phaser.Scene {
       // Full screen toggle in the panel's top right corner (hidden where the browser has no element full screen).
       const fsSize = phone ? 30 : compact ? 34 : 38;
       const fsInset = phone ? 8 : 12;
+      objects.push(soundButton(this, (width - panelW + fsSize) / 2 + fsInset, top + fsSize / 2 + fsInset, fsSize));
       const fullscreen = makeFullscreenButton(this, width / 2 + panelW / 2 - fsSize / 2 - fsInset, top + fsSize / 2 + fsInset, fsSize);
       if (fullscreen) objects.push(fullscreen);
       objects.push(makeButton(this, width / 2 + buttonW / 2 + 6, buttonY, buttonW, buttonH, t('arena.resume'), () => this.setPaused(false), 'primary'));
@@ -1041,8 +1055,8 @@ export class RunScene extends Phaser.Scene {
   }
 
   /**
-   * Legendary drop on the chest screen: the banner pulses; the first time this run's chest is shown also a screen
-   * flash and a particle burst from the banner (not again when the overlay is rebuilt on resize). No sound yet.
+   * Legendary drop on the chest screen: the banner pulses; the first time this run's chest is shown also a chime,
+   * flash and a particle burst from the banner (not again when the overlay is rebuilt on resize).
    * Returns objects to destroy with the overlay.
    */
   private celebrateLegendary(banner: Phaser.GameObjects.Text): Phaser.GameObjects.GameObject[] {
@@ -1050,6 +1064,8 @@ export class RunScene extends Phaser.Scene {
     banner.once('destroy', () => pulse.remove());
     if (this.legendaryCelebrated) return [];
     this.legendaryCelebrated = true;
+    getApp(this).audio.play('reward', 1.1, 1.25, true);
+    getApp(this).audio.play('steel', 0.6, 1.23);
     const [r, g, b] = LEGENDARY_FLASH;
     this.cameras.main.flash(LEGENDARY_FLASH_MS, r, g, b);
     const x = banner.x;
@@ -1072,6 +1088,7 @@ export class RunScene extends Phaser.Scene {
 
   private overlayTitle(kind: OverlayKind): string {
     if (kind === 'pause') return t('arena.titlePause');
+    if (this.run.status === 'won' && this.run.mission) return '✓ ' + missionLabel(this.run.mission);
     if (this.run.status === 'won') return t('run.titleWon', { map: this.run.mapLevel });
     if (this.run.failReason === 'death') return t('arena.titleDeath');
     if (this.run.failReason === 'timeout') return t('run.titleTimeout');
@@ -1080,6 +1097,12 @@ export class RunScene extends Phaser.Scene {
 
   /** The end screen's primary action: the newly unlocked map, else the same map again. */
   private nextRun(): { map: number; caption: string; hint: string } {
+    const mission = this.run.mission;
+    if (mission) {
+      const won = this.run.status === 'won';
+      const caption = !won ? t('arena.retry') : mission.step === requiredWins(mission.target) ? t('chapter.boss') : t('run.nextMap', { map: mission.target });
+      return { map: mission.target, caption, hint: won ? t('run.hintNext') : t('arena.hintRetry') };
+    }
     const unlocked = this.summary?.unlockedMap ?? null;
     if (unlocked !== null) return { map: unlocked, caption: t('run.nextMap', { map: unlocked }), hint: t('run.hintNext') };
     const won = this.run.status === 'won';
@@ -1243,6 +1266,12 @@ export class RunScene extends Phaser.Scene {
     const heroScreen = toScreen(this.hero.display);
     this.cameras.main.centerOn(heroScreen.x, heroScreen.y - 30);
     this.light.setPosition(heroScreen.x, heroScreen.y - 30);
+    const m = this.run.mission;
+    if (this.beacon && m) {
+      const point = toScreen(ward(m, this.run.elapsed));
+      this.beacon.clear().setPosition(point.x, point.y).fillStyle(0x69edd7, 0.08).fillEllipse(0, 0, 600, 300)
+        .lineStyle(3, 0x69edd7, 0.85).strokeEllipse(0, 0, 600, 300).fillStyle(0xffda84).fillCircle(0, 0, 10);
+    }
     this.room.update(dt, {
       hero: heroScreen,
       doorOpen: openDoor(this.run, mapsData) !== null,
@@ -1495,6 +1524,8 @@ export class RunScene extends Phaser.Scene {
         this.announce(t('run.summoning'));
         break;
       case 'bossSpawned': {
+        getApp(this).audio.scene('boss', this.env.id === 'crypt' ? 'crypt' : 'temple');
+        getApp(this).audio.play('roar', 0.93, 1, true);
         this.room.bossRises();
         this.cameras.main.shake(320, 0.008);
         this.cameras.main.flash(220, 120, 20, 10);
@@ -1503,6 +1534,7 @@ export class RunScene extends Phaser.Scene {
         break;
       }
       case 'rankedKill':
+        getApp(this).audio.play('coin', 0.6);
         break;
       case 'timeWarning':
         this.runHud.warn();
@@ -1510,6 +1542,8 @@ export class RunScene extends Phaser.Scene {
         break;
       case 'runWon': {
         this.recordRun();
+        getApp(this).audio.play('reward', 1, 0.82, true);
+        getApp(this).audio.play('coin');
         this.chestBurst();
         this.scheduleEndScreen(WIN_SCREEN_DELAY);
         break;
@@ -1549,6 +1583,10 @@ export class RunScene extends Phaser.Scene {
   }
 
   private onEvent(event: WorldEvent): void {
+    const target = event.type === 'hit' ? event.targetId : event.type === 'mobAttack' ? event.id : undefined;
+    const cold = (event.type === 'action' || event.type === 'area' || event.type === 'echo') &&
+      (event.actionId === 'fireball' || event.actionId === 'explosive_trap') && this.convertsToCold(event.actionId);
+    combatAudio(getApp(this).audio, event, target === undefined ? undefined : this.mobs.get(target)?.set, cold);
     switch (event.type) {
       case 'action': {
         // Consume the buffered press so a tap fires the skill once.

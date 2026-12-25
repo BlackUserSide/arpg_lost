@@ -1,7 +1,6 @@
-import type { BaseDamage } from '../combat/damage';
 import { add, distance, rotate, scale } from '../math';
-import { DAMAGE_TYPES, type Modifier, type Tag } from '../stats/types';
-import type { ActionDef, DamageSpec, ProjectileSplit } from './content';
+import type { Modifier, Tag } from '../stats/types';
+import type { ActionDef, ProjectileSplit } from './content';
 import { damageMob, explode, releaseChain } from './actions';
 import { damagePlayer, hitPlayer } from './mobs';
 import { abilityHit } from './abilities';
@@ -135,11 +134,12 @@ function splitProjectile(ctx: Ctx, parent: Projectile, action: ActionDef, ignore
 
 /** The action a split child carries (see splitProjectile). */
 function childAction(action: ActionDef, split: ProjectileSplit): ActionDef {
-  const { zone, damage, ...rest } = action;
+  const { zone, ...rest } = action;
   void zone;
   return {
     ...rest,
-    ...(damage ? { damage: scaleDamageSpec(damage, split.damageMultiplier) } : {}),
+    // Scale the full hit after flat bonuses and conversion, before target mitigation.
+    modifiers: [...(action.modifiers ?? []), { stat: 'damage', kind: 'more', value: split.damageMultiplier - 1 }],
     delivery: {
       kind: 'projectile',
       count: 1,
@@ -151,16 +151,6 @@ function childAction(action: ActionDef, split: ProjectileSplit): ActionDef {
       ...(split.explodeRadius !== undefined ? { explodeRadius: split.explodeRadius } : {}),
     },
   };
-}
-
-function scaleDamageSpec(spec: DamageSpec, factor: number): DamageSpec {
-  if (spec.source === 'weapon') return { ...spec, effectiveness: spec.effectiveness * factor };
-  const base: BaseDamage = {};
-  for (const type of DAMAGE_TYPES) {
-    const range = spec.base[type];
-    if (range) base[type] = { min: range.min * factor, max: range.max * factor };
-  }
-  return { ...spec, base };
 }
 
 /**

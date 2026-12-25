@@ -47,8 +47,8 @@ describe('levels', () => {
   });
 
   it('level stats and map clear bonus', () => {
-    expect(levelModifiers(1, rules)).toEqual([]);
-    expect(levelModifiers(3, rules)).toEqual([
+    expect(levelModifiers(1, rules, 'warrior')).toEqual([]);
+    expect(levelModifiers(3, rules, 'warrior')).toEqual([
       { stat: 'life', kind: 'flat', value: 8 },
       { stat: 'resource', kind: 'flat', value: 2 },
     ]);

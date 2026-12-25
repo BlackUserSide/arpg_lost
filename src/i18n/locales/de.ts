@@ -8,6 +8,11 @@ import type { LocaleTable } from '../types';
 
 export const de: LocaleTable = {
   // ---- Shared ----
+  'sound.title': 'Ton',
+  'sound.master': 'Gesamt',
+  'sound.effects': 'Effekte',
+  'sound.music': 'Musik',
+  'sound.ambience': 'Umgebung',
   'common.back': 'Zurück',
   'common.cancel': 'Abbrechen',
   'common.free': 'kostenlos',
@@ -28,6 +33,11 @@ export const de: LocaleTable = {
 
   // ---- Main menu ----
   'menu.play': 'In den Kerker',
+  'chapter.clear': 'Säubern',
+  'chapter.defend': 'Verteidigen',
+  'chapter.escort': 'Begleiten',
+  'chapter.boss': 'Boss',
+  'chapter.guard': 'Schutz',
   'menu.mapN': 'Karte {map}',
   'menu.maps': 'Karten',
   'menu.mapsTitle': 'Karte wählen',
@@ -188,7 +198,7 @@ export const de: LocaleTable = {
   'item.critChance': 'Kritische Trefferchance: {value}%',
   'item.armour': 'Rüstung: {value}',
   'item.energyShield': 'Energieschild: {value}',
-  'item.levelLine': 'Gegenstandsstufe {level} · Benötigt Stufe {level}',
+  'item.levelLine': 'Gegenstandsstufe {level} · Benötigt Stufe {required}',
   'item.prefixShort': 'P',
   'item.suffixShort': 'S',
   'item.tierShort': 'T{tier}',

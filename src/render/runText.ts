@@ -1,3 +1,4 @@
+import { requiredWins, type Mission } from '../core/run/chapters';
 import type { MapsData, RunState } from '../core/run/types';
 import { t } from '../i18n';
 
@@ -45,7 +46,16 @@ export function phaseLabel(run: RunState): string {
 }
 
 /** The line under the timer: "Map 7 · Room 2/3 · Wave 1/3". */
+export function missionLabel(m: Mission): string {
+  const kind = m.kind === 'clear' ? t('chapter.clear') : m.kind === 'escort' ? t('chapter.escort') : t('chapter.defend');
+  return [t('menu.mapN', { map: m.target }), kind, m.step + '/' + requiredWins(m.target)].join(' · ');
+}
+
 export function runInfoLine(run: RunState): string {
+  const m = run.mission;
+  if (m?.duration) return missionLabel(m) + ' · ' + formatCountdown(Math.max(0, m.duration - run.elapsed)) +
+    ' · ' + t('chapter.guard') + ' ' + Math.floor(m.guarded * 100 / m.duration) + '%';
+  if (m) return [missionLabel(m), roomLabel(run), phaseLabel(run)].join(' · ');
   const parts = [t('run.map', { map: run.mapLevel }), roomLabel(run), phaseLabel(run)].filter((p) => p !== '');
   return parts.join('  ·  ');
 }

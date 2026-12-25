@@ -1,3 +1,6 @@
+import { crown30 } from '../experiment';
+import { mapsData } from './maps';
+import { progression } from './progression';
 import type { AffixDef, AffixTier, BaseDef, ItemsData, LootRules, Slot, StatLine, UniqueDef, UniqueStatLine } from '../core/items/types';
 
 // See docs/design/items.md. All numbers are PROPOSAL until a balance pass.
@@ -145,7 +148,7 @@ const uniqueList: UniqueDef[] = [
       uline({ stat: 'critChance', kind: 'increased' }, pct([0.1, 0.19], [0.2, 0.29], [0.3, 0.39], [0.4, 0.49], [0.5, 0.6])),
       uline({ stat: 'resource', kind: 'flat' }, int([5, 9], [10, 15], [16, 22], [23, 30], [31, 40])),
     ],
-    effectModifiers: [{ stat: 'damage', kind: 'more', value: 0.5 }],
+    effectModifiers: [{ stat: 'damage', kind: 'more', value: crown30 ? 0.3 : 0.5 }],
     costs: [{ stat: 'damageTaken', kind: 'more', value: 0.4 }],
     effectParams: { pct: { path: 'effectModifiers.0.value', format: 'percent' } },
   },
@@ -425,6 +428,8 @@ const rules: LootRules = {
   // overflow ("пошта"). PROPOSAL (agent): up to 20 waiting items.
   overflow: { size: 20, rarities: ['unique', 'legendary'] },
   enforceLevelRequirement: true,
+  maxHeroLevel: progression.maxLevel,
+  maxItemLevelBonus: mapsData.rewards.chest.maxItemLevelBonus,
   arenaRewards: { killsPerItem: 20, maxItems: 3, wavesPerItemLevel: 3, maxBonusLevels: 3 },
   rareNameWords: {
     first: ['Grim', 'Dusk', 'Ashen', 'Blood', 'Storm', 'Bone', 'Gloom', 'Rune', 'Iron', 'Hollow', 'Wraith', 'Ember'],

@@ -1,3 +1,4 @@
+import { ward, type Mission } from './chapters';
 // The map run state machine (docs/design/maps.md): K combat rooms with waves, then a boss room with an altar.
 // Fixed timestep, seeded: the same seed, data and inputs give the same run. Wraps one WorldState; each room is its
 // own space (the world's bounds / obstacles are swapped when the hero walks through an open door).
@@ -162,10 +163,19 @@ function planRooms(rng: Rng, modRng: Rng, maps: MapsData, mapLevel: number): Roo
  * areaLevel) = map level, and every mob of the run (waves, elites, boss, minions) grows by mobLevelScaling (world
  * mobScale). The first wave comes after RunRules.waves.firstDelay.
  */
-export function createRun(content: Content, maps: MapsData, classId: string, seed: number, loadout: Loadout, mapLevel: number): RunState {
+export function createRun(content: Content, maps: MapsData, classId: string, seed: number, loadout: Loadout, mapLevel: number, mission?: Mission): RunState {
+  if (mission) {
+    mapLevel = mission.target - 1;
+    maps = { ...maps, rules: { ...maps.rules, combatRooms: mission.rooms } };
+  }
   const level = Math.max(1, Math.floor(mapLevel));
   const rng = createRng((seed ^ RUN_STREAM) >>> 0);
   const rooms = planRooms(rng, createRng((seed ^ ELITE_MODIFIER_STREAM) >>> 0), maps, level);
+  if (mission) rooms.pop();
+  if (mission?.duration) {
+    const waves = rooms.flatMap(room => room.waves);
+    rooms.splice(0, rooms.length, { templateId: 'hall', kind: 'combat', waves });
+  }
   const first = getTemplate(maps, rooms[0]!.templateId);
   const world = createWorld(content, classId, seed, loadout, level, {
     bounds: { width: first.width, height: first.height },
@@ -175,6 +185,7 @@ export function createRun(content: Content, maps: MapsData, classId: string, see
     mobScale: mobLevelScaling(maps.rules, level),
   });
   return {
+    ...(mission ? { mission: { ...mission } } : {}),
     mapLevel: level,
     seed: seed >>> 0,
     rngState: rng.getState(),
@@ -289,9 +300,9 @@ function fireTimeWarnings(run: RunState, maps: MapsData, events: RunStepEvent[])
 }
 
 function win(run: RunState, content: Content, maps: MapsData, events: RunStepEvent[]): void {
-  run.bossKilled = true;
+  run.bossKilled = !run.mission;
   run.status = 'won';
-  run.bonusXp = mapClearBonusXp(run.world.xpGained, content.progression);
+  run.bonusXp = run.mission ? run.world.xpGained * run.mission.bonus : mapClearBonusXp(run.world.xpGained, content.progression);
   grantBonusXp(run.world, content, run.bonusXp, events);
   events.push({ type: 'runWon', elapsed: run.elapsed, timeLeft: timeLeft(run, maps), bonusXp: run.bonusXp });
 }
@@ -312,6 +323,9 @@ export function stepRun(run: RunState, input: RunInput, content: Content, maps: 
     return events;
   }
   run.elapsed += dt;
+  const mission = run.mission;
+  if (mission?.duration && run.elapsed <= mission.duration + TIME_EPSILON &&
+      distance(run.world.player.pos, ward(mission, run.elapsed)) <= 300) mission.guarded += dt;
   fireTimeWarnings(run, maps, events);
   if (bossDied) {
     win(run, content, maps, events);
@@ -342,6 +356,25 @@ function updateRoom(run: RunState, input: RunInput, content: Content, maps: Maps
         if (run.waveTimer > TIME_EPSILON) return;
         spawnWave(run, content, maps, rng, events);
         run.waveTimer = maps.rules.waves.nextDelay;
+        return;
+      }
+      const mission = run.mission;
+      if (mission?.duration && run.elapsed < mission.duration - TIME_EPSILON) {
+        // Keep pressure after the planned waves without farming elite rewards or hero XP.
+        run.waveTimer -= dt;
+        if (run.waveTimer <= 0 && !timeStopped(run.world)) {
+          for (const mob of plan.waves[0]!) {
+            if (mob.rank === 'elite') continue;
+            const pos = spawnPosition(rng, run, t, spawnRadius(content, mob), maps.rules.waves.spawnJitter);
+            spawnMob(run.world, content, { ...mob, summonerId: -1 }, pos, events);
+          }
+          run.waveTimer = maps.rules.waves.nextDelay;
+        }
+        return;
+      }
+      if (mission && run.room === run.rooms.length - 1) {
+        run.roomsCleared = mission.rooms;
+        win(run, content, maps, events);
         return;
       }
       run.phase = 'cleared';

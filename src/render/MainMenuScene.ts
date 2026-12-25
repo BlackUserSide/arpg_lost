@@ -1,3 +1,6 @@
+import { chaptersEnabled, objectiveTime } from '../experiment';
+import { missionLabel } from './runText';
+import { missionFor } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { unspentPoints } from '../core/passives/allocation';
 import { fillStashFromOverflow } from '../core/items/inventory';
@@ -10,6 +13,7 @@ import { getLocale, LOCALE_NAMES, LOCALES, t, type Locale } from '../i18n';
 import { getApp, type App } from './app';
 import { className } from './contentText';
 import { loadGlyphs } from './fonts';
+import { soundButton } from './soundPanel';
 import { makeFullscreenButton } from './fullscreen';
 import { MenuBackdrop, preloadBackdrop } from './menuBackdrop';
 import { PointsBanner } from './passiveBanner';
@@ -130,6 +134,7 @@ export class MainMenuScene extends Phaser.Scene {
 
   preload(): void {
     this.app = getApp(this);
+    this.app.audio.scene('menu');
     this.app.platform.loadingStart();
     // First launch: the preloader bar follows this loader.
     trackPreloaderLoader(this);
@@ -312,6 +317,9 @@ export class MainMenuScene extends Phaser.Scene {
     // language list draws over them.
     let rowLeft = switcherLeft + s.switcherW + rowGap;
     const fsSize = s.fullscreen;
+    const soundX = welcome ? switcherLeft - rowGap - fsSize / 2 : rowLeft + fsSize / 2;
+    this.root.add(soundButton(this, soundX, rowY, fsSize));
+    if (!welcome) rowLeft += fsSize + rowGap;
     const fullscreen = makeFullscreenButton(this, rowLeft + fsSize / 2, rowY, fsSize);
     if (fullscreen) {
       this.root.add(fullscreen);
@@ -439,7 +447,9 @@ export class MainMenuScene extends Phaser.Scene {
     const subSize = compact ? this.sizes.playSub : 14;
     fitText(caption, w - 24, h - subSize - 14);
     caption.setY(-subSize * 0.5);
-    const sub = label(this, 0, caption.y + caption.height / 2 + subSize * 0.55, t('menu.mapN', { map: unlockedMap(hero) }), subSize, UI.goldBrightText, true).setOrigin(0.5);
+    const mission = chaptersEnabled && missionFor(hero.maps, unlockedMap(hero), objectiveTime);
+    const action = mission ? missionLabel(mission) : t('menu.mapN', { map: unlockedMap(hero) }) + (chaptersEnabled ? ' · ' + t('chapter.boss') : '');
+    const sub = label(this, 0, caption.y + caption.height / 2 + subSize * 0.55, action, subSize, UI.goldBrightText, true).setOrigin(0.5);
     sub.setStroke('#120a04', 3);
     button.add(fitText(sub, w - 24));
     this.root.add(button);

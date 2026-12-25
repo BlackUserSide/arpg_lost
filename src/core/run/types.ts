@@ -211,6 +211,8 @@ export type RunStatus = 'active' | 'won' | 'failed';
 export type RunFailReason = 'death' | 'timeout' | 'abandoned';
 
 export interface RunState {
+  mission?: import('./chapters').Mission;
+  chapterTarget?: number;
   readonly mapLevel: number;
   readonly seed: number;
   /** Run stream (room picks, wave plans, spawn positions); separate from the world's combat and loot streams. */

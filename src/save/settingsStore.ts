@@ -1,6 +1,6 @@
 import type { KeyValueStorage } from '../platform/platform';
 
-// Device / user settings (language today; sound, etc. later), stored under their own key through the same storage
+// Device / user settings (language, volume, QA), stored under their own key through the same storage
 // adapter as the profile (localStorage now, CrazyGames cloud data later). Kept apart from the profile on purpose:
 // settings are not game progress, must be readable before (or without) a valid profile, and a settings change never
 // needs a profile save-version bump or migration. Unknown fields are kept so older builds do not drop newer settings.
@@ -9,6 +9,7 @@ export const SETTINGS_KEY = 'arpg.settings';
 export const SETTINGS_VERSION = 1;
 
 export interface Settings {
+  audio?: Partial<Record<'master' | 'music' | 'effects' | 'ambience', number>>;
   /** Manually chosen UI language (a locale code such as "uk"); absent = follow the browser / portal language. */
   language?: string;
   /** Closed-beta QA mode (secret unlock in the main menu): shows the QA panel. Absent = off. */

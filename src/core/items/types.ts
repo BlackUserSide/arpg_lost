@@ -135,7 +135,8 @@ export interface LootRules {
    * as before. Over the cap the item is salvaged after all (see grantRunRewards).
    */
   readonly overflow: { readonly size: number; readonly rarities: readonly Rarity[] };
-  /** Off until character levels exist (M3); requirements still show in tooltips. */
+  readonly maxHeroLevel: number;
+  readonly maxItemLevelBonus: number;
   readonly enforceLevelRequirement: boolean;
   /**
    * Leftover of the old arena rewards: no game code reads it any more (map runs use MapsData.rewards); kept only
@@ -162,6 +163,8 @@ export interface RolledAffix {
 
 /** A concrete item: plain JSON so it can be saved and later validated on a server. */
 export interface Item {
+  /** Map level before chest bonuses. Older and non-map items use their item level. */
+  readonly requiredLevel?: number;
   readonly id: string;
   readonly baseId: string;
   readonly level: number;

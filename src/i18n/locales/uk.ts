@@ -6,6 +6,11 @@ import type { LocaleTable } from '../types';
 
 export const uk: LocaleTable = {
   // ---- Shared ----
+  'sound.title': 'Звук',
+  'sound.master': 'Загальна',
+  'sound.effects': 'Ефекти',
+  'sound.music': 'Музика',
+  'sound.ambience': 'Оточення',
   'common.back': 'Назад',
   'common.cancel': 'Скасувати',
   'common.free': 'безкоштовно',
@@ -26,6 +31,11 @@ export const uk: LocaleTable = {
 
   // ---- Main menu ----
   'menu.play': 'Увійти в підземелля',
+  'chapter.clear': 'Зачистка',
+  'chapter.defend': 'Оборона',
+  'chapter.escort': 'Супровід',
+  'chapter.boss': 'Бос',
+  'chapter.guard': 'Захист',
   'menu.mapN': 'Карта {map}',
   'menu.maps': 'Карти',
   'menu.mapsTitle': 'Вибір карти',
@@ -186,7 +196,7 @@ export const uk: LocaleTable = {
   'item.critChance': 'Шанс критичного удару: {value}%',
   'item.armour': 'Броня: {value}',
   'item.energyShield': 'Енергетичний щит: {value}',
-  'item.levelLine': 'Рівень предмета {level} · Потрібен рівень {level}',
+  'item.levelLine': 'Рівень предмета {level} · Потрібен рівень {required}',
   'item.prefixShort': 'П',
   'item.suffixShort': 'С',
   'item.tierShort': 'Т{tier}',

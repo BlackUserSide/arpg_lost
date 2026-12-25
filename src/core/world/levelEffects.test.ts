@@ -429,7 +429,7 @@ describe('level effect: projectile split', () => {
     expect(dirs[2]![1]).toBeCloseTo(Math.SQRT1_2, 10);
     for (const p of world.projectiles) {
       expect(p.hitIds).toEqual([a.id]);
-      expect(p.action?.damage).toEqual({ source: 'skill', base: { fire: { min: 10, max: 10 } }, critChance: 0 });
+      expect(p.action?.damage).toEqual(ball.damage);
       expect(p.action?.delivery).toEqual({ kind: 'projectile', count: 1, spreadDeg: 0, speed: 300, range: 100, radius: 4, pierce: 0, explodeRadius: 20 });
     }
     const after = run(world, content, idle, 30);
@@ -437,6 +437,49 @@ describe('level effect: projectile split', () => {
     expect(a.life).toBe(980);
     expect(after.filter((e) => e.type === 'projectileSplit')).toEqual([]);
     expect(world.projectiles).toEqual([]);
+  });
+
+  it.each([0, 20, 60])('Fireball split scales the whole hit including +%i fire from gear', (flat) => {
+    const fireball = createWorld(gameContent, 'mage', 1, { skills: { fireball: { level: 3, xp: 0 } } }).player.actions.skills[0]!;
+    if (fireball.delivery.kind !== 'projectile' || !fireball.delivery.split || ball.delivery.kind !== 'projectile' || !ball.delivery.split)
+      throw Error('Expected splitting projectiles');
+    const factor = fireball.delivery.split.damageMultiplier;
+    expect(factor).toBe(0.35);
+    const content = makeContent([{
+      ...ball, delivery: { ...ball.delivery, split: { ...ball.delivery.split, damageMultiplier: factor } },
+    }]);
+    const world = createWorld(content, 'hero', 1, {
+      modifiers: [{ stat: 'damage', kind: 'flat', damageType: 'fire', value: flat }],
+    });
+    const parent = addMob(world, 700, 500);
+    const child = addMob(world, 760, 500);
+    run(world, content, useSkill(0), 19);
+    run(world, content, idle, 30);
+    expect(1000 - parent.life).toBe(20 + flat);
+    expect(1000 - child.life).toBeCloseTo((20 + flat) * factor);
+  });
+
+  it('scales converted mixed damage once and preserves skill modifiers, critical hits and slow', () => {
+    const content = makeContent([{
+      ...ball,
+      damage: { source: 'skill', base: { fire: { min: 20, max: 20 } }, critChance: 1 },
+      damageConversion: { to: 'cold', fraction: 1 },
+      modifiers: [{ stat: 'damage', kind: 'more', value: 0.2 }],
+      onHit: [{ status: 'slow', magnitude: 0.3, duration: 2 }],
+    }]);
+    const world = createWorld(content, 'hero', 1, { modifiers: [
+      { stat: 'damage', kind: 'flat', damageType: 'lightning', value: 10 },
+      { stat: 'damage', kind: 'increased', tags: ['cold'], value: 0.5 },
+    ] });
+    const parent = addMob(world, 700, 500);
+    const child = addMob(world, 760, 500);
+    run(world, content, useSkill(0), 19);
+    const events = run(world, content, idle, 30);
+    const full = (20 + 10) * 1.5 * 1.2 * content.combat.critMultiplierBase;
+    expect(1000 - parent.life).toBeCloseTo(full);
+    expect(1000 - child.life).toBeCloseTo(full * 0.5);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'hit', targetId: child.id, isCrit: true }));
+    expect(child.slow).toBeGreaterThan(0);
   });
 
   it('a ball that reaches the end of its range explodes and splits there', () => {

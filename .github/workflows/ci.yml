@@ -2,7 +2,7 @@
 #   pull request to main → checks (typecheck, lint, tests, plain build)
 #   push to main         → checks, then the test build WITH the beta access gate → GitHub Pages
 #   tag v*               → checks, then the release build WITHOUT the gate → ZIP attached to a GitHub Release
-# Setup on GitHub (docs/release.md): Settings → Pages → Source: GitHub Actions; secret BETA_CODE in
+# Setup on GitHub (docs/planning/release.md): Settings → Pages → Source: GitHub Actions; secret BETA_CODE in
 # Settings → Secrets and variables → Actions.
 name: CI
 

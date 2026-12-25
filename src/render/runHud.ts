@@ -158,7 +158,7 @@ export class RunHud {
     this.timer.setScale(1 + (this.compact ? 0.12 : 0.2) * flash + (this.compact ? 0.06 : 0.1) * beat);
     this.timer.setAlpha(flash > 0 ? 0.6 + 0.4 * (1 - flash) : 1);
 
-    if (run.room !== this.shownRoom || run.phase !== this.shownPhase || run.wavesSpawned !== this.shownWaves) {
+    if ((run.mission?.duration && Math.floor(run.elapsed) !== Math.floor(run.elapsed - dt)) || run.room !== this.shownRoom || run.phase !== this.shownPhase || run.wavesSpawned !== this.shownWaves) {
       this.shownRoom = run.room;
       this.shownPhase = run.phase;
       this.shownWaves = run.wavesSpawned;

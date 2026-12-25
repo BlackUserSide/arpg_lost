@@ -1,3 +1,4 @@
+import { missionRewards, requiredWins } from './chapters';
 // Folding a finished map run into the profile: hero progress and stats, map unlock, chest / consolation, supports.
 // One call per run (render calls it when the run ends or the screen closes).
 
@@ -69,10 +70,24 @@ export function finishRun(profile: Profile, characterId: string, run: RunState, 
     progress: { level: world.player.level, xp: world.player.xp },
     skills: world.player.skillProgress,
   });
-  const unlocked = won ? unlockNextMap(character, run.mapLevel, data.maps.rules.maxLinearMap) : null;
+  const m = run.mission;
+  const progress = character.maps.chapter;
+  if (m && progress && progress.target === character.maps.unlocked && progress.target === m.target && progress.wins + 1 === m.step) {
+    if (won) progress.wins++;
+    else if (run.failReason === 'timeout') progress.timeouts = Math.min(2, progress.timeouts + 1);
+  }
+  const chapterBoss = run.chapterTarget !== undefined;
+  const eligible = !chapterBoss || (run.bossKilled && run.mapLevel === character.maps.unlocked &&
+    run.chapterTarget === run.mapLevel && (!progress || progress.wins >= requiredWins(run.mapLevel)));
+  const unlocked = won && !m && eligible ? unlockNextMap(character, run.mapLevel, data.maps.rules.maxLinearMap) : null;
 
+  if (chapterBoss && eligible && won) {
+    character.maps.chapter = { target: character.maps.unlocked, wins: unlocked ? 0 : requiredWins(run.mapLevel),
+      timeouts: 0, complete: run.mapLevel === data.maps.rules.maxLinearMap };
+  }
   const outcome = runOutcome(run, data.maps);
-  const plan = planRunRewards(outcome, data.maps.rewards);
+  const base = planRunRewards(outcome, data.maps.rewards);
+  const plan = m && won ? missionRewards(base, m, run.elapsed) : base;
   const claimedFromOverflow = fillStashFromOverflow(profile, data.items);
   const loot = createRng(world.lootRngState);
   const rewards = grantRunRewards(profile, loot, plan, data.items, data.classes[character.classId]?.weaponType);

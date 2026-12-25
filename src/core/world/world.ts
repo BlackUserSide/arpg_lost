@@ -110,7 +110,7 @@ export function createWorld(
   const classDef = getClass(content, classId);
   const level = loadout.level ?? 1;
   const gearModifiers = [...(loadout.modifiers ?? [])];
-  const levelMods = levelModifiers(level, content.progression);
+  const levelMods = levelModifiers(level, content.progression, classId);
   const mechanics = [...(loadout.mechanics ?? [])];
   const skillProgress = content.skillLevels ? classSkillProgress(classDef, loadout.skills, content.skillLevels.rules) : {};
   const supports: Record<string, SupportRef[]> = {};

@@ -41,6 +41,8 @@ const items: ItemsData = {
     stashSize: 10,
     overflow: { size: 2, rarities: ['unique', 'legendary'] },
     enforceLevelRequirement: true,
+    maxHeroLevel: 40,
+    maxItemLevelBonus: 3,
     arenaRewards: { killsPerItem: 10, maxItems: 2, wavesPerItemLevel: 2, maxBonusLevels: 3 },
     rareNameWords: { first: ['Grim'], second: ['Bane'] },
   },
@@ -292,12 +294,13 @@ describe('craft operations (applyCraft)', () => {
 
   it('respects item level for new affixes and tiers', () => {
     for (let seed = 1; seed <= 200; seed++) {
-      const low = item('rare', [a('life', 3), a('res', 2)], { level: 5 });
+      const low = item('rare', [a('life', 3), a('res', 2)], { level: 5, requiredLevel: 2 });
       const profile = setup(low);
       const added = applyCraft(profile, 'i1', 'addAffix', {}, createRng(seed), data);
       if (!added.ok) throw new Error(added.error);
       const rerolled = applyCraft(profile, 'i1', 'rerollAffix', { index: 0 }, createRng(seed + 1000), data);
       if (!rerolled.ok) throw new Error(rerolled.error);
+      expect(rerolled.item).toMatchObject({ level: 5, requiredLevel: 2 });
       for (const r of [...added.item.affixes.slice(2), rerolled.item.affixes[0]!]) {
         expect(r.affixId).not.toBe('late');
         expect(r.tier).toBe(affixes[r.affixId]!.tiers.length); // only the lowest tier unlocks at level 5
