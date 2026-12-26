@@ -111,14 +111,27 @@ const MOVING_SPEED = 8;
 /** A background sprite sheet whose download failed is requested again after this many ms. */
 const SPRITE_RETRY_MS = 3000;
 
-/** Sprite textures already switched to nearest filtering (a sheet loaded again is a new texture object). */
-const sharpened = new WeakSet<Phaser.Textures.Texture>();
-
-/** Nearest filtering (pixel look) on a sprite sheet, once per texture: set on first use, so late sheets get it too. */
+/** Keep the pixel look without re-uploading every sheet via Phaser 4.2's setFilter. */
 function sharpen(texture: Phaser.Textures.Texture): void {
-  if (sharpened.has(texture)) return;
-  sharpened.add(texture);
-  texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  const source = texture.source[0];
+  const gpu = source?.glTexture;
+  const nearest = Phaser.Textures.FilterMode.NEAREST;
+  const singleSheet = texture.source.length === 1 && texture.dataSource.length === 0;
+  if (singleSheet && source?.scaleMode === nearest) return;
+  if (!gpu || !singleSheet) {
+    texture.setFilter(nearest);
+    return;
+  }
+
+  // Bind through Phaser to keep its cache in sync. The wrapper also stores filters for context restoration.
+  const { gl, glTextureUnits } = gpu.renderer;
+  const previous = glTextureUnits.units[0] ?? null;
+  glTextureUnits.bind(gpu, 0);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  glTextureUnits.bind(previous, 0);
+  gpu.minFilter = gpu.magFilter = gl.NEAREST;
+  source.scaleMode = nearest;
 }
 /** How fast the displayed stun bar catches up with the core fill (1/s, exponential). */
 const STUN_BAR_SMOOTHING = 18;
@@ -2695,15 +2708,29 @@ export class RunScene extends Phaser.Scene {
     this.announce(t('arena.levelUp'), t('arena.levelUpLine', { level, restored }), 44);
   }
 
+  private takeCombatText(label: string, color: string, size: number): Phaser.GameObjects.Text {
+    const text = this.textPool.pop();
+    if (!text) {
+      return this.add.text(0, 0, label, {
+        fontFamily: UI.headingFont, fontStyle: 'bold', fontSize: size, color, stroke: '#000', strokeThickness: 4,
+      }).setOrigin(0.5).setDepth(6000);
+    }
+    // setColor always redraws the canvas. Apply the fill with the next size or label redraw instead.
+    const changed = text.style.color !== color;
+    text.style.color = color;
+    if (changed && text.text === label && text.style.fontSize === `${size}px`) text.updateText();
+    return text.setFontSize(size).setText(label).setAlpha(1).setVisible(true);
+  }
+
   /** A short floating label (localized) over a mob at world `pos`, `lift` px above its feet; pooled like damage numbers. */
   private spawnFloatText(pos: Vec2, message: string, kind: FloatTextKind, lift: number, color?: string): void {
     const style = FLOAT_TEXT_STYLES[kind];
     const screen = toScreen(pos);
-    const text = this.textPool.pop() ?? this.add.text(0, 0, '', { fontFamily: UI.headingFont, fontStyle: 'bold', fontSize: '18px', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(6000);
+    const text = this.takeCombatText(message, color ?? style.color, style.size);
     // Keep it below the run HUD (timer, boss bar), which would hide it when the mob stands near the top of the screen.
     const k = this.textScale;
     const minY = this.cameras.main.worldView.y + (this.runHud.bottom() + 16) * k + style.rise * k;
-    text.setText(message).setPosition(screen.x, Math.max(screen.y - lift, minY)).setColor(color ?? style.color).setFontSize(style.size).setScale(k).setAlpha(1).setVisible(true);
+    text.setPosition(screen.x, Math.max(screen.y - lift, minY)).setScale(k);
     this.tweens.add({
       targets: text,
       y: text.y - style.rise * k,
@@ -2720,7 +2747,6 @@ export class RunScene extends Phaser.Scene {
   private spawnDamageNumber(pos: Vec2, amount: number, kind: DamageNumberKind): void {
     const style = DAMAGE_NUMBER_STYLES[kind];
     const screen = toScreen(pos);
-    const text = this.textPool.pop() ?? this.add.text(0, 0, '', { fontFamily: UI.headingFont, fontStyle: 'bold', fontSize: '18px', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(6000);
     // Damage over time numbers (ignite, bleed) sit a bit lower and to the side so they do not cover hit numbers.
     const small = kind === 'dot' || kind === 'playerDot' || kind === 'bleed' || kind === 'lifeCost';
     // Heal / life cost numbers sit to the left of the hero (incoming hit numbers jitter round the centre).
@@ -2728,14 +2754,9 @@ export class RunScene extends Phaser.Scene {
     const dx = side ? -18 - Math.random() * 8 : small ? 14 + Math.random() * 10 : (Math.random() - 0.5) * 16;
     const value = small || kind === 'heal' ? Math.max(1, Math.round(amount)) : Math.round(amount);
     const label = kind === 'heal' ? `+${value}` : kind === 'lifeCost' ? `-${value}` : String(value);
-    text
-      .setText(label)
+    const text = this.takeCombatText(label, style.color, style.size)
       .setPosition(screen.x + dx, screen.y - (kind === 'heal' ? 84 : small ? 56 : 70))
-      .setColor(style.color)
-      .setFontSize(style.size)
-      .setScale(this.textScale)
-      .setAlpha(1)
-      .setVisible(true);
+      .setScale(this.textScale);
     this.tweens.add({
       targets: text,
       y: text.y - style.rise * this.textScale,
