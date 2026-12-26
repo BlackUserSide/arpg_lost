@@ -14,6 +14,8 @@ Training automatically opens for a profile without heroes if the stage is not ye
 - After returning, we suggest opening the inventory, then the tree if vision points are available. We conclude with a note about repeating the map.
 
 ## Edge Cases
+On phones, combat hints hide while a room or level announcement occupies the same space. The current hint returns when the announcement fades if the lesson is still active.
+
 A regular run applies all reward and defeat rules. Exiting the first room ends battle hints. Death or early completion also triggers reward explanations in the camp. Equipment and vision point spending is optional.
 
 ## Open Questions

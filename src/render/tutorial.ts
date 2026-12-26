@@ -35,8 +35,10 @@ export function combatHint(scene: Phaser.Scene, lesson: Lesson | 'rage', touch: 
   const w = Math.min(width - 24, 470);
   const root = scene.add.container(width / 2, height < 400 ? 86 : 114);
   const message = lesson === 'door' || lesson === 'rage' ? t(`guide.${lesson}`) : t(`guide.${lesson}.${touch ? 'touch' : 'keys'}`, { key });
-  const text = label(scene, -48, 0, message, UI.size.small, UI.goldBrightText, true).setOrigin(0.5).setWordWrapWidth(w - 126).setAlign('center');
-  root.add([makeFrame(scene, 0, 0, w, 56, 'panel'), fitText(text, w - 126, 42),
-    makeButton(scene, w / 2 - 56, 0, 96, 40, t('guide.skip'), skip)]);
+  const skipWidth = 112;
+  const textWidth = w - skipWidth - 30;
+  const text = label(scene, -skipWidth / 2, 0, message, UI.size.small, UI.goldBrightText, true).setOrigin(0.5).setWordWrapWidth(textWidth).setAlign('center');
+  root.add([makeFrame(scene, 0, 0, w, 56, 'panel'), fitText(text, textWidth, 42),
+    makeButton(scene, (w - skipWidth) / 2 - 8, 0, skipWidth, 40, t('guide.skip'), skip)]);
   return pinToScreen(root, 15000);
 }

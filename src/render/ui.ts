@@ -411,6 +411,13 @@ export function confirmDialog(scene: Phaser.Scene, message: string, confirmLabel
   }, 'danger');
   const no = makeButton(scene, width / 2 + buttonW / 2 + 15, buttonY, buttonW, buttonH, cancelLabel, close);
   parts.push(shade, panel, text, yes, no);
+  // Keep the confirmation above the rebuilt menu and block taps across the entire new viewport.
+  const relayout = (): void => {
+    close();
+    confirmDialog(scene, message, confirmLabel, onConfirm, cancelLabel, depth);
+  };
+  scene.scale.once('resize', relayout);
+  shade.once('destroy', () => scene.scale.off('resize', relayout));
   // The message is created before the panel (its height sizes the panel): lift it and the buttons above the panel.
   for (const p of [shade, panel]) pinToScreen(p, depth);
   for (const p of [text, yes, no]) pinToScreen(p, depth + 1);
