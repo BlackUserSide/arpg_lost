@@ -1,4 +1,4 @@
-.sound-panel {
+.game-dialog {
   box-sizing: border-box;
   width: min(416px, 94vw);
   max-height: 96dvh;
@@ -11,8 +11,8 @@
   box-shadow: inset 0 0 0 4px #1a110d, inset 0 0 0 5px #694325, 0 16px 60px #000c;
   font: 17px "PT Sans", sans-serif;
 }
-.sound-panel::backdrop { background: #060506bf; }
-.sound-panel h2 {
+.game-dialog::backdrop { background: #060506bf; }
+.game-dialog h2 {
   margin: 0 0 6px;
   outline: none;
   font: bold 28px "Cormorant SC", Georgia, serif;
@@ -47,10 +47,11 @@
   transform: rotate(45deg);
   box-shadow: 1px 1px 4px #080504;
 }
-.sound-panel button {
+.game-dialog button {
   display: block;
   margin: 12px auto 0;
   min-width: 130px;
+  min-height: 40px;
   padding: 8px 24px;
   border: 1px solid #ad743c;
   border-radius: 4px;
@@ -59,5 +60,5 @@
   font: bold 17px "PT Sans", sans-serif;
   cursor: pointer;
 }
-.sound-panel button:hover { border-color: #efc686; }
-.sound-panel input:focus-visible, .sound-panel button:focus-visible { outline: 2px solid #f8d594; outline-offset: 2px; }
+.game-dialog button:hover { border-color: #efc686; }
+.sound-panel input:focus-visible, .game-dialog button:focus-visible { outline: 2px solid #f8d594; outline-offset: 2px; }

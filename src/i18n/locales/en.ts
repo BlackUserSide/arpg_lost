@@ -25,6 +25,10 @@ export const en = {
   'guide.talents': 'You have talent points. Select a connected node in the tree and confirm to unlock its bonus.',
   'guide.next': 'Enter the dungeon again to progress. Once more maps unlock, you can replay earlier ones. Use ? in camp to repeat this guide.',
   // ---- Shared ----
+  'save.title': 'Saving unavailable',
+  'save.storage': 'Browser storage is unavailable. You may lose progress when you reload or close the game. Check site permissions and free space.',
+  'save.incompatible': 'This version cannot read your save. Your original save is safe. New progress will be lost when you leave. Try a newer game version.',
+  'save.continue': 'Continue',
   'sound.title': 'Sound',
   'sound.master': 'Master',
   'sound.effects': 'Effects',

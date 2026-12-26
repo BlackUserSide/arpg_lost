@@ -11,6 +11,7 @@ export interface PlatformUser {
 
 /** Same shape as the CrazyGames Data module (and localStorage). */
 export interface KeyValueStorage {
+  persistenceError?(key: string): 'read' | 'write' | undefined;
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;

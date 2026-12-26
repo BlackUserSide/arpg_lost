@@ -149,11 +149,13 @@ export interface LoadResult {
 export function loadProfile(storage: KeyValueStorage, check: Partial<SaveValidation> = {}): LoadResult {
   const rules: SaveValidation = { ...defaultValidation, ...check };
   const main = readSigned(storage, SAVE_KEY);
+  if (storage.persistenceError?.(SAVE_KEY) === 'read') return { profile: createProfile(), integrity: 'broken', readOnly: true };
   if (main.kind === 'signed') {
     const profile = decode(main.data, rules);
     if (profile) return { profile, integrity: 'ok' };
   }
   const backup = readSigned(storage, BACKUP_KEY);
+  if (storage.persistenceError?.(BACKUP_KEY) === 'read') return { profile: createProfile(), integrity: 'broken', readOnly: true };
   const restored = backup.kind === 'signed' ? decode(backup.data, rules) : undefined;
   if (main.kind === 'missing') {
     if (restored) return accept(storage, restored, 'restored');

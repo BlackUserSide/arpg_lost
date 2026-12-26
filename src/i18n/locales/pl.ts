@@ -27,6 +27,10 @@ export const pl: LocaleTable = {
   'guide.talents': 'Masz punkty talentów. Wybierz połączony węzeł i potwierdź, aby otrzymać premię.',
   'guide.next': 'Wróć do lochu. Po odblokowaniu kolejnych map możesz wracać na poprzednie. Przycisk ? w obozie powtarza samouczek.',
   // ---- Shared ----
+  'save.title': 'Zapis niedostępny',
+  'save.storage': 'Pamięć przeglądarki jest niedostępna. Po odświeżeniu lub zamknięciu gry możesz utracić postępy. Sprawdź uprawnienia witryny i wolne miejsce.',
+  'save.incompatible': 'Ta wersja gry nie może odczytać zapisu. Zapis pozostanie bez zmian. Po wyjściu utracisz nowe postępy. Wypróbuj nowszą wersję gry.',
+  'save.continue': 'Kontynuuj',
   'sound.title': 'Dźwięk',
   'sound.master': 'Głośność',
   'sound.effects': 'Efekty',

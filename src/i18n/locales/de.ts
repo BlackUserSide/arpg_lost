@@ -26,6 +26,10 @@ export const de: LocaleTable = {
   'guide.talents': 'Du hast Talentpunkte. Wähle einen verbundenen Knoten und bestätige, um den Bonus zu erhalten.',
   'guide.next': 'Betritt erneut den Dungeon. Sobald weitere Karten frei sind, kannst du frühere wiederholen. Mit ? im Lager startest du die Anleitung erneut.',
   // ---- Shared ----
+  'save.title': 'Speichern nicht möglich',
+  'save.storage': 'Der Browserspeicher ist nicht verfügbar. Beim Neuladen oder Schließen kann Fortschritt verloren gehen. Prüfe die Websiteberechtigungen und den freien Speicherplatz.',
+  'save.incompatible': 'Diese Version kann deinen Spielstand nicht lesen. Er bleibt unverändert. Neuer Fortschritt geht beim Verlassen verloren. Versuche eine neuere Spielversion.',
+  'save.continue': 'Weiter',
   'sound.title': 'Ton',
   'sound.master': 'Gesamt',
   'sound.effects': 'Effekte',

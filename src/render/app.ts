@@ -2,10 +2,11 @@ import type * as Phaser from 'phaser';
 import type { Profile } from '../core/progression/profile';
 import { resolveLocale, setLocale, type Locale } from '../i18n';
 import type { Platform, PlatformUser } from '../platform/platform';
-import { loadProfile, saveProfile } from '../save/profileStore';
+import { BACKUP_KEY, loadProfile, SAVE_KEY, saveProfile } from '../save/profileStore';
 import { loadSettings, saveSettings, type Settings } from '../save/settingsStore';
 import { Soundscape, readLevels, type Levels } from './audio';
 import { loadFonts } from './fonts';
+import { showSaveWarning } from './saveWarning';
 
 /** Session-wide state shared by scenes (stored in the game registry). */
 export interface App {
@@ -59,6 +60,13 @@ export async function createApp(platform: Platform): Promise<App> {
   await applySettings(platform, settings);
   // A save this build cannot read (newer version) loads read-only: never save over it.
   let loaded = loadProfile(platform.storage);
+  let warned: 'storage' | 'incompatible' | undefined;
+  function checkSaving(): void {
+    const failed = platform.storage.persistenceError?.(SAVE_KEY) || platform.storage.persistenceError?.(BACKUP_KEY);
+    const reason = failed ? 'storage' : loaded.readOnly ? 'incompatible' : undefined;
+    if (reason && reason !== warned) showSaveWarning(reason);
+    warned = reason;
+  }
   const app: App = {
     platform,
     audio: new Soundscape(settings),
@@ -74,6 +82,7 @@ export async function createApp(platform: Platform): Promise<App> {
     loginHint: 'none',
     save: () => {
       if (!loaded.readOnly) saveProfile(platform.storage, app.profile);
+      checkSaving();
     },
     // After login the portal may sync cloud data into storage, so re-read it (settings too).
     reloadProfile: async () => {
@@ -82,6 +91,7 @@ export async function createApp(platform: Platform): Promise<App> {
       app.settings = loadSettings(platform.storage);
       app.audio.applyLevels(readLevels(app.settings));
       await applySettings(platform, app.settings);
+      checkSaving();
     },
     setLanguage: async (locale) => {
       app.settings = { ...app.settings, language: locale };
@@ -96,6 +106,7 @@ export async function createApp(platform: Platform): Promise<App> {
     },
   };
   app.selectedCharacterId = app.profile.characters[0]?.id;
+  checkSaving();
   return app;
 }
 

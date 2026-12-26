@@ -20,7 +20,7 @@ function openSound(scene: Phaser.Scene): void {
   const app = getApp(scene);
   const levels = readLevels(app.settings);
   const dialog = document.createElement('dialog');
-  dialog.className = 'sound-panel';
+  dialog.className = 'game-dialog sound-panel';
   dialog.setAttribute('aria-label', t('sound.title'));
   const title = document.createElement('h2');
   title.tabIndex = -1;
