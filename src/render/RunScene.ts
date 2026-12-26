@@ -1255,7 +1255,9 @@ export class RunScene extends Phaser.Scene {
 
   override update(_time: number, deltaMs: number): void {
     const ended = this.ended();
-    this.hint?.setVisible(!this.paused && !this.treeOpen && !ended);
+    // On phones the room announcement and the lesson share the space above the hero.
+    const announcing = this.announcement[0]?.active && densityOf(this.scale.width, this.scale.height) === 'phone';
+    this.hint?.setVisible(!this.paused && !this.treeOpen && !ended && !announcing);
     // Touch controls only during live play: paused, in the tree or after the run every finger is dropped.
     if (this.touchControls) {
       this.touchControls.setEnabled(!this.paused && !this.treeOpen && !ended && this.overlay === undefined);
