@@ -157,6 +157,11 @@ export class Soundscape {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
+      if (id === 'menu') {
+        // Match the same phase of the sustained note inside both MP3 edges.
+        source.loopStart = 0.0243;
+        source.loopEnd = 35.28345;
+      }
       source.connect(gain).connect(this.buses![bus]);
       source.start();
       this.tracks[bus] = { source, gain, id };
