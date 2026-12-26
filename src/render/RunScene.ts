@@ -53,7 +53,8 @@ import { supportIcon, tierColor, tierColorNum } from './supportIcons';
 import { supportsWord, supportTitle } from './supportText';
 import { shardsWord } from './passiveText';
 import { resourceText } from './resourceText';
-import { baseName, eliteModifierName, itemName, mobName } from './contentText';
+import { rewardCards, textPages } from './rewardCards';
+import { eliteModifierName, mobName } from './contentText';
 import { currencyWord } from './craftText';
 import { ESSENCE_CURRENCY } from '../core/items/craft';
 import { SALVAGE_CURRENCY } from '../core/items/inventory';
@@ -366,8 +367,8 @@ export class RunScene extends Phaser.Scene {
   private world!: WorldState;
   /** finishRun result once the run is recorded (null: recorded without a hero, nothing granted). */
   private summary: RunSummary | null | undefined;
-  /** The legendary drop flash / burst played for this run's chest (not again on an overlay rebuild). */
-  private legendaryCelebrated = false;
+  /** The reward reveal played for this run's chest (not again on an overlay rebuild). */
+  private rewardsShown = false;
   private overlayKind: OverlayKind | undefined;
   /** Support modifier visuals (chain bolts, echo ghost, knockback, bleed, support drops). */
   private supportFx!: SupportFx;
@@ -653,7 +654,7 @@ export class RunScene extends Phaser.Scene {
     this.desktopLock = undefined;
     this.world = this.run.world;
     this.summary = undefined;
-    this.legendaryCelebrated = false;
+    this.rewardsShown = false;
     this.overlayKind = undefined;
     // Dev-only handles for debugging and automated checks from the console.
     if (import.meta.env.DEV) Object.assign(window as object, { __world: this.world, __run: this.run });
@@ -1024,59 +1025,37 @@ export class RunScene extends Phaser.Scene {
     const objects: Phaser.GameObjects.GameObject[] = [];
     const shade = this.add.rectangle(width / 2, height / 2, width, height, died ? 0x1a0303 : 0x000000, died ? 0.6 : 0.55).setInteractive();
     objects.push(shade);
-    const panelW = Math.min(460, width - 32);
-
-    // Body lines first, so the panel can size (and on short screens trim the lists) before anything is placed.
+    const rewards = kind === 'end' ? this.summary?.rewards : undefined;
+    const split = !!rewards?.items.length;
+    const panelW = Math.min(split ? 870 : 460, width - 16);
+    const keyHints = !this.touch && height >= 400;
+    const headerH = phone ? 42 : compact ? 56 : 72;
+    const footerH = (phone ? 58 : compact ? 68 : 88) + (keyHints ? 26 : 0);
     const lines: Line[] = [];
-    // Lines wrap at the panel width (long item names, longer translations): measure the wrapped height once per line.
-    const probe = label(this, 0, 0, '', UI.size.body).setVisible(false).setWordWrapWidth(panelW - 32);
-    const measured = new Map<Line, number>();
-    const lineH = (l: Line): number => {
-      let h = measured.get(l);
-      if (h === undefined) {
-        probe.setFontSize(l.size).setFontStyle(l.bold ? 'bold' : 'normal').setText(l.text);
-        h = l.heading ? l.size + 8 : Math.max(l.size + 6, probe.height + 4);
-        measured.set(l, h);
-      }
-      return h + (l.gap ?? 0);
-    };
-    const headerH = phone ? 46 : compact ? 56 : 78;
-    // Key hints (R / Esc) only where there is a keyboard: touch screens get the room for the reward list instead.
-    const keyHints = !this.touch;
-    const footerH = (compact ? (keyHints ? 92 : 66) : keyHints ? 116 : 86) - (phone ? 10 : 0);
-    if (kind === 'pause') {
-      const pending = this.world.supportDrops.length;
-      if (pending > 0) {
-        lines.push({ text: t('arena.found', { supports: supportsWord(pending) }), size: UI.size.body, color: UI.goldBrightText, bold: true });
-        lines.push({ text: t('arena.foundWarning'), size: UI.size.small, color: UI.muted });
-      }
-    } else {
+    if (kind === 'end') {
       const { fixed, list, notes } = this.endLines(compact);
-      // Trim the list on short screens: the fixed parts always fit, the rest becomes "and N more".
-      const fixedH = headerH + footerH + [...fixed, ...notes].reduce((h, l) => h + lineH(l), 0);
-      const room = Math.max(1, Math.floor((height - 12 - fixedH) / (UI.size.body + 6)));
-      if (list.length > room) {
-        const hidden = list.length - (room - 1);
-        list.length = room - 1;
-        list.push({ text: t('arena.more', { count: hidden }), size: UI.size.small, color: UI.muted });
-      }
       lines.push(...fixed, ...list, ...notes);
+    } else if (this.world.supportDrops.length) {
+      lines.push({ text: t('arena.found', { supports: supportsWord(this.world.supportDrops.length) }), size: UI.size.body, color: UI.goldBrightText, bold: true });
+      lines.push({ text: t('arena.foundWarning'), size: UI.size.small, color: UI.muted });
     }
-    const bodyH = lines.reduce((h, l) => h + lineH(l), 0);
-    probe.destroy();
-    const panelH = Math.min(height - 8, headerH + bodyH + footerH);
+    const bodyH = Math.min(height - 12 - headerH - footerH, split ? 480 : kind === 'end' ? 330 : lines.length ? 116 : 0);
+    const panelH = headerH + bodyH + footerH;
+    const top = (height - panelH) / 2;
+    const left = (width - panelW) / 2;
     objects.push(makeFrame(this, width / 2, height / 2, panelW, panelH, 'panel'));
-    const top = height / 2 - panelH / 2;
-    objects.push(heading(this, width / 2, top + (phone ? 23 : compact ? 28 : 40), this.overlayTitle(kind), phone ? 22 : compact ? 26 : 34).setOrigin(0.5));
-    let y = top + headerH;
-    let banner: Phaser.GameObjects.Text | undefined;
-    for (const l of lines) {
-      y += l.gap ?? 0;
-      const text = l.heading ? heading(this, width / 2, y, l.text, l.size) : label(this, width / 2, y, l.text, l.size, l.color, l.bold);
-      objects.push(text.setOrigin(0.5, 0));
-      if (!l.heading) text.setWordWrapWidth(panelW - 32).setAlign('center');
-      if (l.legendary) banner = text.setStroke('#2a0820', 5);
-      y += lineH(l) - (l.gap ?? 0);
+    objects.push(heading(this, width / 2, top + headerH / 2, this.overlayTitle(kind), phone ? 22 : compact ? 26 : 34).setOrigin(0.5));
+    const summaryW = split ? Math.floor(panelW * 0.44) : panelW;
+    const summary = this.add.container(left + summaryW / 2, top + headerH);
+    objects.push(summary);
+    const texts = lines.map(l => l.heading ? heading(this, 0, 0, l.text, l.size) : label(this, 0, 0, l.text, l.size, l.color, l.bold));
+    textPages(summary, texts, summaryW - 28, bodyH);
+    if (split && rewards) {
+      const cards = this.add.container(left + (summaryW + panelW) / 2, top + headerH);
+      objects.push(cards);
+      const finish = rewardCards(cards, rewards, getClass(this.content, this.classId).resource.id, panelW - summaryW - 28, bodyH,
+        !this.rewardsShown, () => objects.push(this.celebrateLegendary(cards.x, cards.y + 40)));
+      shade.once('pointerdown', finish);
     }
 
     const buttonW = Math.min(200, (panelW - 48) / 2);
@@ -1099,29 +1078,18 @@ export class RunScene extends Phaser.Scene {
     const hint = kind === 'pause' ? t('arena.hintPause') : this.nextRun().hint;
     if (keyHints) objects.push(label(this, width / 2, buttonY - (compact ? 36 : 46), hint, UI.size.small, UI.muted).setOrigin(0.5));
     for (const o of objects) pinToScreen(o, 20000);
-    const fadeTargets = objects.slice(1);
-    for (const o of fadeTargets) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
-    this.tweens.add({ targets: fadeTargets, alpha: 1, duration: died ? 600 : 180, delay: died ? 500 : 0 });
-    if (banner) objects.push(...this.celebrateLegendary(banner));
+    if (kind === 'pause' || !this.rewardsShown) {
+      this.tweens.add({ targets: objects.slice(1), alpha: { from: 0, to: 1 }, duration: 180 });
+    }
+    if (kind === 'end') this.rewardsShown = true;
     this.overlay = objects;
   }
 
-  /**
-   * Legendary drop on the chest screen: the banner pulses; the first time this run's chest is shown also a chime,
-   * flash and a particle burst from the banner (not again when the overlay is rebuilt on resize).
-   * Returns objects to destroy with the overlay.
-   */
-  private celebrateLegendary(banner: Phaser.GameObjects.Text): Phaser.GameObjects.GameObject[] {
-    const pulse = this.tweens.add({ targets: banner, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 200 });
-    banner.once('destroy', () => pulse.remove());
-    if (this.legendaryCelebrated) return [];
-    this.legendaryCelebrated = true;
+  private celebrateLegendary(x: number, y: number): Phaser.GameObjects.Particles.ParticleEmitter {
     getApp(this).audio.play('reward', 1.1, 1.25, true);
     getApp(this).audio.play('steel', 0.6, 1.23);
     const [r, g, b] = LEGENDARY_FLASH;
     this.cameras.main.flash(LEGENDARY_FLASH_MS, r, g, b);
-    const x = banner.x;
-    const y = banner.y + banner.height / 2;
     const burst = this.add.particles(x, y, softDotTexture(this), {
       emitting: false,
       speed: { min: 120, max: 360 },
@@ -1135,7 +1103,7 @@ export class RunScene extends Phaser.Scene {
     });
     pinToScreen(burst, 20001);
     burst.explode(LEGENDARY_PARTICLES);
-    return [burst];
+    return burst;
   }
 
   private overlayTitle(kind: OverlayKind): string {
@@ -1161,10 +1129,6 @@ export class RunScene extends Phaser.Scene {
     return { map: this.run.mapLevel, caption: won ? t('run.again') : t('arena.retry'), hint: won ? t('run.hintAgain') : t('arena.hintRetry') };
   }
 
-  /**
-   * End screen text: run summary and XP, the unlocked map, then the chest / consolation (list: items and kept
-   * supports, trimmed on short screens), then notes (stash full, supports lost).
-   */
   private endLines(compact: boolean): { fixed: Line[]; list: Line[]; notes: Line[] } {
     const run = this.run;
     const world = this.world;
@@ -1176,8 +1140,8 @@ export class RunScene extends Phaser.Scene {
     fixed.push({ text: t('arena.xp', { xp: Math.floor(world.xpGained + run.bonusXp), level: world.player.level }), size: body, color: UI.goldBrightText, bold: true });
     // Phones: the XP line already includes the bonus; the room goes to the chest list instead.
     if (run.bonusXp > 0 && !compact) fixed.push({ text: t('run.bonusXp', { xp: Math.floor(run.bonusXp) }), size: small, color: UI.muted });
-    if (summary?.unlockedMap) fixed.push({ text: t('run.unlocked', { map: summary.unlockedMap }), size: body + 2, color: UI.goldBrightText, bold: true, gap: 4 });
-    fixed.push({ text: run.status === 'won' ? t('run.chest') : t('run.consolation'), size: compact ? 18 : 20, color: UI.goldBrightText, heading: true, gap: compact ? 4 : 8 });
+    if (summary?.unlockedMap) fixed.push({ text: t('run.unlocked', { map: summary.unlockedMap }), size: body + 2, color: UI.goldBrightText, bold: true });
+    fixed.push({ text: run.status === 'won' ? t('run.chest') : t('run.consolation'), size: compact ? 18 : 20, color: UI.goldBrightText, heading: true });
     const tier = summary?.plan.speedTier;
     if (tier && tier.extraItems > 0) fixed.push({ text: t('run.fastClear', { count: tier.extraItems }), size: small, color: UI.goldText, bold: true });
     const rewards = summary?.rewards;
@@ -1190,28 +1154,15 @@ export class RunScene extends Phaser.Scene {
     if (currency.length === 2) fixed.push({ text: t('run.currency', { shards: currency[0]!, essence: currency[1]! }), size: body, color: UI.text, bold: true });
     else if (currency.length === 1) fixed.push({ text: `+${currency[0]!}`, size: body, color: UI.text, bold: true });
 
-    // A legendary drop: a banner under the chest heading (showOverlay adds the flash and the burst), and the item goes
-    // first in the list so trimming on a short screen never hides it.
-    const legendaryId = rewards?.legendaryId;
-    if (legendaryId && items.some((i) => i.id === legendaryId)) {
-      fixed.push({ text: upper(t('run.legendary')), size: compact ? 24 : 30, color: UI.rarity.legendary, bold: true, gap: 2, legendary: true });
-    }
+    if (rewards?.legendaryId) fixed.push({ text: upper(t('run.legendary')), size: compact ? 20 : 26, color: UI.rarity.legendary, bold: true });
     const list: Line[] = [];
-    const ordered = legendaryId ? [...items.filter((i) => i.id === legendaryId), ...items.filter((i) => i.id !== legendaryId)] : items;
-    for (const item of ordered) {
-      // Rares and uniques: own name with the base type (a unique without text is already named by its base).
-      const own = itemName(item);
-      const base = baseName(item.baseId);
-      const name = (item.rarity === 'rare' || item.unique) && own !== base ? t('arena.lootRare', { name: own, base }) : own;
-      list.push({ text: t('arena.lootItem', { name, level: item.level }), size: body, color: UI.rarity[item.rarity], bold: true });
-    }
     const supports = this.content.supports?.supports ?? {};
     for (const s of summary?.supports?.kept ?? []) {
       const def = supports[s.defId];
       if (def) list.push({ text: `◆ ${supportTitle(def, s.tier)}`, size: body, color: tierColor(s.tier), bold: true });
     }
     const notes: Line[] = [];
-    if (list.length === 0 && currency.length === 0) notes.push({ text: t('run.nothing'), size: small, color: UI.muted });
+    if (!items.length && list.length === 0 && currency.length === 0) notes.push({ text: t('run.nothing'), size: small, color: UI.muted });
     const salvagedShards = Math.max(0, shards - (summary?.plan.shards ?? 0));
     if ((rewards?.salvagedIds.length ?? 0) > 0) notes.push({ text: t('arena.stashFull', { shards: shardsWord(salvagedShards) }), size: small, color: UI.muted });
     // Uniques / legendaries that did not fit wait in the mail (claimed in the inventory); mail items that took room
@@ -2777,10 +2728,6 @@ interface Line {
   color: string;
   bold?: boolean;
   heading?: boolean;
-  /** Extra space above the line. */
-  gap?: number;
-  /** The legendary drop banner (pulses; flash and burst when first shown). */
-  legendary?: true;
 }
 
 const RUN_EVENT_TYPES: ReadonlySet<string> = new Set<RunEvent['type']>(['roomEnter', 'waveStart', 'roomCleared', 'altarActivated', 'bossSpawned', 'rankedKill', 'timeWarning', 'runWon', 'runFailed']);

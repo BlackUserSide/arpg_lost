@@ -597,6 +597,8 @@ export const de: LocaleTable = {
   'run.summary': '{time}  ·  {kills}',
   'run.bonusXp': 'davon Kartenbonus +{xp} EP',
   'run.chest': 'Schatzkiste',
+  'run.salvaged': 'Zerlegt',
+  'run.mailed': 'Per Post',
   'run.legendary': 'Legendär!',
   'run.consolation': 'Trostpreis',
   'run.fastClear': { one: 'Schnell geschafft: +{count} Gegenstand', other: 'Schnell geschafft: +{count} Gegenstände' },

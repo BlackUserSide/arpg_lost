@@ -600,6 +600,8 @@ export const uk: LocaleTable = {
   'run.summary': '{time}  ·  {kills}',
   'run.bonusXp': 'з них бонус за карту +{xp} досвіду',
   'run.chest': 'Скриня',
+  'run.salvaged': 'Розібрано',
+  'run.mailed': 'На пошті',
   'run.legendary': 'Легендарний!',
   'run.consolation': 'Втішна нагорода',
   'run.fastClear': {
