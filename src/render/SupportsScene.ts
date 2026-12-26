@@ -37,7 +37,8 @@ import {
   supportTitle,
   tierLabel,
 } from './supportText';
-import { actionFrameTexture, confirmDialog, fadeIn, fitText, frameTexture, heading, label, makeButton, makeCard, makeFrame, UI, uiMetrics } from './ui';
+import { actionFrameTexture, confirmDialog, fadeIn, fitText, frameTexture, heading, label, makeButton, makeCard, makeFrame, TOUCH_MIN, UI, uiMetrics } from './ui';
+import { scrollDetails } from './scrollDetails';
 
 // Skill modifiers screen (docs/design/skill-modifiers.md): the hero's supports tab and the 3 class skills with their
 // slots. Select-then-act so it works by touch: tap a support, then a compatible slot (incompatible slots are
@@ -194,16 +195,19 @@ export class SupportsScene extends Phaser.Scene {
     // Right: the tab grid, details under it (or over it when there is no room).
     const rightX = m + skillsW + gap;
     const rightW = width - m - rightX;
-    const cellGap = phone ? 2 : compact ? 4 : 6;
+    const tight = phone && avail < 300 && rightW < 350;
+    const cellGap = tight ? 0 : phone ? 2 : compact ? 4 : 6;
     const gridPadding = phone ? 16 : 28;
     const cols = rightW >= 468 ? 10 : rightW >= 350 ? 8 : 6;
     const rows = Math.ceil(data.rules.tabSize / cols);
-    const headerH = compact ? 30 : 40;
+    const headerH = tight ? 26 : compact ? 30 : 40;
+    const footer = tight ? 8 : 18;
     // As wide as the column allows, but the whole grid stays on screen (short landscape phones), with room under it
     // for the two-line hint when the details have to open over the grid.
-    const gridHeight = (c: number): number => headerH + rows * (c + cellGap) - cellGap + 18;
+    const gridHeight = (c: number): number => headerH + rows * (c + cellGap) - cellGap + footer;
     let cell = Math.floor(Math.min(compact ? 48 : 72, (rightW - gridPadding - (cols - 1) * cellGap) / cols));
-    if (avail - gridHeight(cell) - gap < DETAILS_MIN_H) cell = Math.min(cell, Math.floor((avail - SHORT_HINT_H - headerH - 18 + cellGap) / rows - cellGap));
+    if (avail - gridHeight(cell) - gap < DETAILS_MIN_H) cell = Math.min(cell, Math.floor((avail - SHORT_HINT_H - headerH - footer + cellGap) / rows - cellGap));
+    if (character.supports.length) cell = Math.max(TOUCH_MIN - cellGap, cell);
     const gridH = gridHeight(cell);
     this.buildTab(character, data, rightX, top, rightW, gridH, cols, cell, cellGap, headerH);
 
@@ -215,7 +219,7 @@ export class SupportsScene extends Phaser.Scene {
       const hint = character.supports.length === 0 ? t('supports.hintEmptyShort') : t('supports.hintShort');
       const text = this.message || hint;
       const color = this.message ? this.messageColor() : UI.muted;
-      this.root.add(label(this, rightX + rightW / 2, top + gridH + 10, text, UI.size.small, color).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(rightW - 20));
+      this.root.add(label(this, rightX + rightW / 2, top + gridH + (tight ? 2 : 10), text, UI.size.small, color).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(rightW - 20));
     }
     this.buildDetails();
   }
@@ -336,7 +340,8 @@ export class SupportsScene extends Phaser.Scene {
     const disabled = selected !== undefined && !holdsSelected && !target;
     const parts: Phaser.GameObjects.GameObject[] = [];
     if (disabled) {
-      parts.push(this.add.image(x, y, frameTexture(this, size, size, 'card')).setAlpha(0.35));
+      // Consume taps here instead of selecting the skill card underneath.
+      parts.push(this.add.image(x, y, frameTexture(this, size, size, 'card')).setAlpha(0.35), this.add.zone(x, y, size, size).setInteractive());
     } else {
       const card = makeCard(this, x, y, size, size, holdsSelected || (this.selection?.kind === 'support' && item?.id === this.selection.id), () => this.clickSlot(skill.id, slot));
       if (item) card.on('pointerover', () => this.setHover({ kind: 'support', id: item.id })).on('pointerout', () => this.setHover(undefined));
@@ -524,13 +529,13 @@ export class SupportsScene extends Phaser.Scene {
         }),
       );
     }
-    // Long effect lists on short screens: the text block shrinks so it never runs under the buttons.
     const room = bottom - area.y;
-    if (y > room) body.setScale(room / y).setX(area.x + (area.w - pad) * (1 - room / y) / 2);
+    if (!area.overlay && y > room) body.setScale(room / y).setX(area.x + (area.w - pad) * (1 - room / y) / 2);
     const frame = makeFrame(this, area.x + area.w / 2, area.y + area.h / 2, area.w, area.h, 'panel');
     if (area.overlay) frame.setInteractive();
     this.details.add(frame);
     this.details.add(body);
+    if (area.overlay && y > room) scrollDetails(this.details, body, area.x + pad, area.y + pad, area.w - pad * 2, room - pad, y - room);
     this.details.add(buttons);
   }
 

@@ -28,6 +28,7 @@ import { t } from '../i18n';
 import { passiveName, specName } from './contentText';
 import { allocateError, costLabel, describeNode, nodesWord, nodeTypeLabel, pendingEffect, pointsWord, respecError, shardsWord } from './passiveText';
 import { confirmDialog, fadeIn, heading, label, makeButton, makeFrame, UI, uiMetrics } from './ui';
+import { scrollDetails } from './scrollDetails';
 
 // Passive tree screen: the wheel + specialization branches, pan/zoom (mouse drag + wheel, touch drag + pinch),
 // hover tooltip (mouse) / tap-to-inspect panel (touch), allocation, path allocation and paid respec.
@@ -267,7 +268,10 @@ export class PassiveTreeScene extends Phaser.Scene {
     this.input.on('pointerdown', this.onPointerDown, this);
     this.input.on('pointermove', this.onPointerMove, this);
     this.input.on('pointerup', this.onPointerUp, this);
-    this.input.on('pointerupoutside', this.onPointerUp, this);
+    this.input.on('pointerupoutside', (pointer: Phaser.Input.Pointer) => {
+      this.touches.delete(pointer.id);
+      this.pinch = undefined;
+    });
     this.input.on('wheel', this.onWheel, this);
     this.input.keyboard?.on('keydown-ESC', () => this.close());
     this.input.keyboard?.on('keydown-P', () => this.close());
@@ -312,6 +316,9 @@ export class PassiveTreeScene extends Phaser.Scene {
     const metrics = uiMetrics(width, height);
     this.compact = metrics.compact;
     this.phone = metrics.phone;
+    for (const [id, text] of this.nodeLabels) {
+      if (TREE.nodes[id]?.type !== 'start') text.setFontSize(this.compact ? UI.size.small : 13);
+    }
     const headerH = this.phone ? metrics.headerH : this.compact ? 44 : 60;
     this.view = { x: 0, y: headerH, w: width, h: height - headerH };
     this.backdrop?.setSize(width, height);
@@ -408,6 +415,8 @@ export class PassiveTreeScene extends Phaser.Scene {
   // ---- Input ------------------------------------------------------------------------------------------
 
   private onPointerDown(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {
+    // A second finger on a panel also invalidates the pending tree tap.
+    if (this.touches.size) this.gesture = true;
     if (over.length > 0 || pointer.y < this.view.y) return;
     this.touches.set(pointer.id, { x: pointer.x, y: pointer.y, startX: pointer.x, startY: pointer.y });
     this.hideTooltip();
@@ -415,7 +424,6 @@ export class PassiveTreeScene extends Phaser.Scene {
       this.dragging = false;
       this.gesture = false;
     } else {
-      this.gesture = true;
       this.pinch = undefined;
     }
   }
@@ -461,7 +469,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     if (!this.touches.delete(pointer.id)) return;
     this.pinch = undefined;
     if (this.touches.size > 0) return;
-    const tap = !this.dragging && !this.gesture;
+    const tap = !pointer.wasCanceled && !this.dragging && !this.gesture && pointer.getDistance() <= DRAG_THRESHOLD;
     this.dragging = false;
     if (tap) this.onTap(pointer);
   }
@@ -848,7 +856,8 @@ export class PassiveTreeScene extends Phaser.Scene {
         text.setFontSize(this.compact ? 18 : 24);
         const offset = Math.sign(c.x) * (Math.abs(c.x) > 1 ? text.width / 2 : 0);
         text.setPosition(this.sx(c.x) + offset, this.sy(c.y));
-        text.setVisible(text.y - text.height / 2 >= this.view.y && text.y + text.height / 2 < this.bottomBarTop);
+        const bounds = text.getBounds();
+        text.setVisible(bounds.top >= this.view.y && bounds.bottom < this.bottomBarTop && (bounds.left > this.hintRight || bounds.bottom < this.bottomBarTop - 28));
         text.setColor(own ? UI.goldBrightText : UI.muted).setAlpha(own ? 1 : 0.6);
         continue;
       }
@@ -881,13 +890,15 @@ export class PassiveTreeScene extends Phaser.Scene {
       const p = SPEC_LABEL_POS.get(specId)!;
       const own = spec.classId === hero.classId;
       text.setPosition(this.sx(p.x), this.sy(p.y)).setFontSize(this.compact ? 16 : 20);
-      const overHint = text.x - text.width / 2 < this.hintRight && text.y + text.height / 2 > this.bottomBarTop - 28;
-      text.setVisible(z >= 0.48 && !overHint && text.y - text.height / 2 >= this.view.y && text.y + text.height / 2 < this.bottomBarTop);
       if (!own) text.setText(name).setColor(UI.muted).setAlpha(0.45);
       else if (chosenSpec === specId) text.setText(`${name} ✓`).setColor(UI.goldBrightText).setAlpha(1);
       // The other branch of the own class: dimmed like its nodes; the tooltip says why.
       else if (chosenSpec) text.setText(name).setColor(UI.muted).setAlpha(0.55);
       else text.setText(name).setColor(UI.text).setAlpha(1);
+      const bounds = text.getBounds();
+      text.setVisible(z >= 0.48 && bounds.left >= 0 && bounds.right <= this.view.w &&
+        bounds.top >= this.view.y && bounds.bottom < this.bottomBarTop &&
+        (bounds.left > this.hintRight || bounds.bottom < this.bottomBarTop - 28));
     }
   }
 
@@ -1042,8 +1053,8 @@ export class PassiveTreeScene extends Phaser.Scene {
     const price = (r: { cost: number; error: RespecError | null }): string => (r.error ? '' : r.cost > 0 ? ` · ${r.cost} ◆` : compact ? ' · 0 ◆' : ` · ${t('common.free')}`);
     const wheelText = t('tree.resetWheel', { price: price(wheel) });
     const specText = t(compact ? 'tree.changeSpecShort' : 'tree.changeSpec', { price: price(spec) });
-    const bw1 = phone ? 150 : compact ? 170 : 220;
-    const bw2 = phone ? 160 : compact ? 180 : 280;
+    const bw1 = compact ? 186 : 220;
+    const bw2 = phone ? 172 : compact ? 180 : 280;
     const resetBtn = makeButton(this, m + bw1 / 2, by, bw1, bh, wheelText, () => this.requestWheelReset());
     const specBtn = makeButton(this, m + bw1 + 8 + bw2 / 2, by, bw2, bh, specText, () => this.requestSpecChange());
     if (wheel.error) resetBtn.setAlpha(0.5);
@@ -1055,7 +1066,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     const zoomButtons: Array<[string, number, () => void]> = [
       ['−', phone ? 36 : compact ? 36 : 42, () => this.zoomAt(this.view.x + this.view.w / 2, this.view.y + this.view.h / 2, this.zoom / 1.3)],
       ['+', phone ? 36 : compact ? 36 : 42, () => this.zoomAt(this.view.x + this.view.w / 2, this.view.y + this.view.h / 2, this.zoom * 1.3)],
-      [t('tree.overview'), phone ? 64 : compact ? 70 : 90, () => { this.select(undefined); this.fitView(true); }],
+      [t('tree.overview'), compact ? 86 : 90, () => { this.select(undefined); this.fitView(true); }],
     ];
     let zx = width - m;
     for (let i = zoomButtons.length - 1; i >= 0; i--) {
@@ -1067,7 +1078,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     // Message line above the bottom buttons; a hint when nothing happened yet.
     const hint = this.touchUi ? t('tree.hintTouch') : t('tree.hintMouse');
     const msg = this.message || hint;
-    const msgText = label(this, m + 4, by - bh / 2 - (phone ? 6 : 8), msg, compact && !phone ? 13 : UI.size.small, this.message ? this.messageTone : UI.muted, !!this.message).setOrigin(0, 1);
+    const msgText = label(this, m + 4, by - bh / 2 - (phone ? 6 : 8), msg, UI.size.small, this.message ? this.messageTone : UI.muted, !!this.message).setOrigin(0, 1);
     msgText.setStroke('#000', 3);
     this.hintRight = msgText.x + msgText.width + 6;
     ui.add(this.add.rectangle(msgText.x - 3, msgText.y + 1, msgText.width + 6, msgText.height + 2, 0x100c10, 0.94).setOrigin(0, 1));
@@ -1098,7 +1109,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     const hero = this.hero();
     let y = y0;
     const add = (text: string, size: number, color: string, bold = false, gap = 2): void => {
-      const t = label(this, x, y, text, size, color, bold).setWordWrapWidth(width);
+      const t = label(this, x, y, text, this.compact ? Math.max(UI.size.small, size) : size, color, bold).setWordWrapWidth(width);
       parent.add(t);
       y += t.height + gap;
     };
@@ -1206,20 +1217,26 @@ export class PassiveTreeScene extends Phaser.Scene {
       y += bh + 8;
     }
 
-    const maxH = height - top - m - (this.phone ? 38 : compact ? 44 : 56);
+    const maxH = compact ? this.bottomBarTop - 28 - top : height - top - m - 56;
     // Keep the action button above the controls even for long localized descriptions.
     const required = y - top + pad - 8;
     const h = Math.min(maxH, Math.ceil(required / 10) * 10);
     if (required > h) {
+      for (const b of buttons) b.y -= required - h;
+    }
+    if (required > h && !compact) {
       const actionsH = buttons.length * (bh + 8);
       const factor = (h - pad - actionsH) / (required - pad - actionsH);
       content.setScale(factor).setPosition((left + pad) * (1 - factor), (top + pad) * (1 - factor));
-      for (const b of buttons) b.setY(b.y - (required - h));
     }
     // Panel frame swallows taps so they do not reach the tree underneath.
     const frame = makeFrame(this, left + w / 2, top + h / 2, w, h, 'panel');
     const blocker = this.add.rectangle(left, top, w, h, 0x000000, 0.001).setOrigin(0).setInteractive();
     const closeBtn = makeButton(this, left + w - 22, top + 22, 30, 30, '✕', () => this.select(undefined));
-    panel.add([frame, blocker, content, ...buttons, closeBtn]);
+    panel.add([frame, blocker, content]);
+    if (compact && required > h) {
+      scrollDetails(panel, content, left + pad, top + pad, w - pad * 2, h - pad * 2 - buttons.length * (bh + 8), required - h + 8);
+    }
+    panel.add([...buttons, closeBtn]);
   }
 }
