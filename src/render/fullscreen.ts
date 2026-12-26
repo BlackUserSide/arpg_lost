@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { t } from '../i18n';
+import { getApp } from './app';
 import { lockLandscape, unlockOrientation } from './orientationGate';
 import { label, makeButton, showToast, UI } from './ui';
 
@@ -18,8 +19,9 @@ interface PrefixedDocument {
   readonly webkitFullscreenEnabled?: boolean;
 }
 
-/** Element full screen can be requested here (API present and allowed in this frame). */
+/** CrazyGames owns fullscreen even when its SDK fails to load. */
 export function fullscreenAvailable(scene: Phaser.Scene): boolean {
+  if (getApp(scene).platform.name === 'crazygames') return false;
   if (!scene.scale.fullscreen.available || typeof document === 'undefined') return false;
   const doc = document as Document & PrefixedDocument;
   const enabled = doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled;
