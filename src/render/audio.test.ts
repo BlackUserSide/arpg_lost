@@ -32,6 +32,23 @@ describe('combat audio', () => {
     }
   });
 
+  it('keeps magic casts distinct from melee and reserves ice for cold impacts', () => {
+    const play = vi.fn();
+    const cast = { type: 'action', actionId: 'fireball', facing: pos } as const;
+    combatAudio({ play }, { ...cast, actionId: 'wand_bolt' });
+    combatAudio({ play }, cast);
+    combatAudio({ play }, cast, undefined, true);
+    combatAudio({ play }, { ...cast, type: 'echo', pos }, undefined, true);
+    for (const actionId of ['fireball', 'explosive_trap']) {
+      const area = { type: 'area', actionId, origin: pos, facing: pos, radius: 1, angleDeg: 360 } as const;
+      combatAudio({ play }, area);
+      combatAudio({ play }, area, undefined, true);
+    }
+    expect(play.mock.calls.map(args => args[0])).toEqual([
+      'bolt', 'fire', 'rift', 'rift', 'blast', 'ice', 'blast', 'ice',
+    ]);
+  });
+
   it('distinguishes shields, critical strikes and damage taken without per-tick audio', () => {
     const play = vi.fn();
     const hit = { type: 'hit', pos, targetId: PLAYER_ID + 1, amount: 4, isCrit: false } as const;
