@@ -55,23 +55,33 @@ export class LocalPlatform implements Platform {
 
 /** localStorage with an in-memory fallback: storage can be blocked or partitioned inside iframes. */
 export function createSafeStorage(): KeyValueStorage {
-  const memory = new Map<string, string>();
-  const tryLocal = <T>(fn: (ls: Storage) => T): T | undefined => {
+  const memory = new Map<string, string | null>();
+  const errors = new Map<string, 'read' | 'write'>();
+  function write(key: string, value: string | null): void {
+    memory.set(key, value);
     try {
-      return fn(window.localStorage);
+      if (value === null) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, value);
+      errors.delete(key);
     } catch {
-      return undefined;
+      errors.set(key, 'write');
     }
-  };
+  }
   return {
-    getItem: (key) => tryLocal((ls) => ls.getItem(key)) ?? memory.get(key) ?? null,
-    setItem: (key, value) => {
-      memory.set(key, value);
-      tryLocal((ls) => ls.setItem(key, value));
+    persistenceError: (key) => errors.get(key),
+    getItem: (key) => {
+      // A failed write leaves a newer session copy than the one on disk.
+      if (errors.get(key) === 'write') return memory.get(key) ?? null;
+      try {
+        const value = window.localStorage.getItem(key);
+        errors.delete(key);
+        return value;
+      } catch {
+        errors.set(key, 'read');
+        return memory.get(key) ?? null;
+      }
     },
-    removeItem: (key) => {
-      memory.delete(key);
-      tryLocal((ls) => ls.removeItem(key));
-    },
+    setItem: write,
+    removeItem: (key) => write(key, null),
   };
 }
