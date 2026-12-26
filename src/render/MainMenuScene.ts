@@ -353,7 +353,9 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private showGuide(hero: CharacterRecord | undefined): void {
-    const stage = this.app.settings.tutorial;
+    const { tutorial } = this.app.settings;
+    // Check at camp so retries and restored saves use the current stash.
+    const stage = tutorial === 'loot' && !this.app.profile.stash.items.length ? 'talents' : tutorial;
     const finish = (): void => {
       setStage(this.app, 'done');
       this.build();

@@ -16,7 +16,7 @@ Training automatically opens for a profile without heroes if the stage is not ye
 ## Edge Cases
 On phones, combat hints hide while a room or level announcement occupies the same space. The current hint returns when the announcement fades if the lesson is still active.
 
-A regular run applies all reward and defeat rules. Exiting the first room ends battle hints. Death or early completion also triggers reward explanations in the camp. Equipment and vision point spending is optional.
+A regular run applies all reward and defeat rules. Exiting the first room ends battle hints. After death or early exit, the camp guide offers an equipment comparison only if the shared stash contains items. Otherwise it suggests spending available points or starting another run. Equipment and vision point spending is optional.
 
 ## Open Questions
 - [ ] Do we need a separate wave scenario for training?
