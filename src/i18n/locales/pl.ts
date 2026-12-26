@@ -616,6 +616,8 @@ export const pl: LocaleTable = {
   'run.summary': '{time}  ·  {kills}',
   'run.bonusXp': 'w tym premia za mapę +{xp} PD',
   'run.chest': 'Skrzynia',
+  'run.salvaged': 'Rozłożono',
+  'run.mailed': 'W poczcie',
   'run.legendary': 'Legendarny!',
   'run.consolation': 'Nagroda pocieszenia',
   'run.fastClear': {

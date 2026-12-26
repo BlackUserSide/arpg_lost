@@ -24,7 +24,7 @@ A 3–5 minute run with a clear rhythm: sprint through rooms, preparation, battl
 - The timer is visible constantly.
 
 ### Reward
-- **Loot does not drop from mobs during the run.** Reward is given **at the end of the run** (chest after the boss).
+- **Equipment rewards stay in the end-of-run treasury** (owner decision, [#62](https://github.com/BlackUserSide/arpg_lost/issues/62)). Mobs and bosses do not drop equipment for players to pick up during combat.
 - Experience is awarded for kills throughout the run.
 - **Chest quality** = map level + **bonus for speed** (the more time left on the timer, the better).
 - **Death or time failure:** the player retains experience and receives a **comforting reward**. Decision 2026-10-23: **fragments for each completed room**; if the player reaches the boss room — additionally **1 item of map level**. Essence is only partial for elite kills (`crafting.md`).

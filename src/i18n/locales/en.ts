@@ -594,6 +594,8 @@ export const en = {
   'run.summary': '{time}  ·  {kills}',
   'run.bonusXp': 'incl. map clear bonus +{xp} XP',
   'run.chest': 'Chest',
+  'run.salvaged': 'Salvaged',
+  'run.mailed': 'Sent to mail',
   'run.legendary': 'Legendary!',
   'run.consolation': 'Consolation',
   'run.fastClear': { one: 'Fast clear: +{count} item', other: 'Fast clear: +{count} items' },
