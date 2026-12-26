@@ -6,6 +6,7 @@ type GameEvent = 'loadingStart' | 'loadingStop' | 'gameplayStart' | 'gameplaySto
 interface PortalSDK {
   init(): Promise<void>;
   readonly environment: string;
+  readonly user?: { readonly systemInfo?: { readonly locale?: string } };
   readonly game: Record<GameEvent, () => void>;
 }
 
@@ -66,7 +67,15 @@ export class CrazyGamesPlatform implements Platform {
   gameplayStart(): void { this.send('gameplayStart'); }
   gameplayStop(): void { this.send('gameplayStop'); }
 
-  getLanguages(): readonly string[] { return navigator.languages; }
+  getLanguages(): readonly string[] {
+    try {
+      const locale = this.sdk?.user?.systemInfo?.locale;
+      return typeof locale === 'string' ? [locale] : [];
+    } catch {
+      return [];
+    }
+  }
+
   async getUser(): Promise<null> { return null; }
   isLoginAvailable(): boolean { return false; }
   async showLogin(): Promise<null> { return null; }

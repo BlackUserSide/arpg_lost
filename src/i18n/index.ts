@@ -1,7 +1,7 @@
 // Tiny localization layer: flat message tables per locale, `{param}` templates, plurals via Intl.PluralRules,
 // locale-aware numbers. English (locales/en.ts) is the typed source of truth and the per-key fallback.
 // No Phaser, DOM or storage here: render reads t(), the save adapter stores the manual choice, and whoever boots the
-// game (render/app.ts today, the CrazyGames SDK language later) feeds resolveLocale().
+// game (render/app.ts) feeds resolveLocale().
 
 import { de } from './locales/de';
 import { en } from './locales/en';
@@ -48,7 +48,7 @@ export function onLocaleChange(listener: (locale: Locale) => void): () => void {
 
 /**
  * The first supported language in the user's preference list (BCP 47 tags such as navigator.languages, or the
- * portal's language later); English when none matches. Only the primary subtag counts: "uk-UA" → uk, "de-AT" → de.
+ * portal's language); English when none matches. Only the primary subtag counts: "uk-UA" → uk, "de-AT" → de.
  */
 export function detectLocale(languages: readonly string[]): Locale {
   for (const tag of languages) {

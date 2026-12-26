@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resolveLocale } from '../i18n';
+import { loadSettings, saveSettings } from '../save/settingsStore';
+import { LocalPlatform } from './localPlatform';
 import { CrazyGamesPlatform } from './crazyGames';
 import { EventGuardPlatform } from './eventGuard';
 
-function portal(environment: string) {
+function portal(environment: string, locale?: string) {
   const events: string[] = [];
   const sdk = {
     environment,
+    user: { systemInfo: locale === undefined ? {} : { locale } },
     init: async () => { events.push('init'); },
     game: {
       loadingStart: () => events.push('load'),
@@ -18,11 +22,41 @@ function portal(environment: string) {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
 describe('CrazyGames Basic Launch', () => {
+  it.each([
+    ['de-AT', 'de'],
+    ['uk-UA', 'uk'],
+    ['fr-FR', 'en'],
+    [undefined, 'en'],
+  ])('uses portal locale %s independently of browser preferences', async (locale, expected) => {
+    vi.stubGlobal('navigator', { languages: ['pl-PL'] });
+    const { platform } = portal('crazygames', locale);
+    await platform.init();
+    expect(resolveLocale(null, platform.getLanguages())).toBe(expected);
+    expect(resolveLocale(null, new LocalPlatform().getLanguages())).toBe('pl');
+  });
+
+  it('prefers a saved manual choice after reload', async () => {
+    const { platform } = portal('crazygames', 'de-DE');
+    await platform.init();
+    saveSettings(platform.storage, { ...loadSettings(platform.storage), language: 'uk' });
+    const saved = loadSettings(platform.storage);
+    expect(resolveLocale(saved.language, platform.getLanguages())).toBe('uk');
+  });
+
+  it('uses English when the SDK cannot load', async () => {
+    vi.stubGlobal('navigator', { languages: ['pl'] });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const platform = new CrazyGamesPlatform(async () => { throw new Error('offline'); });
+    await platform.init();
+    expect(resolveLocale(null, platform.getLanguages())).toBe('en');
+  });
+
   it('keeps loading and gameplay distinct and sends each transition once', async () => {
     const { events, platform } = portal('crazygames');
     await platform.init();
