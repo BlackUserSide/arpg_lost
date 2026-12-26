@@ -21,8 +21,11 @@ export function combatAudio(sound: Pick<Soundscape, 'play'>, event: WorldEvent, 
           return sound.play('bow');
         case 'explosive_trap': return sound.play('craft', 0.78, 0.73);
         case 'roll': return sound.play('roll');
-        case 'wand_bolt': return sound.play('bolt', 0.85, 0.86);
-        case 'fireball': return sound.play(cold ? 'swing' : 'fire');
+        case 'wand_bolt': return sound.play('bolt', 0.55, 1.08);
+        case 'fireball':
+          // Keep the ice cue available for an immediate close-range impact.
+          if (cold) return sound.play('rift', 0.85, 1.65);
+          return sound.play('fire');
         case 'frost_nova': return sound.play('ice', 1.2, 0.82);
         case 'teleport': return sound.play('rift', 0.78, 0.86);
       }
