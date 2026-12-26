@@ -316,9 +316,6 @@ export class PassiveTreeScene extends Phaser.Scene {
     const metrics = uiMetrics(width, height);
     this.compact = metrics.compact;
     this.phone = metrics.phone;
-    for (const [id, text] of this.nodeLabels) {
-      if (TREE.nodes[id]?.type !== 'start') text.setFontSize(this.compact ? UI.size.small : 13);
-    }
     const headerH = this.phone ? metrics.headerH : this.compact ? 44 : 60;
     this.view = { x: 0, y: headerH, w: width, h: height - headerH };
     this.backdrop?.setSize(width, height);
@@ -684,7 +681,7 @@ export class PassiveTreeScene extends Phaser.Scene {
         .text(0, 0, passiveName(node), {
           fontFamily: start ? UI.headingFont : UI.bodyFont,
           fontStyle: 'bold',
-          fontSize: start ? '24px' : '13px',
+          fontSize: start ? '24px' : UI.size.small,
           color: UI.text,
           stroke: '#000',
           strokeThickness: start ? 4 : 3,
@@ -1109,23 +1106,23 @@ export class PassiveTreeScene extends Phaser.Scene {
     const hero = this.hero();
     let y = y0;
     const add = (text: string, size: number, color: string, bold = false, gap = 2): void => {
-      const t = label(this, x, y, text, this.compact ? Math.max(UI.size.small, size) : size, color, bold).setWordWrapWidth(width);
+      const t = label(this, x, y, text, size, color, bold).setWordWrapWidth(width);
       parent.add(t);
       y += t.height + gap;
     };
     const nameColor = node.type === 'keystone' || node.type === 'specKeystone' ? '#ffb070' : node.type === 'notable' || node.type === 'start' ? UI.goldBrightText : UI.text;
     add(passiveName(node), this.phone ? 16 : UI.size.heading - 2, nameColor, true, 2);
     if (node.type === 'start') {
-      add(nodeTypeLabel('start'), 12, UI.muted, false, 8);
+      add(nodeTypeLabel('start'), UI.size.small, UI.muted, false, 8);
       add(id === this.ownStart ? t('tree.ownStart') : t('tree.otherStart'), UI.size.small, UI.muted);
       return y;
     }
     const spec = node.specId ? TREE.specs[node.specId] : undefined;
     const cost = t(spec ? 'banner.specPoints' : 'banner.talentPoints', { count: node.cost });
-    add(t('tree.typeCost', { type: nodeTypeLabel(node.type), cost }), 12, UI.muted, false, spec ? 2 : 8);
-    if (spec) add(t('tree.branch', { name: specName(spec.id) }), 12, UI.muted, false, 8);
+    add(t('tree.typeCost', { type: nodeTypeLabel(node.type), cost }), UI.size.small, UI.muted, false, spec ? 2 : 8);
+    if (spec) add(t('tree.branch', { name: specName(spec.id) }), UI.size.small, UI.muted, false, 8);
     for (const line of describeNode(node, classes[hero.classId]?.resource.id)) add(line, UI.size.small, '#8fb3ff', false, 3);
-    if (hasPendingMechanics(node)) add(pendingEffect(), 12, '#c9a46a', true, 3);
+    if (hasPendingMechanics(node)) add(pendingEffect(), UI.size.small, '#c9a46a', true, 3);
     y += 6;
 
     const state = this.states.get(id);
@@ -1133,11 +1130,11 @@ export class PassiveTreeScene extends Phaser.Scene {
     if (state === 'allocated') {
       add(t('tree.allocated'), UI.size.small, UI.goldBrightText, true);
       const blocked = canDeallocate(TREE, hero, id);
-      if (blocked) add(respecError(blocked), 12, UI.muted);
+      if (blocked) add(respecError(blocked), UI.size.small, UI.muted);
       else if (withHints) {
         // The panel shows the price on its button instead.
         const { cost: refund } = dryRun(hero, (h, w) => refundNode(TREE, h, id, w));
-        add(t(withHints && !this.touchUi ? 'tree.refundPriceRmb' : 'tree.refundPrice', { price: costLabel(refund) }), 12, UI.muted);
+        add(t(withHints && !this.touchUi ? 'tree.refundPriceRmb' : 'tree.refundPrice', { price: costLabel(refund) }), UI.size.small, UI.muted);
       }
     } else if (state === 'allocatable') {
       add(withHints && !this.touchUi ? t('tree.canTakeLmb') : t('tree.canTake'), UI.size.small, '#9fd67a', true);
@@ -1148,7 +1145,7 @@ export class PassiveTreeScene extends Phaser.Scene {
     if (path && path.nodes.length > 1) {
       const enough = path.cost <= (spec ? this.points.specPoints : this.points.points);
       add(t('tree.path', { nodes: nodesWord(path.nodes.length), points: pointsWord(path.cost) }), UI.size.small, enough ? UI.goldBrightText : UI.muted, true);
-      if (withHints && !this.touchUi) add(t('tree.showPath'), 12, UI.muted);
+      if (withHints && !this.touchUi) add(t('tree.showPath'), UI.size.small, UI.muted);
     }
     return y;
   }
