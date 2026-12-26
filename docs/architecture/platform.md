@@ -17,6 +17,7 @@
 - Do not add third-party analytics or trackers.
 - Use platform accounts only. Never force login or automatically open authentication dialogs.
 - Keep the game playable without the SDK.
+- A saved language takes precedence. Otherwise use SDK v3 `user.systemInfo.locale` on CrazyGames, falling back to English for missing or unsupported locales. Standalone builds use browser preferences.
 
 ## Saves
 
