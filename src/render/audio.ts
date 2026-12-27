@@ -25,7 +25,18 @@ const effects = {
 export type Effect = keyof typeof effects;
 export type Music = 'menu' | 'battle' | 'boss';
 export type Ambience = 'crypt' | 'temple';
-type Track = Music | Ambience;
+const scores = {
+  temple: { battle: ['battle', 'limestone', 'sun-court'], boss: ['fallen-king', 'gold-altar'] },
+  crypt: { battle: ['corridors', 'ossuary', 'vault'], boss: ['boss', 'collector'] },
+} as const;
+type Score = typeof scores[Ambience]['battle' | 'boss'][number] | 'menu';
+type Track = Score | Ambience;
+
+export function chooseTrack<T extends string>(pool: readonly [T, ...T[]], last?: T): T {
+  const choices = pool.filter(id => id !== last);
+  return choices.length ? choices[Math.floor(Math.random() * choices.length)]! : pool[0];
+}
+
 const alternates = { hit: 'crack', growl: 'rasp', swing: 'slash' } as const;
 type Clip = Effect | Track | typeof alternates[keyof typeof alternates];
 type Bus = 'music' | 'ambience';
@@ -39,7 +50,11 @@ export class Soundscape {
   private previous = new Map<Effect, Clip>();
   private voices = new Set<AudioBufferSourceNode>();
   private tracks: Partial<Record<Bus, Voice>> = {};
-  private wanted: { music: Music; ambience?: Ambience } = { music: 'menu' };
+  private wanted: { music: Score; ambience?: Ambience } = { music: 'menu' };
+  private recent = new Map<string, Score>();
+  private intensity = 1;
+  private bass: BiquadFilterNode | undefined;
+  private cryptPan: StereoPannerNode | undefined;
   private quiet = false;
   private levels: Levels;
   private disposed = false;
@@ -127,9 +142,33 @@ export class Soundscape {
   }
 
   scene(music: Music, ambience?: Ambience): void {
-    this.wanted = ambience ? { music, ambience } : { music };
+    if (music !== 'menu' && ambience) {
+      const key = ambience + music;
+      const track = chooseTrack<Score>(scores[ambience][music], this.recent.get(key));
+      this.recent.set(key, track);
+      this.wanted = { music: track, ambience };
+    } else this.wanted = { music };
     this.quiet = false;
     this.applyLevels(this.levels);
+    if (music === 'battle') this.roomMix('explore', 0);
+    else this.setIntensity(1);
+  }
+
+  roomMix(state: 'explore' | 'fight' | 'altar', progress: number): void {
+    if (this.wanted.ambience === 'crypt') {
+      this.setIntensity(state === 'altar' ? 1 : state === 'fight' ? 0.55 + 0.4 * progress : 0.08);
+      if (this.ctx && this.cryptPan) {
+        this.cryptPan.pan.setTargetAtTime(Math.random() - 0.5, this.ctx.currentTime, 1.2);
+      }
+    } else this.setIntensity(state === 'fight' ? 1 : 0.55);
+  }
+
+  private setIntensity(value: number): void {
+    this.intensity = value;
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.tracks.music?.gain.gain.setTargetAtTime(value, now, 0.55);
+    this.bass?.gain.setTargetAtTime((value - 1) * 16, now, 0.45);
   }
 
   duck(quiet: boolean): void {
@@ -146,6 +185,10 @@ export class Soundscape {
     if (old) {
       old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.14);
       old.source.stop(ctx.currentTime + 0.8);
+      if (bus === 'music') {
+        this.bass = undefined;
+        if (old.id !== 'menu') this.buffers.delete(old.id);
+      } else this.cryptPan = undefined;
       delete this.tracks[bus];
     }
     if (!id || !this.levels.master || !this.levels[bus]) return;
@@ -153,7 +196,7 @@ export class Soundscape {
       if (!buffer || this.disposed || this.wanted[bus] !== id || this.tracks[bus]) return;
       const gain = ctx.createGain();
       gain.gain.value = 0;
-      gain.gain.setTargetAtTime(1, ctx.currentTime, 0.25);
+      gain.gain.setTargetAtTime(bus === 'music' ? this.intensity : 1, ctx.currentTime, 0.25);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
@@ -162,7 +205,18 @@ export class Soundscape {
         source.loopStart = 0.0243;
         source.loopEnd = 35.28345;
       }
-      source.connect(gain).connect(this.buses![bus]);
+      if (bus === 'music' && id !== 'menu') {
+        const bass = this.bass = ctx.createBiquadFilter();
+        bass.type = 'lowshelf';
+        bass.frequency.value = 180;
+        bass.gain.value = (this.intensity - 1) * 16;
+        source.connect(bass).connect(gain);
+      } else if (id === 'crypt') {
+        this.cryptPan = ctx.createStereoPanner();
+        this.cryptPan.pan.value = Math.random() - 0.5;
+        source.connect(this.cryptPan).connect(gain);
+      } else source.connect(gain);
+      gain.connect(this.buses![bus]);
       source.start();
       this.tracks[bus] = { source, gain, id };
     });

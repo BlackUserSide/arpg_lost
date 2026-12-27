@@ -1,12 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { classes } from '../data/classes';
 import { PLAYER_ID } from '../core/world/world';
-import { readLevels, Soundscape } from './audio';
+import { chooseTrack, readLevels, Soundscape } from './audio';
 import { combatAudio } from './combatAudio';
 
 const pos = { x: 0, y: 0 };
 
 describe('sound settings', () => {
+  it('excludes the previous track whenever another track exists', () => {
+    expect(chooseTrack(['a'], 'a')).toBe('a');
+    expect(chooseTrack(['a', 'b'], 'b')).toBe('a');
+    expect(chooseTrack(['a', 'b', 'c'], 'a')).not.toBe('a');
+  });
+
   it('keeps mute, bounds corrupt levels and defaults missing channels', () => {
     expect(readLevels({ audio: { master: 0, effects: 122, ambience: -8, music: NaN } }))
       .toEqual({ master: 0, effects: 100, ambience: 0, music: 35 });

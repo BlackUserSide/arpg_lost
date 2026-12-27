@@ -1548,13 +1548,16 @@ export class RunScene extends Phaser.Scene {
         if (event.kind === 'boss') this.announce(t('run.bossRoom'), t('run.bossRoomLine'));
         break;
       case 'waveStart':
+        getApp(this).audio.roomMix('fight', event.room / Math.max(1, this.run.rooms.length - 1));
         break;
       case 'roomCleared':
+        getApp(this).audio.roomMix('explore', 0);
         if (this.lesson) this.teach('door');
         this.room.openDoor();
         this.announce(t('run.roomCleared'), t('run.roomClearedLine'));
         break;
       case 'altarActivated':
+        getApp(this).audio.roomMix('altar', 1);
         this.cameras.main.shake(event.delay * 1000, 0.002);
         this.announce(t('run.summoning'));
         break;
