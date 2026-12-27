@@ -67,7 +67,7 @@ describe('map data', () => {
     expect(at(10)).toEqual([...at(5), 'boneThrower']);
     expect(at(15)).toEqual([...at(10), 'gravedigger']);
     expect(at(20)).toEqual([...at(15), 'cultist']);
-    expect(at(mapsData.rules.maxLinearMap)).toEqual(at(20));
+    expect(at(mapsData.rules.maxLinearMap)).toEqual([...at(20), 'executioner']);
     for (const e of mapsData.rules.waves.mobPool) {
       const def = content.mobs[e.mobId]!;
       expect(def.boss, e.mobId).toBeFalsy();
@@ -79,6 +79,7 @@ describe('map data', () => {
     { id: 'boneBerserker', allowed: [25, 26, 29, 37, 39] },
     { id: 'darkPriest', allowed: [30, 32, 33, 38] },
     { id: 'naga', allowed: [35, 36, 37] },
+    { id: 'executioner', allowed: [40] },
   ])('restricts $id to its approved maps and guarantees its debut', ({ id, allowed }) => {
     const pool = mapsData.rules.waves.mobPool;
     expect(new Set(pool.map(e => e.mobId)).size).toBe(pool.length);

@@ -2112,7 +2112,7 @@ export class RunScene extends Phaser.Scene {
           actor.pose.progress = progress;
         } else actor.pose = { anim, progress };
       } else if (cast) {
-        const anim = CAST_ANIMS[cast.kind] ?? 'idle';
+        const anim = mob.defId === 'executioner' ? 'attack' : CAST_ANIMS[cast.kind] ?? 'idle';
         const progress = 1 - cast.remaining / Math.max(1e-6, cast.total);
         if (actor.pose) {
           actor.pose.anim = anim;
@@ -2448,6 +2448,10 @@ export class RunScene extends Phaser.Scene {
       }
       // Ability telegraphs, the immune roar and the later-phase mark (mobs with abilities).
       const bodyHeight = BODY_PX * actor.scale;
+      if (mob.defId === 'executioner') {
+        const cast = mob.casting;
+        this.bossFx.drawExecutioner(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, cast ? 1 - cast.remaining / cast.total : 0);
+      }
       if (mob.defId === 'darkPriest') {
         this.bossFx.drawPriest(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, !!mob.casting);
       }

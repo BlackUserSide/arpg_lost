@@ -737,6 +737,7 @@ export const uk: LocaleTable = {
   'mob.boneThrower.name': 'Кістяний метальник',
   'mob.gravedigger.name': 'Могильник',
   'mob.naga.name': 'Нага',
+  'mob.executioner.name': 'Кат',
   'mob.cultist.name': 'Культист-заклинач',
 
   // ---- Content: elite modifiers (name over an elite's life bar) ----

@@ -29,6 +29,23 @@ function timeline<T extends WorldEvent['type']>(world: WorldState, content: Cont
 }
 
 describe('map mobs (game data)', () => {
+  it.each([false, true])('warns before the Executioner strikes (walk away: %s)', walk => {
+    const world = place();
+    const mob = spawnMob(world, gameContent, { defId: 'executioner' }, vec(700, 720), []);
+    const life = world.player.life;
+    const warning = step(world, idle, gameContent, DT).find(e => e.type === 'mobCast');
+    expect(warning).toMatchObject({ id: mob.id, kind: 'nova' });
+    const input = walk ? { ...idle, move: vec(0, 1) } : idle;
+    const ticks = Math.round(warning!.duration / DT);
+    for (let i = 1; i < ticks; i++) {
+      expect(step(world, input, gameContent, DT).some(e => e.type === 'mobAbility')).toBe(false);
+    }
+    expect(world.player.life).toBe(life);
+    const strike = step(world, input, gameContent, DT).find(e => e.type === 'mobAbility');
+    expect(strike).toMatchObject({ id: mob.id, radius: warning!.radius, hit: !walk });
+    expect(mob.pos).toEqual(vec(700, 720));
+  });
+
   it('heals only living wounded allies in range at resolution, with a five second cooldown', () => {
     const world = place();
     const spawn = (defId: string, x: number) => spawnMob(world, gameContent, { defId }, vec(x, 400), []);

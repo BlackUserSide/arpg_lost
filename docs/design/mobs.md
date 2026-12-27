@@ -31,12 +31,13 @@ Few archetypes that force movement: some push crowds, others chase, others force
 | 25 | **Bone Berserker** | locks a straight charge lane at the start of its wind-up. Sidestep the marked path. |
 | 30 | **Dark Priest** | Follow the violet beams and interrupt the priest before it heals nearby allies. |
 | 35 | **Naga** | Leave the marked circle before the venom starts to pulse. |
+| 40 | **Executioner** | Step outside the circle while the axe is raised. |
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
 ### ZBT-1 campaign additions (2026-12-27)
 
-The designer approved four enemies for campaign waves. Bone Berserker, Dark Priest and Naga are playable. The Executioner is planned for map 40. Each enemy appears only on maps tied to its story.
+All four enemies approved for campaign waves are playable. Each enemy appears only on maps tied to its story.
 
 | Debut | Enemy | Role |
 | --- | --- | --- |
@@ -76,7 +77,13 @@ Venom Spit starts ready. After a 0.4 s wind-up, the Naga marks the target's posi
 
 ### Executioner
 
-**Executioner · 40.** The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
+The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
+
+The Executioner appears only on map 40, starting in the first wave. Look for a red hood and a broad axe. He approaches slowly and stops to raise the axe. The ground warning stays centred on him. Walk beyond its edge before the axe falls.
+
+He shares the Shieldbearer's stats and basic attack. His slam starts ready, triggers within 90 units and hits a radius of 150 after 1 second for 12–18 base physical damage. The 8-second cooldown starts when he raises the axe. Leave space behind the hero to clear the circle.
+
+[Class comparison and run duration](../balance/executioner.md)
 
 ### Marksman
 - Maintains distance from the player.

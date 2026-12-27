@@ -107,6 +107,7 @@ it.runIf(scenario === 'rareMove').each([
   { name: 'Bone Berserker', mob: 'boneBerserker', levels: [25, 26, 29, 37, 39] },
   { name: 'Dark Priest', mob: 'darkPriest', levels: [30, 32, 33, 38] },
   { name: 'Naga', mob: 'naga', levels: [35, 36, 37] },
+  { name: 'Executioner', mob: 'executioner', levels: [40] },
 ])('compares $name maps against the original pool', ({ mob, levels }) => {
   const waves = layout.rules.waves;
   const control = { ...layout, rules: { ...layout.rules, waves: {
