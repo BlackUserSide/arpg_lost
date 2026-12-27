@@ -15,7 +15,7 @@ Interface in the spirit of dark fantasy, readable on mobile and not overwhelming
 - Hero creation — three class cards, a name field, and actions to the right. Under the armor, we display the skills of the selected class with combat icons. On PC, keys 1–3 are active; on touch screens, the active class is marked with a checkmark. An error replaces the field label, preserving its position.
 - Inventory — on PC, eight slots around the hero, a 6×5 storage in the center, and description on the right. On narrow phones, the item card opens over the inventory. A rhombus in the corner indicates rarity.
 - End-of-run treasury — the summary and currency sit beside equipment cards. The highest rarity is at the top and reveals last on the first page. Each card names its rarity, level and destination (stash, mail or salvage). Select a card to inspect its stats. Short screens page through rewards and details while keeping both run actions available. Resizing skips the reveal.
-- The crafting tab is temporarily hidden (SHOW_CRAFT_TAB in InventoryScene.ts). Disassembly, fragments, essences, and crafting rules are preserved.
+- The hub inventory shows Items and Craft. In Craft, tapping equipment or a stash item selects it without changing equipment.
 - Support stones — bronze frames of skills, highlighting compatible sockets and a card for the selected stone. On a narrow screen, the card opens over the collection.
 - Talents — a wheel with a sun in the center, golden paths of learned talents and rhombuses of available keystones. Icons indicate the type of bonus; six central talents have their own symbols. In the overview, tapping a keystone expands the branch, and specializations hide when the scale is reduced.
 
