@@ -9,7 +9,7 @@ Give players a reason to change how they move and fight when the campaign return
 
 ## Rules
 
-**Before ZBT-1**, add [new enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72) to campaign waves. Changing the mix of existing enemies alone does not meet this requirement. The approved stories and map lists are tracked in #81–84.
+**Before ZBT-1**, add [new enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72) to campaign waves. Changing the mix of existing enemies alone does not meet this requirement. The designer confirmed [four roles and their debut maps](mobs.md#zbt-1-campaign-additions-2026-12-27). Repeat encounters depend on the story of each enemy.
 
 The designer confirmed the following additional minimum for Basic Launch. All three rows are required.
 

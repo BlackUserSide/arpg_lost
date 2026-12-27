@@ -35,6 +35,17 @@ Few archetypes that force movement: some push crowds, others chase, others force
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
+### ZBT-1 campaign additions (2026-12-27)
+
+All four enemies approved for campaign waves are playable. Each enemy appears only on maps tied to its story.
+
+| Debut | Enemy | Role |
+| --- | --- | --- |
+| 25 | [Bone Berserker](https://github.com/BlackUserSide/arpg_lost/issues/81) | Telegraph a straight charge, lock its direction and let the hero sidestep it. |
+| 30 | [Dark Priest](https://github.com/BlackUserSide/arpg_lost/issues/82) | Periodically heal nearby wounded allies. |
+| 35 | [Naga](https://github.com/BlackUserSide/arpg_lost/issues/83) | Spit poison that leaves a visible damaging area for a limited time. |
+| 40 | [Executioner](https://github.com/BlackUserSide/arpg_lost/issues/84) | Move slowly and wind up a powerful area strike with a visible ground warning and time to escape. |
+
 ### Bone Berserker
 
 The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
@@ -113,5 +124,6 @@ He shares the Shieldbearer's stats and basic attack. His slam starts ready, trig
   - Grave circles appear where the hero was at the end of the swing.
 
 ## Open Questions
+- [x] Stories and eligible maps confirmed for all four ZBT-1 wave enemies (2026-12-27).
 - [x] Boss specific attacks and its appearance / theme.
 - [x] How the boss grows stronger with map level — only numbers (2026-10-24).
