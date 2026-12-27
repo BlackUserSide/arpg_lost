@@ -319,6 +319,9 @@ function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, 
           radius: a.radius,
           remaining: a.delay,
           total: a.delay,
+          ...(a.pulses && { pulses: {
+            origin: vec(mob.pos.x, mob.pos.y), interval: a.pulses.interval, left: a.pulses.count, landed: false,
+          } }),
           ...(mob.damageScale !== undefined ? { damageScale: mob.damageScale } : {}),
           ...(mob.eliteModifier !== undefined ? { eliteModifier: mob.eliteModifier } : {}),
         };
@@ -342,20 +345,27 @@ function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, 
 }
 
 /**
- * Hostile zone timers: a zone erupts when its delay has run out (a zone placed this step already counts this step's
- * dt), hitting the hero if inside (radius + hero radius), then disappears ('hostileZoneErupt'). Runs on world time:
+ * Hostile zones count the placement step. Pools wait a full interval after landing before the first hit.
+ * Single eruptions and final pulses remove their zone. Runs on world time:
  * neither the caster's slows nor its death or stun change it.
  */
 export function updateHostileZones(ctx: Ctx, dt: number): void {
   const { world, content, events } = ctx;
   if (world.hostileZones.length === 0) return;
-  const erupted: number[] = [];
+  const expired: number[] = [];
   for (const zone of world.hostileZones) {
     // Time stop (cheatDeath): the zones wait; a stop started by an earlier zone this step holds the rest at once.
     if (timeStopped(world)) break;
     zone.remaining = snap(zone.remaining - dt);
     if (zone.remaining > 0) continue;
-    erupted.push(zone.id);
+    const pulses = zone.pulses;
+    if (pulses && !pulses.landed) {
+      pulses.landed = true;
+      zone.remaining = pulses.interval;
+      continue;
+    }
+    if (pulses && --pulses.left > 0) zone.remaining = pulses.interval;
+    else expired.push(zone.id);
     const player = world.player;
     const inside = !player.dead && distance(player.pos, zone.pos) <= zone.radius + player.radius;
     let hit = false;
@@ -381,5 +391,5 @@ export function updateHostileZones(ctx: Ctx, dt: number): void {
       ...(zone.eliteModifier !== undefined ? { eliteModifier: zone.eliteModifier } : {}),
     });
   }
-  world.hostileZones = world.hostileZones.filter((z) => !erupted.includes(z.id));
+  if (expired.length) world.hostileZones = world.hostileZones.filter((z) => !expired.includes(z.id));
 }

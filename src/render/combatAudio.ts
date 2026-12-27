@@ -63,7 +63,9 @@ export function combatAudio(sound: Pick<Soundscape, 'play'>, event: WorldEvent, 
       break;
     case 'mobPhase': if (event.transition !== undefined) sound.play('roar', 1, 0.89, true); break;
     case 'mobCastInterrupted': return sound.play('steel', 0.7, 1.28);
-    case 'hostileZoneErupt': return sound.play('blast', 0.82, 0.82);
+    case 'hostileZoneErupt':
+      if (event.abilityId === 'venomSpit') return sound.play('rift', 0.38, 1.25);
+      return sound.play('blast', 0.82, 0.82);
     case 'potionDrink': return sound.play('potion', 1, 1, true);
     case 'levelUp': return sound.play('reward', 1, 0.94, true);
     case 'supportDrop': return sound.play('coin');

@@ -37,6 +37,7 @@ interface ZonePalette {
   readonly rim: number;
 }
 const GRAVE_ZONE: ZonePalette = { base: 0x12040c, fill: 0x8a2ac0, late: 0xe070ff, rim: GRAVE_RIM };
+const VENOM: ZonePalette = { base: 0x092920, fill: 0x65bf20, late: 0xe5ff83, rim: 0xb4fa48 };
 const FIERY_ZONE: ZonePalette = { base: 0x1a0600, fill: 0xd04a10, late: 0xffb040, rim: 0xff7a1a };
 
 const NOVA_TTL = 0.55;
@@ -210,7 +211,8 @@ export class BossFx {
     const pulse = 0.5 + 0.5 * Math.sin(time * 14);
     // Gathering power at the staff / hands: every wind-up shows it, so any cast reads as "something is coming".
     const hy = y - bodyHeight * 0.78;
-    const glow = cast.kind === 'charge' ? CHARGE_EDGE : cast.kind === 'summon' ? NECRO_GREEN : cast.kind === 'projectileFan' ? BONE : VIOLET;
+    const venom = ability?.kind === 'groundZones' && ability.pulses;
+    const glow = venom ? VENOM.rim : cast.kind === 'charge' ? CHARGE_EDGE : cast.kind === 'summon' ? NECRO_GREEN : cast.kind === 'projectileFan' ? BONE : VIOLET;
     top.fillStyle(glow, 0.12 + 0.18 * p).fillCircle(x, hy, 10 + 14 * p);
     top.fillStyle(0xffffff, 0.25 + 0.35 * p * pulse).fillCircle(x, hy, 3 + 3 * p);
     g.fillStyle(VIOLET_DARK, 0.25 + 0.2 * p).fillEllipse(x, y, bodyRadius * 3.4, bodyRadius * 1.7);
@@ -245,7 +247,7 @@ export class BossFx {
         break;
       case 'groundZones':
         // Zones are placed under the target when the wind-up ends: a dark swirl round the caster is enough.
-        g.lineStyle(2, GRAVE_RIM, 0.25 + 0.4 * p).strokeEllipse(x, y, bodyRadius * 4.4 * (1.2 - 0.2 * p), bodyRadius * 2.2 * (1.2 - 0.2 * p));
+        g.lineStyle(2, venom ? VENOM.rim : GRAVE_RIM, 0.25 + 0.4 * p).strokeEllipse(x, y, bodyRadius * 4.4 * (1.2 - 0.2 * p), bodyRadius * 2.2 * (1.2 - 0.2 * p));
         if (Math.random() < 20 * dt) this.wisps.emitParticleAt(x + (Math.random() - 0.5) * bodyRadius * 2, y - Math.random() * bodyHeight * 0.6, 1);
         break;
     }
@@ -340,6 +342,37 @@ export class BossFx {
       g.lineBetween(x, y, x + Math.cos(a) * r * d, y + Math.sin(a) * r * d * 0.5);
     }
     g.lineStyle(flicker ? 4 : 2.5, flicker ? 0xffffff : pal.rim, (0.6 + 0.4 * p) * appear).strokeEllipse(x, y, r * 2, r);
+  }
+
+  /** Hollow landing marker during flight, then a bubbling pool with a ripple ahead of each hit. */
+  drawVenom(g: Phaser.GameObjects.Graphics, top: Phaser.GameObjects.Graphics, zone: HostileZone, x: number, y: number, time: number, fiery: boolean): void {
+    const pool = zone.pulses!;
+    const pal = fiery ? FIERY_ZONE : VENOM;
+    const r = zone.radius;
+    const p = 1 - zone.remaining / (pool.landed ? pool.interval : zone.total);
+    g.fillStyle(pal.base, pool.landed ? 0.85 : 0.35).fillEllipse(x, y, r * 2, r);
+    // Keep the danger boundary readable even behind a pillar or a pack.
+    top.lineStyle(2.5, pal.rim, 0.85).strokeEllipse(x, y, r * 2, r);
+    if (!pool.landed) {
+      const dx = (pool.origin.x - pool.origin.y) * ISO_K - x;
+      const dy = (pool.origin.x + pool.origin.y) * ISO_K / 2 - y - 48;
+      for (let i = 5; i >= 0; i--) {
+        const t = Math.max(0, p - i * 0.025);
+        const sx = x + dx * (1 - t);
+        const sy = y + dy * (1 - t) - 240 * t * (1 - t);
+        top.fillStyle(pal.fill, 1 - i * 0.15).fillCircle(sx, sy, 9 - i * 1.4);
+        if (!i) top.fillStyle(pal.late).fillCircle(sx - 2, sy - 2, 4);
+      }
+      return;
+    }
+    g.fillStyle(pal.fill, 0.5 + 0.25 * p).fillEllipse(x, y, r * 1.94, r * 0.97);
+    g.lineStyle(2, pal.late, p).strokeEllipse(x, y, r * 2 * p, r * p);
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.4 + zone.id;
+      const d = r * (0.3 + 0.55 * hash01(i + zone.id));
+      const t = (time * 1.5 + hash01(i)) % 1;
+      g.lineStyle(1.5, pal.late, 1 - t).strokeCircle(x + d * Math.cos(a), y + d * Math.sin(a) / 2 - t * 5, 1 + 5 * t);
+    }
   }
 
   /** Immune roar (phase change pause) round a boss at screen (x, y): a pulsing violet shell and rising dark smoke. */

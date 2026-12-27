@@ -78,6 +78,7 @@ describe('map data', () => {
   it.each([
     { id: 'boneBerserker', allowed: [25, 26, 29, 37, 39] },
     { id: 'darkPriest', allowed: [30, 32, 33, 38] },
+    { id: 'naga', allowed: [35, 36, 37] },
   ])('restricts $id to its approved maps and guarantees its debut', ({ id, allowed }) => {
     const pool = mapsData.rules.waves.mobPool;
     expect(new Set(pool.map(e => e.mobId)).size).toBe(pool.length);

@@ -153,6 +153,47 @@ describe('map mobs (game data)', () => {
     expect(erupted).toEqual([{ step: 203, hit: true }]);
   });
 
+  it('lands venom without damage, checks occupants each second and expires after three hits', () => {
+    const world = place();
+    const naga = spawnMob(world, gameContent, { defId: 'naga' }, vec(700, 400), []);
+    expect(timeline(world, gameContent, 25, 'hostileZoneSpawn')).toMatchObject([
+      { step: 25, event: { abilityId: 'venomSpit', delay: 1, pos: vec(700, 800), radius: 55 } },
+    ]);
+    naga.life = 0;
+    expect(timeline(world, gameContent, 59, 'hit')).toEqual([]);
+    expect(world.mobs).toHaveLength(0);
+    const zone = world.hostileZones[0]!;
+    expect(zone.pulses).toMatchObject({ landed: true, left: 3 });
+    const pulse = () => timeline(world, gameContent, 60, 'hostileZoneErupt');
+    expect(pulse()).toMatchObject([{ step: 60, event: { zoneId: zone.id, hit: true } }]);
+    world.player.pos = vec(800, 800);
+    expect(pulse()).toMatchObject([{ step: 60, event: { zoneId: zone.id, hit: false } }]);
+    world.player.pos = vec(700, 800);
+    expect(pulse()).toMatchObject([{ step: 60, event: { zoneId: zone.id, hit: true } }]);
+    expect(world.hostileZones).toEqual([]);
+  });
+
+  it('keeps the fiery elite modifier and damage scale on the pool after launch', () => {
+    const world = place();
+    spawnMob(world, gameContent, { defId: 'naga', rank: 'elite', eliteModifier: 'fiery', damageScale: 2 }, vec(700, 400), []);
+    timeline(world, gameContent, 84, 'hostileZoneSpawn');
+    expect(world.hostileZones).toMatchObject([{ eliteModifier: 'fiery', damageScale: 2, pulses: { landed: true } }]);
+  });
+
+  it('rolls independent overlapping venom hits in placement order with a fixed seed', () => {
+    const world = place();
+    for (const x of [600, 800]) spawnMob(world, gameContent, { defId: 'naga' }, vec(x, 400), []);
+    timeline(world, gameContent, 25, 'hostileZoneSpawn');
+    expect(new Set(world.hostileZones.map(z => z.id)).size).toBe(2);
+    for (const mob of world.mobs) mob.stun = 10;
+    const hits = timeline(world, gameContent, 240, 'hit');
+    expect(hits.map(h => [h.step, h.event.amount])).toEqual([
+      [119, 6.554354776813955], [119, 5.7955357820462465],
+      [179, 6.677780258705781], [179, 5.883013269630586],
+      [239, 5.24484334552321], [239, 5.050691337333423],
+    ]);
+  });
+
   it('the cultist raises 2 zombies every 6 s, at most 4 of its own alive', () => {
     const world = place();
     const cultist = spawnMob(world, gameContent, { defId: 'cultist' }, vec(700, 300), []);

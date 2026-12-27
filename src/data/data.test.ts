@@ -339,8 +339,14 @@ describe('mob abilities (the boss and the map casters)', () => {
         } else {
           // Every damaging ability is telegraphed.
           for (const range of Object.values(a.damage)) expect(range.min, label).toBeLessThanOrEqual(range.max);
-          if (a.kind === 'groundZones') expect(a.delay, label).toBeGreaterThan(0);
-          else expect(a.windUp, label).toBeGreaterThan(0);
+          if (a.kind === 'groundZones') {
+            expect(a.delay, label).toBeGreaterThan(0);
+            if (a.pulses) {
+              expect(Number.isInteger(a.pulses.count), label).toBe(true);
+              expect(a.pulses.count, label).toBeGreaterThan(0);
+              expect(a.pulses.interval, label).toBeGreaterThan(0);
+            }
+          } else expect(a.windUp, label).toBeGreaterThan(0);
         }
       }
     }

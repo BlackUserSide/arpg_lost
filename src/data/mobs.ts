@@ -165,6 +165,41 @@ export const mobs: Record<string, MobDef> = {
       ],
     },
   },
+  // Map 35 — Naga shares the gravedigger's basic attack and movement.
+  naga: {
+    id: 'naga',
+    radius: 14,
+    life: 18,
+    xp: 4,
+    armour: 0,
+    resistances: { fire: 0, cold: 0, lightning: 0 },
+    moveSpeed: 85,
+    preferredRange: 300,
+    attack: {
+      damage: { physical: { min: 3, max: 5 } },
+      range: 420,
+      interval: 2.6,
+      critChance: 0,
+      projectile: { speed: 240, radius: 6 },
+    },
+    abilities: {
+      recovery: 1,
+      phases: [],
+      list: [{
+        id: 'venomSpit',
+        kind: 'groundZones',
+        windUp: 0.4,
+        cooldown: 5,
+        range: 520,
+        count: 1,
+        radius: 55,
+        delay: 1,
+        scatter: 0,
+        pulses: { count: 3, interval: 1 },
+        damage: { physical: { min: 6, max: 9 } },
+      }],
+    },
+  },
   // Map 30 — Dark Priest shares the cultist basic attack and movement.
   darkPriest: {
     id: 'darkPriest',
