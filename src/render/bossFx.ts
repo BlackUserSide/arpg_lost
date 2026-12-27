@@ -170,6 +170,23 @@ export class BossFx {
     for (const b of this.bursts) b.active = false;
   }
 
+  /** A pointed hood and a broad axe that rises, then drops at impact. */
+  drawExecutioner(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, progress: number): void {
+    const brow = y - h * 0.8;
+    const dark = 0x29151b;
+    top.fillStyle(STANDARD_RED).fillTriangle(x - h * 0.24, brow + h * 0.17, x + h * 0.24, brow + h * 0.17, x - h * 0.05, y - h * 1.23);
+    top.fillStyle(dark).fillTriangle(x - h * 0.15, brow, x + h * 0.15, brow, x, brow + h * 0.23);
+    top.lineStyle(2, CHARGE_EDGE).lineBetween(x - h * 0.08, brow + 3, x + h * 0.08, brow + 3);
+
+    const lift = Math.min(progress * 2, 1, (1 - progress) * 6);
+    const ax = x + h * (0.34 - lift * 0.15);
+    const ay = y - h * (0.92 + lift * 0.5);
+    top.lineStyle(5, dark).lineBetween(x - h * 0.12, y - h * 0.2, ax, ay);
+    top.lineStyle(2, BONE).lineBetween(x - h * 0.12, y - h * 0.2, ax, ay);
+    top.fillStyle(dark).fillTriangle(ax - h * 0.1, ay, ax + h * 0.34, ay - h * 0.05, ax + h * 0.16, ay + h * 0.32);
+    top.lineStyle(3, progress ? CHARGE_EDGE : BONE).lineBetween(ax + h * 0.34, ay - h * 0.05, ax + h * 0.16, ay + h * 0.32);
+  }
+
   /** High mitre and a violet crozier distinguish the priest from the cultist. */
   drawPriest(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, casting: boolean): void {
     const brow = y - h * 0.83;

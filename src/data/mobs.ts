@@ -165,6 +165,30 @@ export const mobs: Record<string, MobDef> = {
       ],
     },
   },
+  // Map 40 — Shieldbearer stats with a close-range physical slam.
+  executioner: {
+    id: 'executioner',
+    radius: 17,
+    life: 22,
+    xp: 5,
+    armour: 45,
+    resistances: { fire: 0, cold: 0, lightning: 0 },
+    moveSpeed: 60,
+    attack: { damage: { physical: { min: 6, max: 10 } }, range: 14, interval: 1.6, critChance: 0 },
+    abilities: {
+      recovery: 0,
+      phases: [],
+      list: [{
+        id: 'executionerSlam',
+        kind: 'nova',
+        windUp: 1,
+        cooldown: 8,
+        range: 90,
+        radius: 150,
+        damage: { physical: { min: 12, max: 18 } },
+      }],
+    },
+  },
   // Map 35 — Naga shares the gravedigger's basic attack and movement.
   naga: {
     id: 'naga',

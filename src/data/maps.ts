@@ -106,6 +106,7 @@ export const mapsData: MapsData = {
         { mobId: 'boneBerserker', weight: 1, minMapLevel: 25, mapLevels: [25, 26, 29, 37, 39], guaranteeDebut: true },
         { mobId: 'darkPriest', weight: 1, minMapLevel: 30, mapLevels: [30, 32, 33, 38], guaranteeDebut: true },
         { mobId: 'naga', weight: 1, minMapLevel: 35, mapLevels: [35, 36, 37], guaranteeDebut: true },
+        { mobId: 'executioner', weight: 1, minMapLevel: 40, mapLevels: [40], guaranteeDebut: true },
       ],
     },
     elites: {

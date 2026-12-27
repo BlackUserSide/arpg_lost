@@ -56,6 +56,7 @@ export const CLASS_LOOKS: readonly ClassLook[] = [
 export const MOB_SPRITES: Readonly<Record<string, string>> = {
   zombie: 'skeleton_warrior',
   boneBerserker: 'skeleton_warrior',
+  executioner: 'skeleton_warrior',
   runner: 'skeleton_minion',
   archer: 'skeleton_archer',
   necromancer: 'necromancer',

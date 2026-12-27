@@ -726,6 +726,7 @@ export const en = {
   'mob.boneThrower.name': 'Bone Thrower',
   'mob.gravedigger.name': 'Gravedigger',
   'mob.naga.name': 'Naga',
+  'mob.executioner.name': 'Executioner',
   'mob.cultist.name': 'Cultist Summoner',
 
   // ---- Content: elite modifiers (name over an elite's life bar) ----
