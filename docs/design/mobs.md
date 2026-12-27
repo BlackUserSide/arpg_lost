@@ -34,6 +34,17 @@ Few archetypes that force movement: some push crowds, others chase, others force
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
+### ZBT-1 campaign additions (2026-12-27)
+
+The designer approved four enemies for campaign waves. Bone Berserker, Dark Priest and Naga are playable. The Executioner is planned for map 40. Each enemy appears only on maps tied to its story.
+
+| Debut | Enemy | Role |
+| --- | --- | --- |
+| 25 | [Bone Berserker](https://github.com/BlackUserSide/arpg_lost/issues/81) | Telegraph a straight charge, lock its direction and let the hero sidestep it. |
+| 30 | [Dark Priest](https://github.com/BlackUserSide/arpg_lost/issues/82) | Periodically heal nearby wounded allies. |
+| 35 | [Naga](https://github.com/BlackUserSide/arpg_lost/issues/83) | Spit poison that leaves a visible damaging area for a limited time. |
+| 40 | [Executioner](https://github.com/BlackUserSide/arpg_lost/issues/84) | Move slowly and wind up a powerful area strike with a visible ground warning and time to escape. |
+
 ### Bone Berserker
 
 The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
@@ -62,6 +73,10 @@ Only maps 35, 36 and 37 include the Naga. She has weight 1 for ordinary and elit
 Venom Spit starts ready. After a 0.4 s wind-up, the Naga marks the target's position within casting range (520 units). The spit flies for 1 s and lands without damage. The pool has a radius of 55 units. Each of its three pulses deals 6–9 base physical damage to occupants at 1, 2 and 3 s after landing. Walk clear of the rim to avoid the next hit. The pool disappears after the third pulse. Overlapping pools act independently and survive the caster's death. The five-second cooldown starts at wind-up. Standard interruptions and elite modifiers apply.
 
 [Class comparison and run duration](../balance/naga.md)
+
+### Executioner
+
+**Executioner · 40.** The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
 
 ### Marksman
 - Maintains distance from the player.
@@ -102,5 +117,6 @@ Venom Spit starts ready. After a 0.4 s wind-up, the Naga marks the target's posi
   - Grave circles appear where the hero was at the end of the swing.
 
 ## Open Questions
+- [x] Stories and eligible maps confirmed for all four ZBT-1 wave enemies (2026-12-27).
 - [x] Boss specific attacks and its appearance / theme.
 - [x] How the boss grows stronger with map level — only numbers (2026-10-24).
