@@ -1,3 +1,25 @@
+# Biome scores · 27.12.2026 · #65
+
+The title loop stays in the menu. Each row remembers its previous selection
+for the current session and excludes it on the next visit. Selection uses
+renderer randomness only. Filenames below omit `public/audio/` and `.mp3`.
+
+| Setting | Battle | Boss |
+| --- | --- | --- |
+| Temple | battle, limestone, sun-court | fallen-king, gold-altar |
+| Crypt | corridors, ossuary, vault | boss, collector |
+
+The existing battle and boss recordings remain in rotation. The other eight
+are original OpenAI Sound instrumentals generated for this project without
+reference recordings. Each 26-second source uses a three-second equal-power
+overlap to form a 23-second loop. Mono 24 kHz MP3 at 40 kbps adds 924,448
+bytes of audio. The production build measured 17,984,173 bytes (212 files).
+
+Temple waves restore the low end and volume after exploration. In the crypt
+the music recedes between rooms, grows with room progress and reaches full
+strength at altar activation. The existing crypt ambience pans gently to a
+random position on wave and room changes. Boss music starts on spawn.
+
 # Night Audio · 24.12.2026
 
 Plan completed. Three directions from [concept](../design/sound.md) were used.
