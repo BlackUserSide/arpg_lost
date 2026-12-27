@@ -9,6 +9,10 @@ Every third-party asset used in the build is listed here. Credits must also appe
 | `public/assets/test/floor.png` | [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game) (`mods/fantasycore/images/tilesets/tileset_dungeon.png`, tiles 16–47) | Flare team | CC-BY-SA 3.0 | Cropped floor tiles into an atlas; derivative is CC-BY-SA 3.0 |
 | `public/assets/zones/temple_grass.png` (ground under the temple ruins' flagstones) | [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game) (`mods/fantasycore/images/tilesets/tileset_grassland.png`, grass tiles 16–23 per `tilesetdefs/tileset_grassland.txt`) | Flare team | CC-BY-SA 3.0 | Cropped 8 grass tiles into a 192 × 96 atlas, brightened (×1.22), saturation ×1.12, hue −6°, 256-colour palette PNG (sharp, settings of `tools/sprite-baker/optimize.ts`); derivative is CC-BY-SA 3.0. The flagstones, walls, columns, door and altar of the temple are drawn procedurally in `src/render/roomView.ts` |
 
+## Original character art
+
+`public/assets/sprites/naga_*.png` and matching atlases use the project's own [Naga model](../art_src/Naga.blend) from #12. No external textures or animation clips are used. Run `blender -b art_src/Naga.blend -P tools/sprite-baker/naga.py` from the repository root to export the animated GLB locally, then use the sprite baker with `?only=naga`.
+
 ## Original game audio
 
 `public/audio/*.mp3` — original recordings generated for ARPG Lost with OpenAI Sound (2026-12-24).

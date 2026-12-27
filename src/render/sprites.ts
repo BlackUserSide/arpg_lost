@@ -62,6 +62,7 @@ export const MOB_SPRITES: Readonly<Record<string, string>> = {
   shieldbearer: 'shieldbearer',
   boneThrower: 'bone_thrower',
   gravedigger: 'gravedigger',
+  naga: 'naga',
   darkPriest: 'cultist',
   cultist: 'cultist',
 };
@@ -74,6 +75,7 @@ export const ATTACK_ANIMS: Readonly<Record<string, string>> = {
   necromancer: 'cast_spears',
   bone_thrower: 'cast_spears',
   gravedigger: 'cast_summon',
+  naga: 'cast_summon',
   cultist: 'cast_summon',
 };
 

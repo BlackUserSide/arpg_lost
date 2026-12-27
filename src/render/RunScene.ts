@@ -1964,12 +1964,13 @@ export class RunScene extends Phaser.Scene {
       }
       case 'hostileZoneSpawn': {
         // An exploding elite's death circle grows in on its own (drawDeathZone); the violet pop is the grave circles'.
-        if (event.source === 'eliteDeath') break;
+        if (event.source === 'eliteDeath' || event.abilityId === 'venomSpit') break;
         const s = toScreen(event.pos);
         this.bossFx.zoneDropped(s.x, s.y, event.radius);
         break;
       }
       case 'hostileZoneErupt': {
+        if (event.abilityId === 'venomSpit') break;
         const s = toScreen(event.pos);
         if (event.source === 'eliteDeath') {
           this.eliteFx.blast(s.x, s.y, event.radius);
@@ -2384,10 +2385,11 @@ export class RunScene extends Phaser.Scene {
       const { x, y } = view.actor.sprite;
       this.allyFx.drawAlly(allyGround, top, x, y, ally.radius, BODY_PX * view.actor.scale, ally.life / ally.maxLife, ally.remaining / ally.duration, this.world.time, ally.id);
     }
-    // Grave circles (hostile zones): warning discs filling up until they erupt.
+    // Enemy ground effects, including warnings during projectile flight.
     for (const zone of this.world.hostileZones) {
       const p = toScreen(zone.pos);
       if (zone.source === 'eliteDeath') this.eliteFx.drawDeathZone(g, enemyTop, zone, p.x, p.y, et, edt);
+      else if (zone.pulses) this.bossFx.drawVenom(g, enemyTop, zone, p.x, p.y, et, this.firesWith(zone.eliteModifier));
       else this.bossFx.drawHostileZone(g, zone, p.x, p.y, et, this.firesWith(zone.eliteModifier));
     }
 

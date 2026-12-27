@@ -96,7 +96,7 @@ function play(id: string, level: number, spec: string, seed: number, draws: numb
     ]
   } : {};
   return playMap(game, campaign, id, level, spec, seed, { ...loadout, modifiers, supports }, close, mobility, scenario.startsWith('orbit'), false,
-    trackedMob ? { field: false, retreat: false, trackedMob } : undefined);
+    trackedMob ? { field: false, retreat: false, trackedMob, sidestep: process.env['AUDIT_SIDESTEP'] === '1' } : undefined);
 }
 
 function median(a: number[]) {
@@ -106,6 +106,7 @@ function median(a: number[]) {
 it.runIf(scenario === 'rareMove').each([
   { name: 'Bone Berserker', mob: 'boneBerserker', levels: [25, 26, 29, 37, 39] },
   { name: 'Dark Priest', mob: 'darkPriest', levels: [30, 32, 33, 38] },
+  { name: 'Naga', mob: 'naga', levels: [35, 36, 37] },
 ])('compares $name maps against the original pool', ({ mob, levels }) => {
   const waves = layout.rules.waves;
   const control = { ...layout, rules: { ...layout.rules, waves: {

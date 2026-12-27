@@ -752,6 +752,7 @@ export const pl: LocaleTable = {
   'mob.boneBerserker.name': 'Kościany berserker',
   'mob.boneThrower.name': 'Kościany miotacz',
   'mob.gravedigger.name': 'Grabarz',
+  'mob.naga.name': 'Naga',
   'mob.cultist.name': 'Kultysta-przywoływacz',
 
   // ---- Content: elite modifiers (name over an elite's life bar) ----
