@@ -425,7 +425,7 @@ export interface MobDef {
 }
 
 /** Ability kinds the mob ability AI implements (MobAbilityDef.kind). */
-export const MOB_ABILITY_KINDS = ['projectileFan', 'nova', 'summon', 'groundZones', 'charge'] as const;
+export const MOB_ABILITY_KINDS = ['projectileFan', 'nova', 'summon', 'groundZones', 'charge', 'heal'] as const;
 export type MobAbilityKind = (typeof MOB_ABILITY_KINDS)[number];
 
 /**
@@ -528,7 +528,13 @@ export interface ChargeAbilityDef extends MobAbilityBase, MobAbilityDamage {
   readonly speed: number;
 }
 
-export type MobAbilityDef = ChargeAbilityDef | ProjectileFanAbilityDef | NovaAbilityDef | SummonAbilityDef | GroundZonesAbilityDef;
+export interface HealAbilityDef extends MobAbilityBase {
+  readonly kind: 'heal';
+  readonly radius: number;
+  readonly fraction: number;
+}
+
+export type MobAbilityDef = HealAbilityDef | ChargeAbilityDef | ProjectileFanAbilityDef | NovaAbilityDef | SummonAbilityDef | GroundZonesAbilityDef;
 
 /**
  * A status a hostile hit can put on the hero (EliteModifierDef.onHitHero). Only ignite today (see heroIgnite in

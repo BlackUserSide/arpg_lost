@@ -29,6 +29,7 @@ Few archetypes that force movement: some push crowds, others chase, others force
 | 15 | **Gravedigger** | ranged, places 1 zone under the hero from which an attack comes after ~1 s |
 | 20 | **Cultist Summoner** | maintains distance, every few seconds spawns 2 zombies |
 | 25 | **Bone Berserker** | locks a straight charge lane at the start of its wind-up. Sidestep the marked path. |
+| 30 | **Dark Priest** | Follow the violet beams and interrupt the priest before it heals nearby allies. |
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
@@ -40,6 +41,16 @@ The first standard had no escort. Its bearers ran ahead of the line to open a pa
 - Twin bone horns and torn red cloth distinguish it from the zombie, whose base stats and melee attack it shares.
 - The first charge is ready immediately. The warning lasts 0.8 s. The path ends at the first obstacle, arena wall or 320 units. It travels at 600 units/s and can hit the hero once for 12–18 base physical damage. Cooldown starts at wind-up and lasts 5 s. Standard slows, interruptions and elite modifiers apply.
 - [Class comparison and run duration](../balance/bone-berserker.md)
+
+### Dark Priest
+
+The temple once read the names of the wounded at dawn. Now each name spoken over the rolls knits a fallen soldier back together.
+
+The first wave on map 30 guarantees a priest. Ordinary and elite draws include it at weight 1 only on maps 30, 32, 33 and 38. It shares the cultist’s stats and basic attack. Look for the pointed mitre and violet staff.
+
+When a living wounded ally is within 300 units, the priest begins a one-second cast. Violet beams show eligible targets. At completion each wounded ally still in range, including new arrivals, recovers 15% of its maximum life, capped at full life. The caster and bosses are excluded. The five-second cooldown starts at wind-up. Killing or interrupting the caster prevents the heal. Standard slow and elite rules apply.
+
+[Class comparison and run duration](../balance/dark-priest.md)
 
 ### Marksman
 - Maintains distance from the player.

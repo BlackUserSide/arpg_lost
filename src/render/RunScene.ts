@@ -3,6 +3,7 @@ import { mapCopy, missionLabel } from './runText';
 import { missionFor, ward, requiredWins } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { distance, normalize, vec, type Vec2 } from '../core/math';
+import { canHeal } from '../core/world/abilities';
 import type { Content, MobRank } from '../core/world/content';
 import {
   actionReady,
@@ -2445,6 +2446,9 @@ export class RunScene extends Phaser.Scene {
       }
       // Ability telegraphs, the immune roar and the later-phase mark (mobs with abilities).
       const bodyHeight = BODY_PX * actor.scale;
+      if (mob.defId === 'darkPriest') {
+        this.bossFx.drawPriest(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, !!mob.casting);
+      }
       if (mob.defId === 'boneBerserker') {
         this.bossFx.drawBerserker(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, et, !!mob.charge);
       }
@@ -2456,6 +2460,14 @@ export class RunScene extends Phaser.Scene {
       if (cast) {
         const def = getMob(this.content, mob.defId);
         const ability = def.abilities?.list.find((a) => a.id === cast.abilityId);
+        if (ability?.kind === 'heal') {
+          for (const ally of this.world.mobs) {
+            if (!canHeal(this.content, mob, ally, ability.radius)) continue;
+            const target = this.mobs.get(ally.id);
+            if (target) this.bossFx.drawHealBeam(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight,
+              target.sprite.x, target.sprite.y - BODY_PX * target.scale * 0.55);
+          }
+        }
         this.bossFx.drawCast(g, enemyTop, cast, ability, actor.display.x, actor.display.y, actor.sprite.x, actor.sprite.y, radius, bodyHeight, et, edt);
       }
       const frozenLook = Math.max(mob.freeze, mob.freezeSlow);

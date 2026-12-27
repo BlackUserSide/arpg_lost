@@ -29,6 +29,44 @@ function timeline<T extends WorldEvent['type']>(world: WorldState, content: Cont
 }
 
 describe('map mobs (game data)', () => {
+  it('heals only living wounded allies in range at resolution, with a five second cooldown', () => {
+    const world = place();
+    const spawn = (defId: string, x: number) => spawnMob(world, gameContent, { defId }, vec(x, 400), []);
+    const priest = spawn('darkPriest', 700);
+    priest.life = 5;
+    const boss = spawn('necromancer', 600);
+    boss.life = 10;
+    step(world, idle, gameContent, DT);
+    expect(priest.casting).toBeUndefined();
+    const ally = spawn('zombie', 800);
+    const other = spawn('runner', 900);
+    const leaving = spawn('zombie', 650);
+    ally.life = leaving.life = 4;
+    other.life = other.maxLife - 1;
+    for (const m of [ally, leaving, other, boss]) m.stun = 10;
+    const casts = timeline(world, gameContent, 60, 'mobCast');
+    expect(casts[0]).toMatchObject({ step: 1, event: { kind: 'heal' } });
+    expect(ally.life).toBe(4);
+    leaving.pos = vec(1100, 400);
+    ally.pos = vec(priest.pos.x + 300, priest.pos.y);
+    step(world, idle, gameContent, DT);
+    expect([ally.life, other.life, leaving.life, priest.life, boss.life]).toEqual([6.4, other.maxLife, 4, 5, 10]);
+    ally.pos = vec(800, 400);
+    expect(timeline(world, gameContent, 240, 'mobCast').filter(c => c.event.id === priest.id).map(c => c.step)).toEqual([240]);
+  });
+
+  it('prevents the heal when the priest dies during wind-up', () => {
+    const world = place();
+    const priest = spawnMob(world, gameContent, { defId: 'darkPriest' }, vec(700, 500), []);
+    const ally = spawnMob(world, gameContent, { defId: 'zombie' }, vec(780, 500), []);
+    ally.life = 5;
+    step(world, idle, gameContent, DT);
+    expect(priest.casting?.kind).toBe('heal');
+    priest.life = 0;
+    expect(timeline(world, gameContent, 61, 'mobAbility')).toEqual([]);
+    expect(ally.life).toBe(5);
+  });
+
   it('locks the charge for 48 ticks, then crosses the hero exactly once unless they sidestep', () => {
     function run(sidestep: boolean) {
       const world = place();

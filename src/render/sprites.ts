@@ -62,6 +62,7 @@ export const MOB_SPRITES: Readonly<Record<string, string>> = {
   shieldbearer: 'shieldbearer',
   boneThrower: 'bone_thrower',
   gravedigger: 'gravedigger',
+  darkPriest: 'cultist',
   cultist: 'cultist',
 };
 
@@ -84,6 +85,7 @@ export const CAST_ANIMS: Readonly<Record<string, string>> = {
   charge: 'attack',
   nova: 'cast_nova',
   summon: 'cast_summon',
+  heal: 'cast_summon',
   projectileFan: 'cast_spears',
   // Grave circles: arms raised like the summon; the graves open under the target.
   groundZones: 'cast_summon',

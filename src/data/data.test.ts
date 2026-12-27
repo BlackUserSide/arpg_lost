@@ -321,7 +321,11 @@ describe('mob abilities (the boss and the map casters)', () => {
         expect(a.cooldown, label).toBeGreaterThan(0);
         expect(a.windUp, label).toBeGreaterThanOrEqual(0);
         expect(a.minPhase ?? 1, label).toBeLessThanOrEqual(set.phases.length + 1);
-        if (a.kind === 'summon') {
+        if (a.kind === 'heal') {
+          expect(a.radius, label).toBeGreaterThan(0);
+          expect(a.fraction, label).toBeGreaterThan(0);
+          expect(a.fraction, label).toBeLessThanOrEqual(1);
+        } else if (a.kind === 'summon') {
           expect(a.count, label).toBeGreaterThan(0);
           expect(a.maxAlive, label).toBeGreaterThanOrEqual(a.count);
           for (const e of a.pool) {
