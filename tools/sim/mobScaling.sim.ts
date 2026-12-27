@@ -33,6 +33,7 @@ import { allocate, allocatePath, createAllocation, passiveMechanics, passiveModi
 import type { PassiveHero } from '../../src/core/passives/types';
 import { mobXp, xpToNextLevel } from '../../src/core/progression/levels';
 import { createRng, type Rng } from '../../src/core/rng';
+import { mobPoolAt } from '../../src/core/run/run';
 import { levelCurveMultiplier } from '../../src/core/run/mobScaling';
 import type { LevelCurve } from '../../src/core/run/types';
 import { computeStat } from '../../src/core/stats/modifiers';
@@ -278,7 +279,7 @@ const mobsPerRoom = (((rules.waves.count.min + rules.waves.count.max) / 2) * (ru
 const elitesPerRoom = (rules.elites.count.min + rules.elites.count.max) / 2;
 
 function poolAt(L: number): Array<{ def: MobDef; w: number }> {
-  return rules.waves.mobPool.filter((e) => (e.minMapLevel ?? 1) <= L).map((e) => ({ def: gameContent.mobs[e.mobId]!, w: e.weight }));
+  return mobPoolAt(rules, L).map((e) => ({ def: gameContent.mobs[e.mobId]!, w: e.weight }));
 }
 
 function mapRow(classId: string, L: number, h: HeroEval) {

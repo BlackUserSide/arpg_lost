@@ -351,6 +351,11 @@ describe('mob abilities (the boss and the map casters)', () => {
           const walk = a.radius - mob.radius;
           expect(walk / slowestHero, label).toBeLessThanOrEqual(a.windUp);
         }
+        if (a.kind === 'charge') {
+          expect(a.range, label).toBeGreaterThan(0);
+          expect(a.speed, label).toBeGreaterThan(0);
+          expect((mob.radius + widestHero) / slowestHero, label).toBeLessThan(a.windUp);
+        }
         if (a.kind === 'groundZones') expect((a.radius + widestHero) / slowestHero, label).toBeLessThanOrEqual(a.delay);
         if (a.kind === 'projectileFan' && a.count > 1) {
           // At the caster's preferred distance the free gap between two neighbouring spears fits the widest hero.

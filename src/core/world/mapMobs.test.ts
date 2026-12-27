@@ -29,6 +29,50 @@ function timeline<T extends WorldEvent['type']>(world: WorldState, content: Cont
 }
 
 describe('map mobs (game data)', () => {
+  it('locks the charge for 48 ticks, then crosses the hero exactly once unless they sidestep', () => {
+    function run(sidestep: boolean) {
+      const world = place();
+      const mob = spawnMob(world, gameContent, { defId: 'boneBerserker' }, vec(700, 600), []);
+      step(world, idle, gameContent, DT);
+      expect(mob.casting).toMatchObject({ kind: 'charge', dir: vec(0, 1), chargeDistance: 320, total: 0.8 });
+      for (let i = 0; i < 48; i++) step(world, sidestep ? { ...idle, move: vec(1, 0) } : idle, gameContent, DT);
+      expect(mob.pos).toEqual(vec(700, 600));
+      expect(mob.charge?.dir).toEqual(vec(0, 1));
+      const hits = timeline(world, gameContent, 32, 'hit');
+      expect(mob.pos).toEqual(vec(700, 920));
+      expect(hits).toHaveLength(sidestep ? 0 : 1);
+      return hits;
+    }
+    expect(run(false)).toEqual(run(false));
+    run(true);
+  });
+
+  it('stops at the arena boundary even with a crowd in the lane', () => {
+    const world = place();
+    world.player.pos = vec(700, 940);
+    const mob = spawnMob(world, gameContent, { defId: 'boneBerserker' }, vec(700, 765), []);
+    spawnMob(world, gameContent, { defId: 'zombie' }, vec(705, 780), []);
+    step(world, idle, gameContent, DT);
+    expect(mob.casting?.chargeDistance).toBe(220);
+    timeline(world, gameContent, 70, 'hit');
+    expect(mob.pos).toEqual(vec(700, 985));
+  });
+
+  it('clips the warning and travel to the first pillar, and cancels on stun', () => {
+    const world = place();
+    world.obstacles.push({ pos: vec(700, 710), radius: 30 });
+    const mob = spawnMob(world, gameContent, { defId: 'boneBerserker' }, vec(700, 600), []);
+    step(world, idle, gameContent, DT);
+    expect(mob.casting?.chargeDistance).toBe(65);
+    expect(timeline(world, gameContent, 55, 'hit')).toEqual([]);
+    expect(mob.pos).toEqual(vec(700, 665));
+    const other = spawnMob(world, gameContent, { defId: 'boneBerserker' }, vec(700, 970), []);
+    step(world, idle, gameContent, DT);
+    other.stun = 1;
+    expect(timeline(world, gameContent, 1, 'mobCastInterrupted')).toHaveLength(1);
+    expect(other.abilityTimers?.boneCharge).toBe(5);
+  });
+
   it('the shieldbearer: armour halves a 9-damage physical hit (map 1 armour 45), elements pass in full', () => {
     const def = gameContent.mobs.shieldbearer!;
     const defences = { armour: def.armour, resistances: def.resistances };

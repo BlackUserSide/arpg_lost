@@ -95,7 +95,7 @@ function pickTemplates(rng: Rng, maps: MapsData, kind: RoomTemplate['kind'], cou
 
 /** Mob types that can appear on this map level. */
 export function mobPoolAt(rules: RunRules, mapLevel: number): MobPoolEntry[] {
-  return rules.waves.mobPool.filter((e) => e.weight > 0 && (e.minMapLevel ?? 1) <= mapLevel);
+  return rules.waves.mobPool.filter((e) => e.weight > 0 && (e.minMapLevel ?? 1) <= mapLevel && (!e.mapLevels || e.mapLevels.includes(mapLevel)));
 }
 
 function ranked(defId: string, rank: 'elite' | 'boss', scaling: RankScaling): MobSpawn {
@@ -123,7 +123,7 @@ export function rollEliteModifier(rng: Rng, rules: RunRules, mapLevel: number): 
  * Each elite's modifier comes from the separate `modRng` stream (rollEliteModifier), so adding modifiers did not
  * shift the run stream (room plans and spawn positions of a seed stay the same).
  */
-function planWaves(rng: Rng, modRng: Rng, rules: RunRules, mapLevel: number): MobSpawn[][] {
+function planWaves(rng: Rng, modRng: Rng, rules: RunRules, mapLevel: number, firstRoom: boolean): MobSpawn[][] {
   const pool = mobPoolAt(rules, mapLevel);
   if (pool.length === 0) throw new Error(`No mobs for map level ${mapLevel}`);
   const pick = (): string => weightedPick(rng, pool, (e) => e.weight)!.mobId;
@@ -142,6 +142,13 @@ function planWaves(rng: Rng, modRng: Rng, rules: RunRules, mapLevel: number): Mo
     const modifier = rollEliteModifier(modRng, rules, mapLevel);
     wave.push({ ...ranked(defId, 'elite', rules.elites.scaling), ...(modifier !== undefined ? { eliteModifier: modifier } : {}) });
   }
+  // Keep wave size, elites and the seeded draw stream intact.
+  const first = waves[0];
+  const debut = firstRoom && pool.find((e) => e.guaranteeDebut && e.minMapLevel === mapLevel);
+  if (first && debut && !first.some((spawn) => spawn.defId === debut.mobId)) {
+    const slot = first.findIndex((spawn) => !spawn.rank);
+    if (slot >= 0) first[slot] = { defId: debut.mobId };
+  }
   return waves;
 }
 
@@ -153,7 +160,7 @@ function planWaves(rng: Rng, modRng: Rng, rules: RunRules, mapLevel: number): Mo
 function planRooms(rng: Rng, modRng: Rng, maps: MapsData, mapLevel: number): RoomPlan[] {
   const combat = pickTemplates(rng, maps, 'combat', maps.rules.combatRooms);
   const boss = pickTemplates(rng, maps, 'boss', 1)[0]!;
-  const rooms: RoomPlan[] = combat.map((t) => ({ templateId: t.id, kind: 'combat', waves: planWaves(rng, modRng, maps.rules, mapLevel) }));
+  const rooms: RoomPlan[] = combat.map((t, i) => ({ templateId: t.id, kind: 'combat', waves: planWaves(rng, modRng, maps.rules, mapLevel, i === 0) }));
   rooms.push({ templateId: boss.id, kind: 'boss', waves: [] });
   return rooms;
 }

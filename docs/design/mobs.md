@@ -20,7 +20,7 @@ Few archetypes that force movement: some push crowds, others chase, others force
 - Strong attacks are telegraphed on the ground; weak attacks hit immediately.
 - Decision 2026-10-25: **curved growth — "noticeably harder"**: monsters grow faster than average heroes, every ~10 map levels requires pulling gear and passives, otherwise you'll get stuck. Numbers — in `src/data/maps.ts`, final values — in rebalance after ZBT-1.
 - Decision 2026-10-25: **monsters' armor also grows with map level** (together with health and damage), so a shieldbearer stays "armored" on any map. Rank (elite, boss) does not change armor (PROPOSAL agent). Curve — in `src/data/maps.ts` (`mobScaling.armour`), own linear curve, slower than health (≈ growth of hero's physical damage): ×1.7 on map 5, ×8 on map 40 (PROPOSAL).
-- Decision 2026-10-25: **in 0.4 — 4 new monsters** (appearance order — PROPOSAL, designer will confirm):
+### Campaign debuts
 
 | Map | Monster | Behavior |
 |---|---|---|
@@ -28,8 +28,18 @@ Few archetypes that force movement: some push crowds, others chase, others force
 | 10 | **Bone Thrower** | ranged, wields 3 slow bones with swing, you can run between them |
 | 15 | **Gravedigger** | ranged, places 1 zone under the hero from which an attack comes after ~1 s |
 | 20 | **Cultist Summoner** | maintains distance, every few seconds spawns 2 zombies |
+| 25 | **Bone Berserker** | locks a straight charge lane at the start of its wind-up. Sidestep the marked path. |
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
+
+### Bone Berserker
+
+The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
+
+- Only maps 25, 26, 29, 37 and 39 include this enemy. It rolls at weight 1 for ordinary and elite slots. If the first wave of map 25 lacks one, it replaces the first ordinary draw without changing wave size or consuming another random draw.
+- Twin bone horns and torn red cloth distinguish it from the zombie, whose base stats and melee attack it shares.
+- The first charge is ready immediately. The warning lasts 0.8 s. The path ends at the first obstacle, arena wall or 320 units. It travels at 600 units/s and can hit the hero once for 12–18 base physical damage. Cooldown starts at wind-up and lasts 5 s. Standard slows, interruptions and elite modifiers apply.
+- [Class comparison and run duration](../balance/bone-berserker.md)
 
 ### Marksman
 - Maintains distance from the player.

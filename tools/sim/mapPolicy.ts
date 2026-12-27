@@ -73,6 +73,9 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   const radius = melee && arc.kind === 'arc' ? arc.radius : 95;
   let potions = 0, charges = 0, cleaves = 0, contacts = 0, counters = 0, cries = 0;
   let hitsTaken = 0;
+  let incoming = 0;
+  const spawned = new Map<number, number>();
+  const berserkerTimes: number[] = [];
   let boss = 0;
   let volley = 0;
   let landed = 0;
@@ -86,6 +89,9 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const t = currentTemplate(run, layout);
     if (experiment?.normalHits) for (const m of w.mobs) {
       if (!normal.has(m.id) && mobRank(game.mobs[m.defId]!, m) === 'normal') normal.set(m.id, 0);
+    }
+    for (const mob of w.mobs) {
+      if (mob.defId === 'boneBerserker' && !mob.rank && !spawned.has(mob.id)) spawned.set(mob.id, run.elapsed);
     }
     const dist = (m: { pos: typeof p.pos }) => distance(p.pos, m.pos);
     const enemy = [...w.mobs].sort((a, b) => dist(a) - dist(b))[0];
@@ -125,6 +131,11 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
       basicAttack: attack, skills: experiment?.basicOnly ? [false, false, false] : evade ? [false, false, true] : charge ? [false, true, false] : [attack && primary && !trap && !cry && !nova, attack && (trap || nova), attack && cry],
     }, game, layout, dt);
     for (const e of events) {
+      if ((e.type === 'hit' || e.type === 'dot') && e.targetId === p.id) incoming += e.amount;
+      if (e.type === 'death' && spawned.has(e.id)) {
+        berserkerTimes.push(run.elapsed - spawned.get(e.id)!);
+        spawned.delete(e.id);
+      }
       if (e.type === 'hit' && normal.has(e.targetId)) normal.set(e.targetId, normal.get(e.targetId)! + 1);
       if (e.type === 'death' && normal.has(e.id)) {
         experiment?.normalHits?.push(normal.get(e.id)!);
@@ -151,6 +162,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   }
   return {
     run, result: fieldCleared ? 'won' : run.failReason ?? run.status, lastHit,
+    incomingDps: incoming / run.elapsed, berserkerTimes,
     time: run.elapsed, boss: boss ? run.elapsed - boss : 0,
     initial, maxHit, volley, landed, armour, potions, charges, cries, cleaves, contacts, counters, hitsTaken, rooms: run.roomsCleared
   };

@@ -13,6 +13,30 @@ export const mobs: Record<string, MobDef> = {
     moveSpeed: 75,
     attack: { damage: { physical: { min: 4, max: 7 } }, range: 12, interval: 1.3, critChance: 0 },
   },
+  // First standard bearers. The campaign controls where their charge appears.
+  boneBerserker: {
+    id: 'boneBerserker',
+    radius: 15,
+    life: 16,
+    xp: 3,
+    armour: 0,
+    resistances: { fire: 0, cold: 0, lightning: 0 },
+    moveSpeed: 75,
+    attack: { damage: { physical: { min: 4, max: 7 } }, range: 12, interval: 1.3, critChance: 0 },
+    abilities: {
+      recovery: 0,
+      phases: [],
+      list: [{
+        id: 'boneCharge',
+        kind: 'charge',
+        windUp: 0.8,
+        cooldown: 5,
+        range: 320,
+        speed: 600,
+        damage: { physical: { min: 12, max: 18 } },
+      }],
+    },
+  },
   // Fast and weak: punishes standing still.
   runner: {
     id: 'runner',

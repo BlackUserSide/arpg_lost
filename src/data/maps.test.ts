@@ -1,7 +1,7 @@
 // Sanity of the map run data (src/data/maps.ts): every reference resolves and every point is reachable.
 import { describe, expect, it } from 'vitest';
 import { distance, type Vec2 } from '../core/math';
-import { eliteModifierPoolAt, mobLevelScaling, mobPoolAt } from '../core/run/run';
+import { createRun, eliteModifierPoolAt, mobLevelScaling, mobPoolAt } from '../core/run/run';
 import { zoneAt } from '../core/run/zones';
 import { environments } from './environments';
 import { content } from './index';
@@ -73,6 +73,33 @@ describe('map data', () => {
       expect(def.boss, e.mobId).toBeFalsy();
       expect(def.abilities?.phases ?? [], e.mobId).toEqual([]);
     }
+  });
+
+  it('restricts the Bone Berserker to its five maps and guarantees the first wave on 25', () => {
+    const pool = mapsData.rules.waves.mobPool;
+    expect(new Set(pool.map(e => e.mobId)).size).toBe(pool.length);
+    const debuts = pool.filter(e => e.guaranteeDebut).map(e => e.minMapLevel);
+    expect(new Set(debuts).size).toBe(debuts.length);
+    const allowed = [25, 26, 29, 37, 39];
+    const id = 'boneBerserker';
+    const mobIds = Object.values(content.mobs).map(m => m.id);
+    expect(new Set(mobIds).size).toBe(mobIds.length);
+    expect(content.mobs[id]?.id).toBe(id);
+    expect(pool.find(e => e.mobId === id)?.mapLevels).toEqual(allowed);
+    for (let level = 1; level <= mapsData.rules.maxLinearMap + 1; level++) {
+      expect(mobPoolAt(mapsData.rules, level).some(e => e.mobId === id), String(level)).toBe(allowed.includes(level));
+      const plans = createRun(content, mapsData, 'warrior', 42, {}, level).rooms;
+      const spawns = plans.flatMap(r => r.waves.flat());
+      expect(spawns.some(s => s.defId === id), String(level)).toBe(allowed.includes(level));
+    }
+    const ranks = new Set<string>();
+    for (let seed = 1; seed <= 32; seed++) {
+      const first = createRun(content, mapsData, 'warrior', seed, {}, 25).rooms[0]!.waves[0]!;
+      const bearers = first.filter(s => s.defId === id);
+      expect(bearers.length).toBeGreaterThan(0);
+      for (const s of bearers) ranks.add(s.rank ?? 'normal');
+    }
+    expect(ranks).toEqual(new Set(['normal', 'elite']));
   });
 
   it('mob growth: × 1 on map 1, then life, damage and armour grow with every map level', () => {

@@ -9,13 +9,13 @@ Give players a reason to change how they move and fight when the campaign return
 
 ## Rules
 
-**Before ZBT-1**, add [new enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72) to campaign waves. Changing the mix of existing enemies alone does not meet this requirement. The designer still needs to confirm the number and roles of the new enemies.
+**Before ZBT-1**, add [new enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72) to campaign waves. Changing the mix of existing enemies alone does not meet this requirement. The approved stories and map lists are tracked in #81–84.
 
 The designer confirmed the following additional minimum for Basic Launch. All three rows are required.
 
 | Launch essential | Reason |
 | --- | --- |
-| Add combat rooms and distinguish wave compositions by zone | The player perceived one enemy type despite seven available types. Both environments currently draw from the same rooms and late enemy pool. |
+| Add combat rooms and distinguish wave compositions by zone | The player perceived one enemy type despite seven available types. Both environments draw from the same rooms and share the seven base enemy types. |
 | Improve environment detail and gate visuals | The player specifically called out unfinished maps and poor-looking gates. |
 | Add a second boss | The same encounter ends every map. This is a designer priority, with no direct player complaint about the boss so far. |
 
@@ -29,10 +29,10 @@ The [map configuration](../../src/data/maps.ts) changes the environment every te
 | --- | --- | --- |
 | 1–10 | Temple | Zombie, runner and archer, then shieldbearer at 5 and bone thrower at 10 |
 | 11–20 | Crypt | Same five, then gravedigger at 15 and cultist at 20 |
-| 21–30 | Temple | All seven, unchanged weights |
-| 31–40 | Crypt | Same seven and weights as 21–30 |
+| 21–30 | Temple | All seven, plus Bone Berserker on 25, 26 and 29 |
+| 31–40 | Crypt | All seven, plus Bone Berserker on 37 and 39 |
 
-Every band shares four elite modifiers, one boss arena and the necromancer. The [run generator](../../src/core/run/run.ts) picks three distinct rooms from Hall, Pillars, Crossing and Gallery. That gives 24 orders but only four sets. Any two runs share at least two rooms. From map 20 onward, higher enemy stats and shuffled spawns can change difficulty without introducing a new enemy role or boss pattern.
+Every band shares four elite modifiers, one boss arena and the necromancer. The [run generator](../../src/core/run/run.ts) picks three distinct rooms from Hall, Pillars, Crossing and Gallery. That gives 24 orders but only four sets. Any two runs share at least two rooms. The [Bone Berserker](mobs.md#bone-berserker) introduces a locked charge on map 25.
 
 ### Targeted sessions
 

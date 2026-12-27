@@ -64,12 +64,12 @@ describe('combat audio', () => {
 
   it('warns on wind-up, then accents each ability separately', () => {
     const play = vi.fn();
-    for (const kind of ['nova', 'projectileFan', 'summon', 'groundZones'] as const) {
+    for (const kind of ['nova', 'projectileFan', 'summon', 'groundZones', 'charge'] as const) {
       const cast = { id: 1, abilityId: kind, kind, pos };
       combatAudio({ play }, { type: 'mobCast', ...cast, dir: pos, duration: 1 });
       combatAudio({ play }, { type: 'mobAbility', ...cast });
     }
-    expect(play.mock.calls.map(args => args[0])).toEqual(['nova', 'blast', 'nova', 'bow', 'nova', 'growl', 'nova', 'rift']);
+    expect(play.mock.calls.map(args => args[0])).toEqual(['nova', 'blast', 'nova', 'bow', 'nova', 'growl', 'nova', 'rift', 'nova', 'growl']);
     expect(play.mock.calls.every(args => args[3] === true)).toBe(true);
   });
 });
