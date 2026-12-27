@@ -27,6 +27,7 @@ Read only the documents relevant to the current task.
 | Passive tree | design/passives.md, design/passives-wheel.md |
 | Progression | design/progression.md |
 | Maps and enemies | design/maps.md, design/mobs.md |
+| Campaign story and map writing briefs | [The Last Lord of Tialon](design/campaign-lore.md) |
 | Endgame | design/endgame.md |
 | UI and UX | design/ui-style.md, design/controls.md |
 | First-run tutorial | design/tutorial.md |
