@@ -1,3 +1,4 @@
+import { mapsData } from '../data/maps';
 import { describe, expect, it } from 'vitest';
 import { content } from '../data';
 import { itemsData } from '../data/items';
@@ -97,4 +98,15 @@ describe('locale coverage', () => {
       }
     }
   });
+});
+
+it('gives every campaign map a distinct name and description in every language', () => {
+  for (const locale of LOCALES) {
+    const table: Readonly<Record<string, Message>> = localeTable(locale);
+    for (const field of ['name', 'description']) {
+      const entries = Array.from({ length: mapsData.rules.maxLinearMap }, (_, i) => table[`map.${i + 1}.${field}`]);
+      for (const entry of entries) expect(entry).toMatch(/\S/);
+      expect(new Set(entries).size).toBe(entries.length);
+    }
+  }
 });

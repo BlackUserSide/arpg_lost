@@ -1,8 +1,17 @@
 import { requiredWins, type Mission } from '../core/run/chapters';
 import type { MapsData, RunState } from '../core/run/types';
-import { t } from '../i18n';
+import { t, type MessageKey } from '../i18n';
 
 // Map run HUD text (docs/design/maps.md). Pure functions over core run state (tested), no Phaser.
+
+export function mapCopy(level: number) {
+  const name = t(`map.${level}.name` as MessageKey);
+  return {
+    name,
+    title: `${level} · ${name}`,
+    description: t(`map.${level}.description` as MessageKey),
+  };
+}
 
 /** "m:ss" for a countdown: rounded up, so the clock shows 0:00 only when the time is really out. */
 export function formatCountdown(seconds: number): string {

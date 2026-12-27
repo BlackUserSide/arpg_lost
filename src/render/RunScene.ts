@@ -1,5 +1,5 @@
 import { chaptersEnabled, objectiveTime } from '../experiment';
-import { missionLabel } from './runText';
+import { mapCopy, missionLabel } from './runText';
 import { missionFor, ward, requiredWins } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { distance, normalize, vec, type Vec2 } from '../core/math';
@@ -63,7 +63,7 @@ import { softDotTexture } from './fxTextures';
 import { PointsBadge } from './passiveBanner';
 import type { PassiveTreeSceneData, RunTreeHooks } from './PassiveTreeScene';
 import { SOLO_MODE, type RunMode } from './runMode';
-import { confirmDialog, densityOf, heading, label, makeButton, makeFrame, makeIconButton, pinToScreen, TOUCH_MIN, UI } from './ui';
+import { confirmDialog, densityOf, fitText, heading, label, makeButton, makeFrame, makeIconButton, pinToScreen, TOUCH_MIN, UI } from './ui';
 import { ISO_K, screenDirToWorld, stickyDirectionRow, toScreen, toWorld } from './iso';
 import { mobSprite, runSpriteSets, type RunSpriteSets } from './runSprites';
 import { ACTION_ANIMS, ATTACK_ANIMS, CAST_ANIMS, CLASS_LOOKS, loadedSpriteKeys, loadSprites, ORIGIN_Y, ROAR_ANIM, SPRITE_SETS, spriteLayout, spritesLoaded, spriteSetOf, textureKey, unloadSprites } from './sprites';
@@ -778,6 +778,8 @@ export class RunScene extends Phaser.Scene {
     };
     this.game.events.on(ORIENTATION_BLOCKED, turned);
 
+    const copy = mapCopy(this.run.mapLevel);
+    this.announce(copy.title, copy.description, 32, true);
     this.setGameplay(!this.lesson);
     // Started while the cover is up (it went up during the scene switch): begin paused.
     if (orientationBlocked()) autoPause();
@@ -1018,6 +1020,8 @@ export class RunScene extends Phaser.Scene {
   private showOverlay(kind: OverlayKind): void {
     this.hideOverlay();
     this.overlayKind = kind;
+    for (const text of this.announcement) text.destroy();
+    this.announcement = [];
     const { width, height } = this.scale;
     const compact = width < 820 || height < 520;
     const phone = densityOf(width, height, compact) === 'phone';
@@ -1032,6 +1036,11 @@ export class RunScene extends Phaser.Scene {
     const headerH = phone ? 42 : compact ? 56 : 72;
     const footerH = (phone ? 58 : compact ? 68 : 88) + (keyHints ? 26 : 0);
     const lines: Line[] = [];
+    if (kind === 'pause') {
+      const copy = mapCopy(this.run.mapLevel);
+      lines.push({ text: copy.title, size: UI.size.heading, color: UI.goldBrightText, bold: true });
+      lines.push({ text: copy.description, size: phone ? UI.size.small : UI.size.body, color: UI.text });
+    }
     if (kind === 'end') {
       const { fixed, list, notes } = this.endLines(compact);
       lines.push(...fixed, ...list, ...notes);
@@ -1039,12 +1048,12 @@ export class RunScene extends Phaser.Scene {
       lines.push({ text: t('arena.found', { supports: supportsWord(this.world.supportDrops.length) }), size: UI.size.body, color: UI.goldBrightText, bold: true });
       lines.push({ text: t('arena.foundWarning'), size: UI.size.small, color: UI.muted });
     }
-    const bodyH = Math.min(height - 12 - headerH - footerH, split ? 480 : kind === 'end' ? 330 : lines.length ? 116 : 0);
+    const bodyH = Math.min(height - 12 - headerH - footerH, split ? 480 : kind === 'end' ? 330 : this.world.supportDrops.length ? 180 : 108);
     const panelH = headerH + bodyH + footerH;
     const top = (height - panelH) / 2;
     const left = (width - panelW) / 2;
     objects.push(makeFrame(this, width / 2, height / 2, panelW, panelH, 'panel'));
-    objects.push(heading(this, width / 2, top + headerH / 2, this.overlayTitle(kind), phone ? 22 : compact ? 26 : 34).setOrigin(0.5));
+    objects.push(fitText(heading(this, width / 2, top + headerH / 2, this.overlayTitle(kind), phone ? 22 : compact ? 26 : 34).setOrigin(0.5), panelW - 32));
     const summaryW = split ? Math.floor(panelW * 0.44) : panelW;
     const summary = this.add.container(left + summaryW / 2, top + headerH);
     objects.push(summary);
@@ -1109,7 +1118,7 @@ export class RunScene extends Phaser.Scene {
   private overlayTitle(kind: OverlayKind): string {
     if (kind === 'pause') return t('arena.titlePause');
     if (this.run.status === 'won' && this.run.mission) return '✓ ' + missionLabel(this.run.mission);
-    if (this.run.status === 'won') return t('run.titleWon', { map: this.run.mapLevel });
+    if (this.run.status === 'won') return t('run.titleWon', { map: this.run.mapLevel }) + ' · ' + mapCopy(this.run.mapLevel).name;
     if (this.run.failReason === 'death') return t('arena.titleDeath');
     if (this.run.failReason === 'timeout') return t('run.titleTimeout');
     return t('run.titleAbandoned');
@@ -1220,7 +1229,7 @@ export class RunScene extends Phaser.Scene {
   override update(_time: number, deltaMs: number): void {
     const ended = this.ended();
     // On phones the room announcement and the lesson share the space above the hero.
-    const announcing = this.announcement[0]?.active && densityOf(this.scale.width, this.scale.height) === 'phone';
+    const announcing = this.announcement[0]?.active && (this.lesson === 'move' || densityOf(this.scale.width, this.scale.height) === 'phone');
     this.hint?.setVisible(!this.paused && !this.treeOpen && !ended && !announcing);
     // Touch controls only during live play: paused, in the tree or after the run every finger is dropped.
     if (this.touchControls) {
@@ -2613,23 +2622,30 @@ export class RunScene extends Phaser.Scene {
    * A centre-screen announcement (heading + optional line) that fades in and out. One at a time: a new one replaces
    * the one on screen, so room / boss / time messages and the level-up banner never pile up.
    */
-  private announce(title: string, sub?: string, size = 36): void {
+  private announce(title: string, sub?: string, size = 36, intro = false): void {
     for (const o of this.announcement) o.destroy();
     const { width, height } = this.scale;
     const compact = width < 820 || height < 520;
     // Phones: smaller and above the hero (who stands in the screen centre), under the run HUD.
     const phone = densityOf(width, height, compact) === 'phone';
-    const y = height * (compact && !phone ? 0.4 : 0.3);
+    const y = intro ? Math.max(72, height * 0.22) : height * (compact && !phone ? 0.4 : 0.3);
     const big = heading(this, width / 2, y, title, phone ? Math.round(size * 0.62) : compact ? Math.round(size * 0.75) : size).setOrigin(0.5);
     const parts = [big];
-    if (sub) parts.push(label(this, width / 2, y + (phone ? 24 : compact ? 28 : 38), sub, compact ? UI.size.small : UI.size.body, UI.goldBrightText, true).setOrigin(0.5));
+    if (sub) {
+      const line = label(this, width / 2, y + (phone ? 24 : compact ? 28 : 38), sub, compact ? UI.size.small : UI.size.body, UI.goldBrightText, true);
+      if (intro) {
+        line.setStroke('#140d0b', 3).setAlign('center').setWordWrapWidth(width - 48);
+        line.y = y + big.height / 2 + 4 + line.height / 2;
+      }
+      parts.push(line.setOrigin(0.5));
+    }
     // Light floors: a dark halo instead of the warm glow, which washes out on pale stone.
     const halo = this.env.light.textHalo;
     for (const p of parts) {
       if (halo) p.setShadow(0, 2, halo, 8, true, true);
       pinToScreen(p, 15000);
       p.setAlpha(0);
-      this.tweens.add({ targets: p, alpha: 1, duration: 200, hold: 1300, yoyo: true, onComplete: () => p.destroy() });
+      this.tweens.add({ targets: p, alpha: 1, duration: 200, hold: intro ? 4200 : 1300, yoyo: true, onComplete: () => p.destroy() });
     }
     big.setScale(1.3);
     this.tweens.add({ targets: big, scale: 1, duration: 300, ease: 'Back.easeOut' });
