@@ -195,14 +195,19 @@ export class InventoryScene extends Phaser.Scene {
     const title = heading(this, m + 4, phone ? 6 : compact ? 4 : 12, compact ? character.name : t('inv.title', { name: character.name, class: className(character.classId) }), phone ? M.screenTitle : compact ? 24 : 34);
     // Hide the name on phones if it would crowd the header actions.
     const titleRoom = buttonsLeft - 8 - title.x;
+    const picking = phone && this.tab === 'craft' && !this.selection && titleRoom >= 230;
+    if (picking) {
+      const prompt = label(this, title.x, headerY, t('craft.pickItem'), UI.size.small, UI.goldBrightText).setOrigin(0, 0.5);
+      this.root.add(fitText(prompt, titleRoom, titleH));
+    }
     if (!phone) fitText(title, titleRoom);
-    this.root.add(title.setVisible(title.width <= titleRoom));
+    this.root.add(title.setVisible(!picking && title.width <= titleRoom));
     // Only show the level when it fits between the title and actions.
     const levelX = title.x + title.width + 16;
     const levelRoom = buttonsLeft - 8 - levelX;
     const level = label(this, levelX, title.y + title.height - (phone ? 18 : compact ? 20 : 26), levelLine(character), UI.size.small, UI.goldBrightText);
     if (!phone) fitText(level, levelRoom);
-    this.root.add(level.setVisible(level.width <= levelRoom));
+    this.root.add(level.setVisible(!picking && level.width <= levelRoom));
     const backX = width - m - backW / 2;
     const talentsX = backX - backW / 2 - headerGap - talentsW / 2;
     this.root.add(makeButton(this, backX, headerY, backW, headerBtnH, t('common.back'), () => this.back()));
@@ -230,8 +235,8 @@ export class InventoryScene extends Phaser.Scene {
     const rules = itemsData.rules;
     const cols = 6;
     const rows = Math.ceil(rules.stashSize / cols);
-    const headerH = phone ? (mailTab ? TOUCH_MIN + 2 : 34) : compact ? 38 : 54;
-    const sGap = phone && mailTab ? 2 : compact ? 4 : 6;
+    const headerH = SHOW_CRAFT_TAB && compact ? TOUCH_MIN + 2 : phone ? (mailTab ? TOUCH_MIN + 2 : 34) : compact ? 38 : 54;
+    const sGap = phone && (SHOW_CRAFT_TAB || mailTab) ? 2 : compact ? 4 : 6;
     const panelGap = phone ? 6 : compact ? 8 : 16;
     const gap = phone ? 6 : compact ? 8 : 14;
     const stashInset = phone ? 12 : 14;
@@ -246,10 +251,14 @@ export class InventoryScene extends Phaser.Scene {
       : Math.min(70, Math.floor((avail - 330) / 4) - 20);
     const minStash = cols * TOUCH_MIN + (cols - 1) * sGap + stashInset * 2;
     const remaining = width - 2 * m - dollW - panelGap - minStash;
+    const stacked = compact && SHOW_CRAFT_TAB && remaining < 0 && avail >= 530;
+    const dollH = stacked ? 3 * (cell + gap + 14) + 20 : avail;
+    const stashTop = stacked ? top + dollH + panelGap : top;
+    const stashH = top + avail - stashTop;
     const centered = phone && remaining < PHONE_DETAILS_MIN_W + panelGap;
     const inset = centered ? Math.max(0, Math.floor(remaining / 2)) : 0;
-    const dollX = m + inset + dollW / 2;
-    this.root.add(makeFrame(this, dollX, top + avail / 2, dollW, avail, 'panel'));
+    const dollX = stacked ? width / 2 : m + inset + dollW / 2;
+    this.root.add(makeFrame(this, dollX, top + dollH / 2, dollW, dollH, 'panel'));
     const gridTop = top + (phone ? 10 : compact ? 14 : headerH);
     const heroY = gridTop + 2 * (cell + 20);
     if (!compact) {
@@ -276,7 +285,7 @@ export class InventoryScene extends Phaser.Scene {
     else {
       // Compact screens: a condensed stats block under the slots, as many of the key rows as fit.
       const statsTop = gridTop + 3 * (cell + gap + 14) - 2;
-      this.buildCompactStats(character, dollX - dollW / 2 + 12, statsTop, dollW - 24, top + avail - 8 - statsTop);
+      this.buildCompactStats(character, dollX - dollW / 2 + 12, statsTop, dollW - 24, top + dollH - 8 - statsTop);
     }
 
     // Stash.
@@ -284,17 +293,17 @@ export class InventoryScene extends Phaser.Scene {
     const fitCell = Math.floor((width - 2 * m - dollW - 2 * panelGap - 2 * stashInset - 5 * sGap - (phone ? PHONE_DETAILS_MIN_W : 280)) / cols);
     if (centered) sCellMax = TOUCH_MIN;
     else if (fitCell >= TOUCH_MIN) sCellMax = Math.min(sCellMax, fitCell);
-    const footerRoom = avail - headerH - rows * (TOUCH_MIN + sGap);
+    const footerRoom = stashH - headerH - rows * (TOUCH_MIN + sGap);
     const footer = footerRoom >= 48 ? 48 : footerRoom >= 28 ? 28 : 16;
-    const sCell = Math.floor(Math.min(sCellMax, (avail - headerH - footer) / rows - sGap));
+    const sCell = Math.floor(Math.min(sCellMax, (stashH - headerH - footer) / rows - sGap));
     const stashW = cols * sCell + (cols - 1) * sGap + stashInset * 2;
-    const stashX = dollX + dollW / 2 + panelGap + stashW / 2;
-    this.root.add(makeFrame(this, stashX, top + avail / 2, stashW, avail, 'panel'));
+    const stashX = stacked ? width / 2 : dollX + dollW / 2 + panelGap + stashW / 2;
+    this.root.add(makeFrame(this, stashX, stashTop + stashH / 2, stashW, stashH, 'panel'));
     const items = this.app.profile.stash.items;
     // Tabs: Stash (equip / salvage) and Craft; the tab row doubles as the stash header.
     const tabW = Math.min(phone ? 88 : compact ? 100 : 124, Math.floor((stashW - 92) / 2));
     const tabH = phone ? 28 : compact ? 32 : 36;
-    const tabY = top + headerH / 2 + 1;
+    const tabY = stashTop + headerH / 2 + 1;
     const tabsLeft = stashX - stashW / 2 + (phone ? 10 : 12);
     if (!SHOW_CRAFT_TAB && !mailTab) {
       this.root.add(heading(this, tabsLeft + 4, tabY, t('inv.stash'), compact ? 19 : 26).setOrigin(0, 0.5));
@@ -308,7 +317,7 @@ export class InventoryScene extends Phaser.Scene {
     const wallet = this.app.profile.currency;
     const headerText = this.tab === 'mail'
       ? t('inv.mail', { count: overflow.length }) + '/' + rules.overflow.size
-      : items.length + ' / ' + rules.stashSize + (footer === 16 ? '  ◆ ' + (wallet[SALVAGE_CURRENCY] ?? 0) : '');
+      : items.length + ' / ' + rules.stashSize + (footer === 16 && !SHOW_CRAFT_TAB ? '  ◆ ' + (wallet[SALVAGE_CURRENCY] ?? 0) : '');
     const headerRight = stashX + stashW / 2 - stashInset;
     const headerRoom = headerRight - (tabsLeft + (SHOW_CRAFT_TAB ? tabW * 2 + 6 : tabW) + 10);
     const info = fitText(label(this, headerRight, tabY, headerText, UI.size.small, UI.muted).setOrigin(1, 0.5), headerRoom);
@@ -320,13 +329,13 @@ export class InventoryScene extends Phaser.Scene {
     const shown = mail ? overflow : items;
     for (let i = 0; i < cells; i++) {
       const x = stashX - stashW / 2 + stashInset + sCell / 2 + (i % cols) * (sCell + sGap);
-      const y = top + headerH + sCell / 2 + Math.floor(i / cols) * (sCell + sGap);
+      const y = stashTop + headerH + sCell / 2 + Math.floor(i / cols) * (sCell + sGap);
       const item = shown[i];
       if (item) this.buildStashCell(item, x, y, sCell, mail ? 'overflow' : 'stash');
       else this.root.add(this.add.rectangle(x, y, sCell, sCell, 0x0b0808, 0.8).setStrokeStyle(1, 0x65432b));
     }
     if (!mail) {
-      const gridBottom = top + headerH + rows * (sCell + sGap) - sGap;
+      const gridBottom = stashTop + headerH + rows * (sCell + sGap) - sGap;
       const room = top + avail - gridBottom;
       const left = stashX - stashW / 2 + stashInset;
       const span = stashW - 2 * stashInset;
@@ -334,8 +343,8 @@ export class InventoryScene extends Phaser.Scene {
         this.root.add(this.add.rectangle(left, gridBottom + 10, span, 3, 0x65432b).setOrigin(0));
         this.root.add(this.add.rectangle(left, gridBottom + 10, span * items.length / rules.stashSize, 3, UI.gold).setOrigin(0));
       }
-      if (room > 124 && items.length) {
-        this.root.add(label(this, stashX, gridBottom + (room - 34) / 2, t('inv.emptyHint'), 16, UI.muted)
+      if (room > 124 && items.length && (this.tab !== 'craft' || stacked)) {
+        this.root.add(label(this, stashX, gridBottom + (room - 34) / 2, t(this.tab === 'craft' ? 'craft.pickItem' : 'inv.emptyHint'), 16, UI.muted)
           .setOrigin(0.5).setAlign('center').setWordWrapWidth(span));
       }
       if (room >= 28) [SALVAGE_CURRENCY, ESSENCE_CURRENCY].forEach((currency, i) => {
@@ -347,7 +356,7 @@ export class InventoryScene extends Phaser.Scene {
     }
     if (mail) {
       // What the mail is (and how full the stash is), under its grid.
-      const hintTop = top + headerH + Math.ceil(cells / cols) * (sCell + sGap) + (phone ? 0 : 4);
+      const hintTop = stashTop + headerH + Math.ceil(cells / cols) * (sCell + sGap) + (phone ? 0 : 4);
       const hintRoom = top + avail - (phone ? 5 : 10) - hintTop;
       const hint = label(this, stashX, hintTop, t('inv.mailHint', { stash: items.length, size: rules.stashSize }), UI.size.small, UI.muted)
         .setOrigin(0.5, 0)
@@ -362,7 +371,7 @@ export class InventoryScene extends Phaser.Scene {
     const spare = width - m - detailsLeft;
     // The crafting panel needs more room than an item tooltip: on narrow screens it covers the whole content area.
     this.detailsArea =
-      (this.tab === 'craft' ? spare >= 280 && (spare >= CRAFT_TWO_COLUMNS_W || avail >= CRAFT_ONE_COLUMN_H) : spare >= (phone ? PHONE_DETAILS_MIN_W : 280))
+      (this.tab === 'craft' ? spare >= CRAFT_TWO_COLUMNS_W || (spare >= 330 && avail >= CRAFT_ONE_COLUMN_H) : spare >= (phone ? PHONE_DETAILS_MIN_W : 280))
         ? { x: detailsLeft, y: top, w: spare, h: avail, overlay: false }
         : { x: m, y: top, w: width - m * 2, h: avail, overlay: true };
     this.buildDetails();
@@ -578,8 +587,8 @@ export class InventoryScene extends Phaser.Scene {
 
   private setTab(tab: InventoryTab): void {
     if (tab === this.tab || (tab === 'craft' && !SHOW_CRAFT_TAB)) return;
-    // Mail items and stash items are never picked in the same view.
-    if (tab === 'mail' || this.tab === 'mail') this.selection = undefined;
+    // Leave the crafting selection behind so a second tap cannot equip it.
+    if (tab === 'mail' || this.tab === 'mail' || this.tab === 'craft') this.selection = undefined;
     this.tab = tab;
     this.message = '';
     this.craftAffix = undefined;
@@ -602,6 +611,8 @@ export class InventoryScene extends Phaser.Scene {
       }
       return;
     }
+    // Block clicks through the gaps between controls to the stash underneath.
+    if (area.overlay) this.details.add(this.add.rectangle(area.x, area.y, area.w, area.h, 0, 0).setOrigin(0).setInteractive());
     const owner = this.character;
     const flash = this.craftFlash;
     this.craftFlash = undefined;
@@ -926,6 +937,10 @@ export class InventoryScene extends Phaser.Scene {
   }
 
   private back(): void {
+    if (this.tab === 'craft' && this.character) {
+      this.setTab('items');
+      return;
+    }
     this.scene.start('main-menu');
   }
 }
