@@ -39,6 +39,17 @@ At each altar the Necromancer calls his loved ones by name. Each call instead mu
 | Map 40, final altar | In the current encounter, silence the last summons and end with the Lord's voice demanding a report from his silent army. Reserve his confrontation for a playable Lord fight. |
 | Last Lord encounter, when playable | Have him address the wanderer as a rebellious subject. Close on the survivors keeping the fire lit after the order falls silent. |
 
+## Enemy clues in map descriptions
+
+Use the [wave roster](mobs.md) to distinguish guaranteed introductions from possible encounters. A shield left behind on map 4 foreshadows the shieldbearers available from map 5. Orders for gravediggers on map 15 and a cult shrine on map 21 work even when neither enemy appears.
+
+| First wave | Later clues |
+| --- | --- |
+| 25 · The swords on the royal relief send the Bone Berserkers charging. | Connect the first banner to the king’s vanguard on 29 and show it ahead of the last company on 39. Keep the missing hands on 26 unexplained. |
+| 30 · A Dark Priest traces the ancient mark on the first victory stone. | Put the survivors’ names in the healing prayer on 32. On 38, let the prayer mend soldiers’ bones while the mage calls for his family. |
+| 35 · The Naga guards the debt beneath the absent king’s throne. | Trace her venom from the decrees on 36 to the campfire on the war table on 37. |
+| 40 · The Lord’s Executioner treats retreat toward the fire as desertion. | Keep the Necromancer at the altar. The Lord speaks only after victory. |
+
 ## ZBT-1 ending after the first victory on map 40
 
 > The last altar went dark. For the first time in years, the dead fell silent.
