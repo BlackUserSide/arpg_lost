@@ -55,6 +55,7 @@ export const CLASS_LOOKS: readonly ClassLook[] = [
 
 export const MOB_SPRITES: Readonly<Record<string, string>> = {
   zombie: 'skeleton_warrior',
+  boneBerserker: 'skeleton_warrior',
   runner: 'skeleton_minion',
   archer: 'skeleton_archer',
   necromancer: 'necromancer',
@@ -80,6 +81,7 @@ export const ATTACK_ANIMS: Readonly<Record<string, string>> = {
  * ability resolves. Sets without the sheet just stand.
  */
 export const CAST_ANIMS: Readonly<Record<string, string>> = {
+  charge: 'attack',
   nova: 'cast_nova',
   summon: 'cast_summon',
   projectileFan: 'cast_spears',

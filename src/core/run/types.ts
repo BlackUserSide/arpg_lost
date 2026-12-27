@@ -45,6 +45,10 @@ export interface MobPoolEntry {
   readonly weight: number;
   /** First map level it appears on; absent = 1. */
   readonly minMapLevel?: number;
+  /** When present, only these campaign maps may roll this entry. */
+  readonly mapLevels?: readonly number[];
+  /** Ensure the first wave on minMapLevel includes this mob. */
+  readonly guaranteeDebut?: boolean;
 }
 
 /** An elite modifier that can be rolled from `minMapLevel` on. */

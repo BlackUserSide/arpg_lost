@@ -103,6 +103,7 @@ export const mapsData: MapsData = {
         { mobId: 'boneThrower', weight: 1, minMapLevel: 10 },
         { mobId: 'gravedigger', weight: 1, minMapLevel: 15 },
         { mobId: 'cultist', weight: 1, minMapLevel: 20 },
+        { mobId: 'boneBerserker', weight: 1, minMapLevel: 25, mapLevels: [25, 26, 29, 37, 39], guaranteeDebut: true },
       ],
     },
     elites: {

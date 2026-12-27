@@ -20,6 +20,8 @@ const VIOLET_DARK = 0x2a0a40;
 const VIOLET_PALE = 0xd8b8ff;
 const COLD = 0x9fe4ff;
 const BONE = 0xe8dcc0;
+const STANDARD_RED = 0xb72c21;
+const CHARGE_EDGE = 0xff9052;
 const NECRO_GREEN = 0x7dff9a;
 const GRAVE_RIM = 0xc04cff;
 /** Grave earth flung by the gravedigger. */
@@ -167,6 +169,20 @@ export class BossFx {
     for (const b of this.bursts) b.active = false;
   }
 
+  /** Flared bone horns and a torn standard distinguish the bearer from an ordinary skeleton. */
+  drawBerserker(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, time: number, charging: boolean): void {
+    const crown = y - h * 0.86;
+    const flutter = Math.sin(time * 9 + x * 0.02) * h * 0.04;
+    for (let side = -1; side <= 1; side += 2) {
+      const s = side * h;
+      top.fillStyle(0x39241b).fillTriangle(x + s * 0.06, crown, x + s * 0.23, crown + h * 0.12, x + s * 0.4, crown - h * 0.27);
+      top.fillStyle(BONE).fillTriangle(x + s * 0.1, crown, x + s * 0.22, crown + h * 0.07, x + s * 0.38, crown - h * 0.25);
+      top.fillStyle(STANDARD_RED).fillTriangle(x, crown + h * 0.21, x + s * 0.24, crown + h * 0.13,
+        x + s * 0.33 + flutter, crown + h * (charging ? 0.32 : 0.53));
+    }
+    top.fillStyle(CHARGE_EDGE).fillCircle(x, crown + h * 0.21, h * 0.045);
+  }
+
   /**
    * A mob winding up `ability`: the telegraph for its kind. (bx, by) world position of the caster (display), (x, y)
    * its feet on screen, `bodyRadius` its world body radius, `bodyHeight` its sprite height in screen px.
@@ -176,7 +192,7 @@ export class BossFx {
     const pulse = 0.5 + 0.5 * Math.sin(time * 14);
     // Gathering power at the staff / hands: every wind-up shows it, so any cast reads as "something is coming".
     const hy = y - bodyHeight * 0.78;
-    const glow = cast.kind === 'summon' ? NECRO_GREEN : cast.kind === 'projectileFan' ? BONE : VIOLET;
+    const glow = cast.kind === 'charge' ? CHARGE_EDGE : cast.kind === 'summon' ? NECRO_GREEN : cast.kind === 'projectileFan' ? BONE : VIOLET;
     top.fillStyle(glow, 0.12 + 0.18 * p).fillCircle(x, hy, 10 + 14 * p);
     top.fillStyle(0xffffff, 0.25 + 0.35 * p * pulse).fillCircle(x, hy, 3 + 3 * p);
     g.fillStyle(VIOLET_DARK, 0.25 + 0.2 * p).fillEllipse(x, y, bodyRadius * 3.4, bodyRadius * 1.7);
@@ -185,6 +201,24 @@ export class BossFx {
       case 'nova':
         this.drawNovaTelegraph(g, x, y, cast.radius ?? (ability?.kind === 'nova' ? ability.radius : bodyRadius * 4), p, time);
         break;
+      case 'charge': {
+        const reach = cast.chargeDistance ?? 0;
+        const endX = bx + cast.dir.x * reach;
+        const endY = by + cast.dir.y * reach;
+        const sx = isoX(bx, by), sy = isoY(bx, by);
+        const ex = isoX(endX, endY), ey = isoY(endX, endY);
+        const dx = isoX(-cast.dir.y * bodyRadius, cast.dir.x * bodyRadius);
+        const dy = isoY(-cast.dir.y * bodyRadius, cast.dir.x * bodyRadius);
+        g.fillStyle(STANDARD_RED, 0.32 + p * 0.32);
+        g.fillTriangle(sx - dx, sy - dy, sx + dx, sy + dy, ex + dx, ey + dy);
+        g.fillTriangle(sx - dx, sy - dy, ex - dx, ey - dy, ex + dx, ey + dy);
+        g.lineStyle(2, CHARGE_EDGE, 0.85);
+        g.lineBetween(sx - dx, sy - dy, ex - dx, ey - dy);
+        g.lineBetween(sx + dx, sy + dy, ex + dx, ey + dy);
+        const tipX = sx + (ex - sx) * p, tipY = sy + (ey - sy) * p;
+        g.lineStyle(3, BONE, 0.95).lineBetween(tipX - dx, tipY - dy, tipX + dx, tipY + dy);
+        break;
+      }
       case 'projectileFan':
         if (ability?.kind === 'projectileFan') this.drawSpearLanes(g, top, cast, ability.count, ability.spreadDeg, ability.flightRange, ability.radius, bx, by, bodyRadius, p, time);
         break;

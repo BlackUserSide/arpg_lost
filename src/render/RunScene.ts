@@ -2445,6 +2445,9 @@ export class RunScene extends Phaser.Scene {
       }
       // Ability telegraphs, the immune roar and the later-phase mark (mobs with abilities).
       const bodyHeight = BODY_PX * actor.scale;
+      if (mob.defId === 'boneBerserker') {
+        this.bossFx.drawBerserker(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, et, !!mob.charge);
+      }
       if (mob.phaseTransition) {
         const pause = mob.phaseTransition;
         this.bossFx.drawImmuneAura(g, enemyTop, actor.sprite.x, actor.sprite.y, radius, bodyHeight, 1 - pause.remaining / Math.max(1e-6, pause.total), et, edt);

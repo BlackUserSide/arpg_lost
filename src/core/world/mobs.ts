@@ -67,7 +67,7 @@ export function updateMobs(ctx: Ctx, dt: number): void {
 
     // The hero, a decoy taunting this mob or the nearest raised ally (mobTarget): the mob chases and attacks it the same way.
     const target = mobTarget(world, mob, mobRank(def, mob) === 'boss');
-    // Busy with an ability (its start, wind-up or resolve step): the mob stands still, does not use its basic attack,
+    // Busy with an ability (including charge movement): the mob does not walk or use its basic attack,
     // and the basic attack timer waits.
     if (def.abilities && updateMobAbilities(ctx, mob, def, target, speedFactor, dt)) continue;
     // Fast elites (actionSpeed) attack more often.
@@ -212,9 +212,12 @@ function separateMobs(world: WorldState): void {
   const { mobs, player } = world;
   for (let i = 0; i < mobs.length; i++) {
     const a = mobs[i]!;
+    // Separation must not move a telegraphed lane or deflect a charging mob.
+    if (a.charge || a.casting?.kind === 'charge') continue;
     const ra = a.radius;
     for (let j = i + 1; j < mobs.length; j++) {
       const b = mobs[j]!;
+      if (b.charge || b.casting?.kind === 'charge') continue;
       const rb = b.radius;
       const d = distance(a.pos, b.pos);
       const overlap = ra + rb - d;
