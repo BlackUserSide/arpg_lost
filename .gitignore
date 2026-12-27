@@ -15,3 +15,4 @@ art_src/rigged/*
 # Generated simulation results
 /docs/simulations/*.csv
 /docs/simulations/*.json
+/docs
