@@ -22,7 +22,7 @@ Passed 951 tests in 63 files, lint and `npm run build -- --mode crazygames` with
 
 **Check sequence**
 
-1. **ZBT-1.** On PC and phone, complete training, battle, obtain rewards, and repeat run. Reload the page and verify the character, inventory, and open map. Record device, FPS, class, run time, and reasons for losses.
+1. **ZBT-1.** Before testing starts, add [new wave enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72). On PC and phone, complete training, battle, obtain rewards, and repeat run. Reload the page and verify the character, inventory, and open map. Record device, FPS, class, run time, and reasons for losses.
 2. **After ZBT-1.** Based on results, adjust balance and repeat problematic scenarios on ZBT-2. Individually verify late maps and experience gain tempo.
 3. **Until Basic Launch.** Verify remaining stages 0.6–0.8, especially content, playtests, and DE/PL analysis. Check candidate 0.9 in Preview on PC and phone.
 

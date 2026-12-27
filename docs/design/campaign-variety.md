@@ -9,7 +9,9 @@ Give players a reason to change how they move and fight when the campaign return
 
 ## Rules
 
-The designer confirmed the following minimum for Basic Launch. All three rows are required.
+**Before ZBT-1**, add [new enemy types](https://github.com/BlackUserSide/arpg_lost/issues/72) to campaign waves. Changing the mix of existing enemies alone does not meet this requirement. The designer still needs to confirm the number and roles of the new enemies.
+
+The designer confirmed the following additional minimum for Basic Launch. All three rows are required.
 
 | Launch essential | Reason |
 | --- | --- |
