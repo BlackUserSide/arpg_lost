@@ -37,7 +37,7 @@ A 3–5 minute run with a clear rhythm: sprint through rooms, preparation, battl
 - Maps have a level; higher levels provide better loot (from briefing).
 - Decision 2026-10-23: **up to map level 40, progression is linear.** Map list: 1, 2, 3…; defeating the boss on map N → unlocks map N+1. Any opened map can be returned to.
 - Decision 2026-10-23: **map progress is individual per hero.** New heroes start at map 1. Heroes created before maps existed receive unlocked maps up to their level (save migration).
-- Decision 2026-10-23: **map selection in hub:** the "Underground" button immediately takes the player to the highest unlocked map; next to it, a list of unlocked maps to return to a lower one. The world map screen — possibly at 0.6 scale with lore.
+- **Map selection in camp:** the dungeon shortcut shows the highest unlocked number and name and starts it immediately. With multiple maps unlocked, tap a number in Maps to preview its name and description, then confirm entry. The run briefly shows the same text on arrival. Pause to read it again. Victory includes the cleared destination name. See [campaign lore](campaign-lore.md) for the narrative sequence.
 - Decision 2026-10-23: **monsters grow stronger with map level** — health, damage, and armor increase with each level, and at certain levels, **new monster types** are added (details in `mobs.md`).
 - Decision 2026-10-23: **an item from a map cannot exceed map level + 3** (all bonuses combined: boss, speed, etc.).
 

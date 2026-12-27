@@ -1,5 +1,5 @@
 import { chaptersEnabled, objectiveTime } from '../experiment';
-import { missionLabel } from './runText';
+import { mapCopy, missionLabel } from './runText';
 import { missionFor } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { unspentPoints } from '../core/passives/allocation';
@@ -120,6 +120,7 @@ export class MainMenuScene extends Phaser.Scene {
   private languageBusy = false;
   /** The map list (replay a lower map) is open over the menu. */
   private mapsOpen = false;
+  private previewMap = 0;
   /** The QA panel (closed-beta shortcuts, only in QA mode) is open over the menu. */
   private qaOpen = false;
   /** Result of the last QA action, shown in the panel until it closes. */
@@ -495,7 +496,7 @@ export class MainMenuScene extends Phaser.Scene {
     fitText(caption, w - 24, h - subSize - 14);
     caption.setY(-subSize * 0.5);
     const mission = chaptersEnabled && missionFor(hero.maps, unlockedMap(hero), objectiveTime);
-    const action = mission ? missionLabel(mission) : t('menu.mapN', { map: unlockedMap(hero) }) + (chaptersEnabled ? ' · ' + t('chapter.boss') : '');
+    const action = mission ? missionLabel(mission) : mapCopy(unlockedMap(hero)).title + (chaptersEnabled ? ' · ' + t('chapter.boss') : '');
     const sub = label(this, 0, caption.y + caption.height / 2 + subSize * 0.55, action, subSize, UI.goldBrightText, true).setOrigin(0.5);
     sub.setStroke('#120a04', 3);
     button.add(fitText(sub, w - 24));
@@ -505,16 +506,14 @@ export class MainMenuScene extends Phaser.Scene {
   private addMapsButton(x: number, y: number, w: number, h: number): void {
     this.root.add(
       makeButton(this, x, y, w, h, t('menu.maps'), () => {
+        this.previewMap = 0;
         this.mapsOpen = true;
         this.build();
       }),
     );
   }
 
-  /**
-   * Map choice (docs/design/maps.md): every unlocked map of the hero as a tile, the highest one highlighted; a tap
-   * starts that map. Tapping outside or the cross closes the list.
-   */
+  // Preview a destination before entering. The camp shortcut still starts immediately.
   private buildMapList(hero: CharacterRecord, compact: boolean): void {
     const { width, height } = this.scale;
     const close = (): void => {
@@ -524,12 +523,13 @@ export class MainMenuScene extends Phaser.Scene {
     const shade = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6).setInteractive();
     shade.on('pointerup', close);
     const maps = availableMaps(hero);
-    const highest = maps[maps.length - 1] ?? 1;
+    const selected = maps.includes(this.previewMap) ? this.previewMap : unlockedMap(hero);
+    const copy = mapCopy(selected);
     const phone = this.sizes === MENU_SIZES.phone;
     const panelW = Math.min(compact ? (phone ? 560 : 620) : 680, width - 16);
     const pad = phone ? 10 : compact ? 12 : 20;
     const headerH = phone ? 40 : compact ? 50 : 66;
-    const hintH = phone ? 24 : compact ? 26 : 32;
+    const hintH = phone ? 74 : 96;
     const tileGap = compact ? 6 : 8;
     // Columns: as many as fit at a comfortable touch size (at most 10), but no more than there are maps.
     const minTileW = phone ? 44 : compact ? 52 : 60;
@@ -546,18 +546,27 @@ export class MainMenuScene extends Phaser.Scene {
     const panel = makeFrame(this, width / 2, height / 2, panelW, panelH, 'panel').setInteractive();
     this.root.add([shade, panel]);
     const closeSize = phone ? 30 : compact ? 34 : 40;
-    this.root.add(fitText(heading(this, width / 2, top + (phone ? 20 : compact ? 25 : 33), t('menu.mapsTitle'), phone ? 18 : compact ? 22 : 28).setOrigin(0.5), panelW - closeSize * 2 - 40));
+    this.root.add(fitText(heading(this, width / 2, top + (phone ? 20 : compact ? 25 : 33), copy.title, phone ? 18 : compact ? 22 : 28).setOrigin(0.5), panelW - closeSize * 2 - 40));
     this.root.add(makeButton(this, width / 2 + panelW / 2 - closeSize / 2 - 10, top + closeSize / 2 + (phone ? 6 : 10), closeSize, closeSize, '✕', close));
     const left = width / 2 - gridW / 2;
     const gridTop = top + headerH;
     maps.forEach((map, i) => {
       const x = left + (i % cols) * (tileW + tileGap) + tileW / 2;
       const y = gridTop + Math.floor(i / cols) * (tileH + tileGap) + tileH / 2;
-      const current = map === highest;
-      this.root.add(makeCard(this, x, y, tileW, tileH, current, () => this.play(hero.id, map)));
+      const current = map === selected;
+      this.root.add(makeCard(this, x, y, tileW, tileH, current, () => {
+        this.previewMap = map;
+        this.build();
+      }));
       this.root.add(label(this, x, y, String(map), compact ? UI.size.body : UI.size.heading, current ? UI.goldBrightText : UI.text, true).setOrigin(0.5));
     });
-    this.root.add(fitText(label(this, width / 2, gridTop + gridH + hintH / 2 + 2, t('menu.mapsHint'), UI.size.small, UI.muted).setOrigin(0.5), panelW - pad * 2));
+    const footerY = gridTop + gridH + hintH / 2 + 4;
+    const buttonW = phone ? 158 : 190;
+    const textW = panelW - pad * 2 - buttonW - 12;
+    const description = label(this, width / 2 - (buttonW + 12) / 2, footerY, copy.description, phone ? UI.size.small : UI.size.body);
+    this.root.add(description.setOrigin(0.5).setWordWrapWidth(textW).setAlign('center'));
+    this.root.add(makeButton(this, width / 2 + (panelW - buttonW) / 2 - pad, footerY, buttonW, phone ? 40 : 48,
+      t('menu.play'), () => this.play(hero.id, selected), 'primary'));
   }
 
   /**
