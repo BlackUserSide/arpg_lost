@@ -3,6 +3,7 @@ import { mapCopy, missionLabel } from './runText';
 import { missionFor, ward, requiredWins } from '../core/run/chapters';
 import * as Phaser from 'phaser';
 import { distance, normalize, vec, type Vec2 } from '../core/math';
+import { canHeal } from '../core/world/abilities';
 import type { Content, MobRank } from '../core/world/content';
 import {
   actionReady,
@@ -1963,12 +1964,13 @@ export class RunScene extends Phaser.Scene {
       }
       case 'hostileZoneSpawn': {
         // An exploding elite's death circle grows in on its own (drawDeathZone); the violet pop is the grave circles'.
-        if (event.source === 'eliteDeath') break;
+        if (event.source === 'eliteDeath' || event.abilityId === 'venomSpit') break;
         const s = toScreen(event.pos);
         this.bossFx.zoneDropped(s.x, s.y, event.radius);
         break;
       }
       case 'hostileZoneErupt': {
+        if (event.abilityId === 'venomSpit') break;
         const s = toScreen(event.pos);
         if (event.source === 'eliteDeath') {
           this.eliteFx.blast(s.x, s.y, event.radius);
@@ -2383,10 +2385,11 @@ export class RunScene extends Phaser.Scene {
       const { x, y } = view.actor.sprite;
       this.allyFx.drawAlly(allyGround, top, x, y, ally.radius, BODY_PX * view.actor.scale, ally.life / ally.maxLife, ally.remaining / ally.duration, this.world.time, ally.id);
     }
-    // Grave circles (hostile zones): warning discs filling up until they erupt.
+    // Enemy ground effects, including warnings during projectile flight.
     for (const zone of this.world.hostileZones) {
       const p = toScreen(zone.pos);
       if (zone.source === 'eliteDeath') this.eliteFx.drawDeathZone(g, enemyTop, zone, p.x, p.y, et, edt);
+      else if (zone.pulses) this.bossFx.drawVenom(g, enemyTop, zone, p.x, p.y, et, this.firesWith(zone.eliteModifier));
       else this.bossFx.drawHostileZone(g, zone, p.x, p.y, et, this.firesWith(zone.eliteModifier));
     }
 
@@ -2445,6 +2448,12 @@ export class RunScene extends Phaser.Scene {
       }
       // Ability telegraphs, the immune roar and the later-phase mark (mobs with abilities).
       const bodyHeight = BODY_PX * actor.scale;
+      if (mob.defId === 'darkPriest') {
+        this.bossFx.drawPriest(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, !!mob.casting);
+      }
+      if (mob.defId === 'boneBerserker') {
+        this.bossFx.drawBerserker(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight, et, !!mob.charge);
+      }
       if (mob.phaseTransition) {
         const pause = mob.phaseTransition;
         this.bossFx.drawImmuneAura(g, enemyTop, actor.sprite.x, actor.sprite.y, radius, bodyHeight, 1 - pause.remaining / Math.max(1e-6, pause.total), et, edt);
@@ -2453,6 +2462,14 @@ export class RunScene extends Phaser.Scene {
       if (cast) {
         const def = getMob(this.content, mob.defId);
         const ability = def.abilities?.list.find((a) => a.id === cast.abilityId);
+        if (ability?.kind === 'heal') {
+          for (const ally of this.world.mobs) {
+            if (!canHeal(this.content, mob, ally, ability.radius)) continue;
+            const target = this.mobs.get(ally.id);
+            if (target) this.bossFx.drawHealBeam(enemyTop, actor.sprite.x, actor.sprite.y, bodyHeight,
+              target.sprite.x, target.sprite.y - BODY_PX * target.scale * 0.55);
+          }
+        }
         this.bossFx.drawCast(g, enemyTop, cast, ability, actor.display.x, actor.display.y, actor.sprite.x, actor.sprite.y, radius, bodyHeight, et, edt);
       }
       const frozenLook = Math.max(mob.freeze, mob.freezeSlow);

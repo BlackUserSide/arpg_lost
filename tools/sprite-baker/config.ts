@@ -242,6 +242,20 @@ export const CHARACTERS: readonly BakeCharacter[] = [
     ],
   },
   {
+    // Export art_src/Naga.blend with naga.py before baking.
+    id: 'naga',
+    model: 'Naga.glb',
+    hide: [],
+    height: 64,
+    anims: [
+      { id: 'idle', clip: 'idle', frames: 8, loop: true },
+      { id: 'run', clip: 'run', frames: 8, loop: true },
+      { id: 'cast_summon', clip: 'spit', frames: 7, fps: 16, loop: false },
+      { id: 'hit', clip: 'hit', frames: 4, fps: 20, loop: false },
+      { id: 'death', clip: 'death', frames: 8, fps: 12, loop: false, clipBelowGround: true },
+    ],
+  },
+  {
     // Summoner: normal-sized Skeleton_Mage, no staff (the boss has a staff and a red hat), violet hat and robe.
     id: 'cultist',
     model: 'Skeleton_Mage.glb',

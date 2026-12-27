@@ -36,7 +36,7 @@ import { confirmDialog, fadeIn, fitText, heading, label, makeButton, makeCard, m
 // claimed into the stash once there is room.
 
 // Temporary UI switch. Craft rules, materials, salvage and save data stay active.
-const SHOW_CRAFT_TAB = false;
+const SHOW_CRAFT_TAB = true;
 const CRAFT_DATA: CraftData = { items: itemsData, crafting: craftingRules };
 /** Below this shrink factor the item tooltip drops its tier detail lines instead of shrinking further. */
 const TOOLTIP_DETAIL_MIN_SCALE = 0.8;

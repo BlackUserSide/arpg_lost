@@ -551,6 +551,43 @@
         "fps": 8,
         "loop": false
       }
+    },
+    "naga": {
+      "idle": {
+        "file": "naga_idle.png",
+        "atlas": "naga_idle.json",
+        "frames": 8,
+        "fps": 5.33,
+        "loop": true
+      },
+      "run": {
+        "file": "naga_run.png",
+        "atlas": "naga_run.json",
+        "frames": 8,
+        "fps": 12,
+        "loop": true
+      },
+      "cast_summon": {
+        "file": "naga_cast_summon.png",
+        "atlas": "naga_cast_summon.json",
+        "frames": 7,
+        "fps": 16,
+        "loop": false
+      },
+      "hit": {
+        "file": "naga_hit.png",
+        "atlas": "naga_hit.json",
+        "frames": 4,
+        "fps": 20,
+        "loop": false
+      },
+      "death": {
+        "file": "naga_death.png",
+        "atlas": "naga_death.json",
+        "frames": 8,
+        "fps": 12,
+        "loop": false
+      }
     }
   }
 }

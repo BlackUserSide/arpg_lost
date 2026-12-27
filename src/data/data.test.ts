@@ -321,7 +321,11 @@ describe('mob abilities (the boss and the map casters)', () => {
         expect(a.cooldown, label).toBeGreaterThan(0);
         expect(a.windUp, label).toBeGreaterThanOrEqual(0);
         expect(a.minPhase ?? 1, label).toBeLessThanOrEqual(set.phases.length + 1);
-        if (a.kind === 'summon') {
+        if (a.kind === 'heal') {
+          expect(a.radius, label).toBeGreaterThan(0);
+          expect(a.fraction, label).toBeGreaterThan(0);
+          expect(a.fraction, label).toBeLessThanOrEqual(1);
+        } else if (a.kind === 'summon') {
           expect(a.count, label).toBeGreaterThan(0);
           expect(a.maxAlive, label).toBeGreaterThanOrEqual(a.count);
           for (const e of a.pool) {
@@ -335,8 +339,14 @@ describe('mob abilities (the boss and the map casters)', () => {
         } else {
           // Every damaging ability is telegraphed.
           for (const range of Object.values(a.damage)) expect(range.min, label).toBeLessThanOrEqual(range.max);
-          if (a.kind === 'groundZones') expect(a.delay, label).toBeGreaterThan(0);
-          else expect(a.windUp, label).toBeGreaterThan(0);
+          if (a.kind === 'groundZones') {
+            expect(a.delay, label).toBeGreaterThan(0);
+            if (a.pulses) {
+              expect(Number.isInteger(a.pulses.count), label).toBe(true);
+              expect(a.pulses.count, label).toBeGreaterThan(0);
+              expect(a.pulses.interval, label).toBeGreaterThan(0);
+            }
+          } else expect(a.windUp, label).toBeGreaterThan(0);
         }
       }
     }
@@ -350,6 +360,11 @@ describe('mob abilities (the boss and the map casters)', () => {
           // From touching the body to outside radius + hero radius within the wind-up.
           const walk = a.radius - mob.radius;
           expect(walk / slowestHero, label).toBeLessThanOrEqual(a.windUp);
+        }
+        if (a.kind === 'charge') {
+          expect(a.range, label).toBeGreaterThan(0);
+          expect(a.speed, label).toBeGreaterThan(0);
+          expect((mob.radius + widestHero) / slowestHero, label).toBeLessThan(a.windUp);
         }
         if (a.kind === 'groundZones') expect((a.radius + widestHero) / slowestHero, label).toBeLessThanOrEqual(a.delay);
         if (a.kind === 'projectileFan' && a.count > 1) {

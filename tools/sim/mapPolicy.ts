@@ -59,7 +59,7 @@ export function gearPriority(item: Item, data: ItemsData, classId: string) {
 /** Deterministic input policy shared with the original class comparison. */
 export function playMap(game: Content, layout: MapsData, id: string, level: number, spec: string,
   seed: number, loadout: Loadout, close: boolean, mobility: boolean, orbit: boolean, adaptive = false,
-  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean }) {
+  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean; trackedMob?: string; sidestep?: boolean }) {
   const cls = game.classes[id]!;
   const run = createRun(game, layout, id, seed, loadout, level);
   const w = run.world;
@@ -73,6 +73,9 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   const radius = melee && arc.kind === 'arc' ? arc.radius : 95;
   let potions = 0, charges = 0, cleaves = 0, contacts = 0, counters = 0, cries = 0;
   let hitsTaken = 0;
+  let incoming = 0;
+  const spawned = new Map<number, number>();
+  const killTimes: number[] = [];
   let boss = 0;
   let volley = 0;
   let landed = 0;
@@ -86,6 +89,9 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const t = currentTemplate(run, layout);
     if (experiment?.normalHits) for (const m of w.mobs) {
       if (!normal.has(m.id) && mobRank(game.mobs[m.defId]!, m) === 'normal') normal.set(m.id, 0);
+    }
+    for (const mob of w.mobs) {
+      if (mob.defId === experiment?.trackedMob && !mob.rank && !spawned.has(mob.id)) spawned.set(mob.id, run.elapsed);
     }
     const dist = (m: { pos: typeof p.pos }) => distance(p.pos, m.pos);
     const enemy = [...w.mobs].sort((a, b) => dist(a) - dist(b))[0];
@@ -106,6 +112,8 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const fan = w.mobs.find(m => m.casting?.kind === 'projectileFan' && dist(m) < 170);
     if (fan) move = rotate(sub(p.pos, fan.pos), 1.57);
     if (danger) move = sub(p.pos, danger.pos);
+    // A stationary hero at the exact centre has no outward direction.
+    if (experiment?.sidestep && danger && 'pulses' in danger && danger.pulses && !move.x && !move.y) move = vec(1, 0);
     const extended = adaptive && melee && p.resource >= p.actions.skills[0]!.resourceCost;
     const attack = !!enemy && d < (melee ? (extended ? radius : 70) + enemy.radius : 490);
     const trap = ranger && actionReady(p, p.actions.skills[1]!) && d <= 295 && (spec === 'tr' || d > 155) && p.resource >= 14;
@@ -125,6 +133,11 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
       basicAttack: attack, skills: experiment?.basicOnly ? [false, false, false] : evade ? [false, false, true] : charge ? [false, true, false] : [attack && primary && !trap && !cry && !nova, attack && (trap || nova), attack && cry],
     }, game, layout, dt);
     for (const e of events) {
+      if ((e.type === 'hit' || e.type === 'dot') && e.targetId === p.id) incoming += e.amount;
+      if (e.type === 'death' && spawned.has(e.id)) {
+        killTimes.push(run.elapsed - spawned.get(e.id)!);
+        spawned.delete(e.id);
+      }
       if (e.type === 'hit' && normal.has(e.targetId)) normal.set(e.targetId, normal.get(e.targetId)! + 1);
       if (e.type === 'death' && normal.has(e.id)) {
         experiment?.normalHits?.push(normal.get(e.id)!);
@@ -151,6 +164,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   }
   return {
     run, result: fieldCleared ? 'won' : run.failReason ?? run.status, lastHit,
+    incomingDps: incoming / run.elapsed, killTimes,
     time: run.elapsed, boss: boss ? run.elapsed - boss : 0,
     initial, maxHit, volley, landed, armour, potions, charges, cries, cleaves, contacts, counters, hitsTaken, rooms: run.roomsCleared
   };

@@ -302,6 +302,7 @@ export interface MobState {
   castRecovery?: number;
   /** The telegraphed ability being wound up; absent = not casting. While set the mob neither moves nor attacks. */
   casting?: MobCast;
+  charge?: { abilityId: string; dir: Vec2; remaining: number; hit: boolean };
   /**
    * Minions only: id of the mob that raised them (summon ability). Minions give nothing on death: no XP, no
    * supports, no kill count (designer decision 2026-10-24).
@@ -366,18 +367,18 @@ export interface MobCast {
   /** Full wind-up, seconds (MobAbilityDef.windUp); progress = 1 − remaining / total. */
   readonly total: number;
   /**
-   * Unit direction from the mob to its target when the wind-up started; a projectile fan flies along it. (Ground
+   * Unit direction from the mob to its target when the wind-up started; fans and charges follow it. (Ground
    * zones do not use it: they go where the target is at resolve, see GroundZonesAbilityDef.)
    */
   readonly dir: Vec2;
+  /** Charge distance clipped to the first obstacle or arena boundary. */
+  readonly chargeDistance?: number;
   /** Nova: radius of the coming explosion around the mob (draw the danger circle at the mob's position). */
   readonly radius?: number;
 }
 
 /**
- * A hostile ground zone (grave circle): it does nothing until `remaining` reaches 0, then erupts once
- * ('hostileZoneErupt'), hitting the hero if their centre is within radius + hero radius, and disappears. It
- * outlives its caster's stun (it is already on the ground). Render: draw a warning circle filling up over `total`.
+ * A hostile ground zone outlives its caster. The delay ends in a single eruption or a persistent pool.
  */
 export interface HostileZone {
   readonly id: number;
@@ -388,8 +389,10 @@ export interface HostileZone {
   /** Centre, world units. */
   readonly pos: Vec2;
   readonly radius: number;
-  /** Seconds to the eruption. */
+  /** Seconds to landing, or to the next hit after landing. */
   remaining: number;
+  /** Snapshot of the launch point and pulse schedule for persistent zones. */
+  readonly pulses?: { readonly origin: Vec2; readonly interval: number; left: number; landed: boolean };
   /** Full delay, seconds (GroundZonesAbilityDef.delay). */
   readonly total: number;
   /** The caster's MobState.damageScale when placed (absent = 1). */
@@ -716,7 +719,7 @@ export type WorldEvent =
   | { type: 'mobPhase'; id: number; phase: number; pos: Vec2; transition?: number }
   /** A hero hit reached an immune mob (isImmune) and did nothing. */
   | { type: 'immune'; targetId: number; pos: Vec2 }
-  /** A hostile zone appeared; it erupts `delay` seconds later. */
+  /** A hostile zone appeared; its warning lasts `delay` seconds. */
   | {
       type: 'hostileZoneSpawn';
       zoneId: number;
@@ -730,7 +733,7 @@ export type WorldEvent =
       /** The source mob's elite modifier, if any. */
       eliteModifier?: string;
     }
-  /** A hostile zone erupted and is gone; `hit`: the hero was inside and was hit. */
+  /** A hostile zone erupted or pulsed; `hit`: the hero was inside and was hit. */
   | { type: 'hostileZoneErupt'; zoneId: number; abilityId: string; pos: Vec2; radius: number; hit: boolean; source?: 'eliteDeath'; eliteModifier?: string }
   | { type: 'playerDeath' }
   /**

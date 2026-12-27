@@ -1,6 +1,6 @@
 // Mob abilities (MobDef.abilities): telegraphed special attacks and phases, used by the necromancer boss
 // (docs/design/mobs.md «Бос») and open to any mob through data. Plain state on MobState (phase, abilityTimers,
-// castRecovery, casting) and WorldState.hostileZones; pure functions over the step context.
+// castRecovery, casting, charge) and WorldState.hostileZones; pure functions over the step context.
 //
 // Rules:
 // - A ready ability (its timer and the shared recovery at 0, unlocked by the phase, target in range, usable) starts a
@@ -13,7 +13,7 @@
 // - Stunned, frozen or pushed during a wind-up: the cast is cancelled ('mobCastInterrupted'), the cooldown stays
 //   spent (designer decision 2026-10-24). For a boss only a full stun bar does this (ordinary stuns / freezes are
 //   slows for bosses).
-// - When the wind-up ends the ability resolves ('mobAbility') and the recovery starts. A fan flies along the direction
+// - When the wind-up ends the ability resolves ('mobAbility') and the recovery starts. Fans and charges follow the direction
 //   locked at the start; zones go on the target's position at resolve (designer decision 2026-10-24).
 // - Phases: when life / maxLife falls to a phase's lifeBelow, the next phase starts ('mobPhase'); its abilities unlock
 //   (timer = initialCooldown) and every cooldown / recovery set from then on is × its cooldownMultiplier.
@@ -21,14 +21,14 @@
 //   when it starts during another phase's pause (the new pause replaces the old one).
 
 import { weightedPick } from '../items/generate';
-import { add, distance, fanOffsets, normalize, rotate, scale, sub, vec, type Vec2 } from '../math';
+import { add, clamp, distance, dot, fanOffsets, normalize, rotate, scale, sub, vec, type Vec2 } from '../math';
 import type { BaseDamage } from '../combat/damage';
 import type { MobAbilitiesDef, MobAbilityDef, MobDef } from './content';
 import { damagePlayer, spawnMob } from './mobs';
 import { mobActionSpeedMultiplier } from './eliteModifiers';
 import { timeStopped } from './cheatDeath';
 import { alliesInside, damageAlly } from './allies';
-import { clampToArena, getMob, type Ctx, type HostileZone, type MobState, type WorldState } from './state';
+import { clampToArena, getMob, isBoss, type Ctx, type HostileZone, type MobState, type WorldState } from './state';
 import type { MobTarget } from './zones';
 
 /** Seconds below this count as zero (float rounding of fixed steps); structural, not balance. */
@@ -54,7 +54,7 @@ export function findAbility(def: MobDef, abilityId: string): MobAbilityDef {
 /** Damage of an ability's hit (abilities without damage, e.g. summons, deal none). */
 export function abilityHit(def: MobDef, abilityId: string): { damage: BaseDamage; critChance: number } {
   const a = findAbility(def, abilityId);
-  if (a.kind === 'summon') return { damage: {}, critChance: 0 };
+  if (a.kind === 'summon' || a.kind === 'heal') return { damage: {}, critChance: 0 };
   return { damage: a.damage, critChance: a.critChance ?? 0 };
 }
 
@@ -104,8 +104,9 @@ export function updatePhaseTransition(mob: MobState, dt: number, started: boolea
   return false;
 }
 
-/** Cancels the mob's wind-up, if any ('mobCastInterrupted'); the cooldown stays spent. */
+/** Stops charge movement and cancels the mob's wind-up, if any ('mobCastInterrupted'); the cooldown stays spent. */
 export function interruptCast(ctx: Ctx, mob: MobState): void {
+  delete mob.charge;
   if (!mob.casting) return;
   ctx.events.push({ type: 'mobCastInterrupted', id: mob.id, abilityId: mob.casting.abilityId });
   delete mob.casting;
@@ -113,7 +114,7 @@ export function interruptCast(ctx: Ctx, mob: MobState): void {
 
 /**
  * One step of the mob's ability AI (the mob is able to act this step). Returns true when the mob is busy with an
- * ability this step (a wind-up started, ran or resolved): it then neither moves nor uses its basic attack, and its
+ * ability this step (wind-up, resolve or charge movement): it skips normal walking and attacks, and its
  * basic attack timer does not run.
  */
 export function updateMobAbilities(ctx: Ctx, mob: MobState, def: MobDef, target: MobTarget, speedFactor: number, dt: number): boolean {
@@ -126,12 +127,31 @@ export function updateMobAbilities(ctx: Ctx, mob: MobState, def: MobDef, target:
   for (const id of Object.keys(timers)) timers[id] = snap(timers[id]! - cooldownTick);
   mob.castRecovery = snap((mob.castRecovery ?? 0) - cooldownTick);
 
+  // Keep separation disabled through the last movement step.
+  if (mob.charge?.remaining === 0) delete mob.charge;
+  if (mob.charge) {
+    const charge = mob.charge;
+    const ability = findAbility(def, charge.abilityId);
+    if (ability.kind !== 'charge') throw new Error('Invalid charge ability');
+    const travel = Math.min(charge.remaining, ability.speed * tick);
+    const hero = ctx.world.player;
+    // Sweep the entire step, even if both endpoints miss the hero.
+    const along = clamp(dot(sub(hero.pos, mob.pos), charge.dir), 0, travel);
+    if (!charge.hit && distance(hero.pos, add(mob.pos, scale(charge.dir, along))) <= mob.radius + hero.radius) {
+      charge.hit = true;
+      damagePlayer(ctx, ability.damage, ability.critChance ?? 0, { damageScale: mob.damageScale, eliteModifier: mob.eliteModifier });
+    }
+    mob.pos = add(mob.pos, scale(charge.dir, travel));
+    charge.remaining = snap(charge.remaining - travel);
+    return true;
+  }
+
   const cast = mob.casting;
   if (cast) {
     cast.remaining = snap(cast.remaining - tick);
     if (cast.remaining > 0) return true;
     delete mob.casting;
-    resolveAbility(ctx, mob, def, findAbility(def, cast.abilityId), cast.dir, target);
+    resolveAbility(ctx, mob, def, findAbility(def, cast.abilityId), cast.dir, target, cast.chargeDistance);
     mob.castRecovery = set.recovery * phaseCooldownMultiplier(set, mob.phase ?? 1);
     return true;
   }
@@ -143,10 +163,38 @@ export function updateMobAbilities(ctx: Ctx, mob: MobState, def: MobDef, target:
     if ((a.minPhase ?? 1) > phase || (timers[a.id] ?? Infinity) > 0) continue;
     if (a.range !== undefined && gap > a.range) continue;
     if (a.kind === 'summon' && minionCount(ctx.world, mob.id) >= a.maxAlive) continue;
+    if (a.kind === 'heal' && !ctx.world.mobs.some(m => canHeal(ctx.content, mob, m, a.radius))) continue;
     startCast(ctx, mob, set, a, target);
     return true;
   }
   return false;
+}
+
+/** Check again at resolution so moving out of the beam prevents healing. */
+export function canHeal(content: Ctx['content'], caster: MobState, ally: MobState, radius: number): boolean {
+  return ally.id !== caster.id && ally.life > 0 && ally.life < ally.maxLife
+    && distance(caster.pos, ally.pos) <= radius && !isBoss(content, ally);
+}
+
+/** Distance along a locked ray until the mob's body touches the boundary or a round obstacle. */
+function chargeDistance(world: WorldState, mob: MobState, dir: Vec2, range: number): number {
+  const { pos, radius } = mob;
+  let limit = range;
+  for (const axis of ['x', 'y'] as const) {
+    if (!dir[axis]) continue;
+    const end = axis === 'x' ? world.bounds.width : world.bounds.height;
+    const wall = dir[axis] > 0 ? end - radius : radius;
+    limit = Math.min(limit, (wall - pos[axis]) / dir[axis]);
+  }
+  for (const obstacle of world.obstacles) {
+    const offset = sub(obstacle.pos, pos);
+    const along = dot(offset, dir);
+    if (along <= 0) continue;
+    const across = offset.x * dir.y - offset.y * dir.x;
+    const chordSq = (obstacle.radius + radius) ** 2 - across ** 2;
+    if (chordSq > 0) limit = Math.min(limit, along - Math.sqrt(chordSq));
+  }
+  return Math.max(0, limit);
 }
 
 function startCast(ctx: Ctx, mob: MobState, set: MobAbilitiesDef, a: MobAbilityDef, target: MobTarget): void {
@@ -160,6 +208,7 @@ function startCast(ctx: Ctx, mob: MobState, set: MobAbilitiesDef, a: MobAbilityD
     kind: a.kind,
     remaining: a.windUp,
     total: a.windUp,
+    ...(a.kind === 'charge' ? { chargeDistance: chargeDistance(ctx.world, mob, dir, a.range) } : {}),
     dir,
     ...(radius !== undefined ? { radius } : {}),
   };
@@ -175,10 +224,22 @@ function startCast(ctx: Ctx, mob: MobState, set: MobAbilitiesDef, a: MobAbilityD
   });
 }
 
-function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, dir: Vec2, target: MobTarget): void {
+function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, dir: Vec2, target: MobTarget, travel?: number): void {
   const { world, events } = ctx;
   const base = { type: 'mobAbility' as const, id: mob.id, abilityId: a.id, kind: a.kind, pos: mob.pos };
   switch (a.kind) {
+    case 'heal':
+      for (const ally of world.mobs) {
+        if (canHeal(ctx.content, mob, ally, a.radius)) {
+          ally.life = Math.min(ally.maxLife, ally.life + ally.maxLife * a.fraction);
+        }
+      }
+      events.push(base);
+      return;
+    case 'charge':
+      mob.charge = { abilityId: a.id, dir, remaining: travel ?? 0, hit: false };
+      events.push(base);
+      return;
     case 'projectileFan': {
       const projectileIds: number[] = [];
       for (const offset of fanOffsets(Math.max(1, Math.floor(a.count)), a.spreadDeg)) {
@@ -258,6 +319,9 @@ function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, 
           radius: a.radius,
           remaining: a.delay,
           total: a.delay,
+          ...(a.pulses && { pulses: {
+            origin: vec(mob.pos.x, mob.pos.y), interval: a.pulses.interval, left: a.pulses.count, landed: false,
+          } }),
           ...(mob.damageScale !== undefined ? { damageScale: mob.damageScale } : {}),
           ...(mob.eliteModifier !== undefined ? { eliteModifier: mob.eliteModifier } : {}),
         };
@@ -281,20 +345,27 @@ function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, 
 }
 
 /**
- * Hostile zone timers: a zone erupts when its delay has run out (a zone placed this step already counts this step's
- * dt), hitting the hero if inside (radius + hero radius), then disappears ('hostileZoneErupt'). Runs on world time:
+ * Hostile zones count the placement step. Pools wait a full interval after landing before the first hit.
+ * Single eruptions and final pulses remove their zone. Runs on world time:
  * neither the caster's slows nor its death or stun change it.
  */
 export function updateHostileZones(ctx: Ctx, dt: number): void {
   const { world, content, events } = ctx;
   if (world.hostileZones.length === 0) return;
-  const erupted: number[] = [];
+  const expired: number[] = [];
   for (const zone of world.hostileZones) {
     // Time stop (cheatDeath): the zones wait; a stop started by an earlier zone this step holds the rest at once.
     if (timeStopped(world)) break;
     zone.remaining = snap(zone.remaining - dt);
     if (zone.remaining > 0) continue;
-    erupted.push(zone.id);
+    const pulses = zone.pulses;
+    if (pulses && !pulses.landed) {
+      pulses.landed = true;
+      zone.remaining = pulses.interval;
+      continue;
+    }
+    if (pulses && --pulses.left > 0) zone.remaining = pulses.interval;
+    else expired.push(zone.id);
     const player = world.player;
     const inside = !player.dead && distance(player.pos, zone.pos) <= zone.radius + player.radius;
     let hit = false;
@@ -320,5 +391,5 @@ export function updateHostileZones(ctx: Ctx, dt: number): void {
       ...(zone.eliteModifier !== undefined ? { eliteModifier: zone.eliteModifier } : {}),
     });
   }
-  world.hostileZones = world.hostileZones.filter((z) => !erupted.includes(z.id));
+  if (expired.length) world.hostileZones = world.hostileZones.filter((z) => !expired.includes(z.id));
 }

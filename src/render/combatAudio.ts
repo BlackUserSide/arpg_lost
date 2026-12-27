@@ -49,7 +49,7 @@ export function combatAudio(sound: Pick<Soundscape, 'play'>, event: WorldEvent, 
       sound.play('bone', 1.25, 0.84);
       return sound.play('ice', 0.35, 0.72);
     case 'mobCast': {
-      const rate = { nova: 0.79, summon: 0.62, projectileFan: 1.38, groundZones: 1.08 }[event.kind];
+      const rate = { nova: 0.79, summon: 0.62, projectileFan: 1.38, groundZones: 1.08, charge: 1, heal: 1 }[event.kind];
       return sound.play('nova', 1, rate, true);
     }
     case 'mobAbility':
@@ -57,12 +57,15 @@ export function combatAudio(sound: Pick<Soundscape, 'play'>, event: WorldEvent, 
         case 'nova': return sound.play('blast', 1.3, 0.74, true);
         case 'summon': return sound.play('growl', 1.9, 0.62, true);
         case 'projectileFan': return sound.play('bow', 1.45, 0.59, true);
+        case 'charge': return sound.play('growl', 1, 0.81, true);
         case 'groundZones': return sound.play('rift', 0.7, 0.72, true);
       }
       break;
     case 'mobPhase': if (event.transition !== undefined) sound.play('roar', 1, 0.89, true); break;
     case 'mobCastInterrupted': return sound.play('steel', 0.7, 1.28);
-    case 'hostileZoneErupt': return sound.play('blast', 0.82, 0.82);
+    case 'hostileZoneErupt':
+      if (event.abilityId === 'venomSpit') return sound.play('rift', 0.38, 1.25);
+      return sound.play('blast', 0.82, 0.82);
     case 'potionDrink': return sound.play('potion', 1, 1, true);
     case 'levelUp': return sound.play('reward', 1, 0.94, true);
     case 'supportDrop': return sound.play('coin');

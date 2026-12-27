@@ -55,12 +55,15 @@ export const CLASS_LOOKS: readonly ClassLook[] = [
 
 export const MOB_SPRITES: Readonly<Record<string, string>> = {
   zombie: 'skeleton_warrior',
+  boneBerserker: 'skeleton_warrior',
   runner: 'skeleton_minion',
   archer: 'skeleton_archer',
   necromancer: 'necromancer',
   shieldbearer: 'shieldbearer',
   boneThrower: 'bone_thrower',
   gravedigger: 'gravedigger',
+  naga: 'naga',
+  darkPriest: 'cultist',
   cultist: 'cultist',
 };
 
@@ -72,6 +75,7 @@ export const ATTACK_ANIMS: Readonly<Record<string, string>> = {
   necromancer: 'cast_spears',
   bone_thrower: 'cast_spears',
   gravedigger: 'cast_summon',
+  naga: 'cast_summon',
   cultist: 'cast_summon',
 };
 
@@ -80,8 +84,10 @@ export const ATTACK_ANIMS: Readonly<Record<string, string>> = {
  * ability resolves. Sets without the sheet just stand.
  */
 export const CAST_ANIMS: Readonly<Record<string, string>> = {
+  charge: 'attack',
   nova: 'cast_nova',
   summon: 'cast_summon',
+  heal: 'cast_summon',
   projectileFan: 'cast_spears',
   // Grave circles: arms raised like the summon; the graves open under the target.
   groundZones: 'cast_summon',

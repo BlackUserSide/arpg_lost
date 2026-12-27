@@ -425,7 +425,7 @@ export interface MobDef {
 }
 
 /** Ability kinds the mob ability AI implements (MobAbilityDef.kind). */
-export const MOB_ABILITY_KINDS = ['projectileFan', 'nova', 'summon', 'groundZones'] as const;
+export const MOB_ABILITY_KINDS = ['projectileFan', 'nova', 'summon', 'groundZones', 'charge', 'heal'] as const;
 export type MobAbilityKind = (typeof MOB_ABILITY_KINDS)[number];
 
 /**
@@ -510,18 +510,33 @@ export interface SummonAbilityDef extends MobAbilityBase {
  * `count` hostile ground zones (WorldState.hostileZones) placed when the wind-up ends, around the target's position
  * at that moment (resolve), not where it stood when the wind-up started (designer decision 2026-10-24: "where the
  * hero is at the end of the wind-up"): the first right at the target, the others within `scatter` of it; each centre
- * is then kept `radius` inside the room and off obstacles (clampToArena). Each erupts `delay` seconds later and hits
- * the hero if they are inside (radius + hero radius).
+ * is then kept `radius` inside the room and off obstacles (clampToArena). After the delay each zone either
+ * erupts once or starts a series of pulses. Each hit checks the occupants again.
  */
 export interface GroundZonesAbilityDef extends MobAbilityBase, MobAbilityDamage {
   readonly kind: 'groundZones';
+  /** First hit one interval after landing, last hit removes the zone. */
+  readonly pulses?: { readonly count: number; readonly interval: number };
   readonly count: number;
   readonly radius: number;
   readonly delay: number;
   readonly scatter: number;
 }
 
-export type MobAbilityDef = ProjectileFanAbilityDef | NovaAbilityDef | SummonAbilityDef | GroundZonesAbilityDef;
+export interface ChargeAbilityDef extends MobAbilityBase, MobAbilityDamage {
+  /** Maximum travel and activation range. */
+  readonly range: number;
+  readonly kind: 'charge';
+  readonly speed: number;
+}
+
+export interface HealAbilityDef extends MobAbilityBase {
+  readonly kind: 'heal';
+  readonly radius: number;
+  readonly fraction: number;
+}
+
+export type MobAbilityDef = HealAbilityDef | ChargeAbilityDef | ProjectileFanAbilityDef | NovaAbilityDef | SummonAbilityDef | GroundZonesAbilityDef;
 
 /**
  * A status a hostile hit can put on the hero (EliteModifierDef.onHitHero). Only ignite today (see heroIgnite in

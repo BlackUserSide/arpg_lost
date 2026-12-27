@@ -20,7 +20,7 @@ Few archetypes that force movement: some push crowds, others chase, others force
 - Strong attacks are telegraphed on the ground; weak attacks hit immediately.
 - Decision 2026-10-25: **curved growth — "noticeably harder"**: monsters grow faster than average heroes, every ~10 map levels requires pulling gear and passives, otherwise you'll get stuck. Numbers — in `src/data/maps.ts`, final values — in rebalance after ZBT-1.
 - Decision 2026-10-25: **monsters' armor also grows with map level** (together with health and damage), so a shieldbearer stays "armored" on any map. Rank (elite, boss) does not change armor (PROPOSAL agent). Curve — in `src/data/maps.ts` (`mobScaling.armour`), own linear curve, slower than health (≈ growth of hero's physical damage): ×1.7 on map 5, ×8 on map 40 (PROPOSAL).
-- Decision 2026-10-25: **in 0.4 — 4 new monsters** (appearance order — PROPOSAL, designer will confirm):
+### Campaign debuts
 
 | Map | Monster | Behavior |
 |---|---|---|
@@ -28,12 +28,15 @@ Few archetypes that force movement: some push crowds, others chase, others force
 | 10 | **Bone Thrower** | ranged, wields 3 slow bones with swing, you can run between them |
 | 15 | **Gravedigger** | ranged, places 1 zone under the hero from which an attack comes after ~1 s |
 | 20 | **Cultist Summoner** | maintains distance, every few seconds spawns 2 zombies |
+| 25 | **Bone Berserker** | locks a straight charge lane at the start of its wind-up. Sidestep the marked path. |
+| 30 | **Dark Priest** | Follow the violet beams and interrupt the priest before it heals nearby allies. |
+| 35 | **Naga** | Leave the marked circle before the venom starts to pulse. |
 
 > PROPOSAL (agent): zombies spawned by the cultist, like the boss's minions, provide nothing upon killing and disintegrate upon the cultist's death (otherwise the cultist can be "farmed").
 
 ### ZBT-1 campaign additions (2026-12-27)
 
-The designer confirmed four wave enemies, their roles, lore and eligible maps. Limit each to maps tied to its story. These encounters are planned, not yet playable.
+The designer approved four enemies for campaign waves. Bone Berserker, Dark Priest and Naga are playable. The Executioner is planned for map 40. Each enemy appears only on maps tied to its story.
 
 | Debut | Enemy | Role |
 | --- | --- | --- |
@@ -42,11 +45,36 @@ The designer confirmed four wave enemies, their roles, lore and eligible maps. L
 | 35 | [Naga](https://github.com/BlackUserSide/arpg_lost/issues/83) | Spit poison that leaves a visible damaging area for a limited time. |
 | 40 | [Executioner](https://github.com/BlackUserSide/arpg_lost/issues/84) | Move slowly and wind up a powerful area strike with a visible ground warning and time to escape. |
 
-**Bone Berserker · 25, 26, 29, 37, 39.** The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
+### Bone Berserker
 
-**Dark Priest · 30, 32, 33, 38.** The temple once read the names of the wounded at dawn. Now each name spoken over the rolls knits a fallen soldier back together.
+The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
 
-**Naga · 35, 36, 37.** The kingdom below sent a keeper to guard its claim. She coils beneath the empty throne and seals the decrees of the council with venom.
+- Only maps 25, 26, 29, 37 and 39 include this enemy. It rolls at weight 1 for ordinary and elite slots. If the first wave of map 25 lacks one, it replaces the first ordinary draw without changing wave size or consuming another random draw.
+- Twin bone horns and torn red cloth distinguish it from the zombie, whose base stats and melee attack it shares.
+- The first charge is ready immediately. The warning lasts 0.8 s. The path ends at the first obstacle, arena wall or 320 units. It travels at 600 units/s and can hit the hero once for 12–18 base physical damage. Cooldown starts at wind-up and lasts 5 s. Standard slows, interruptions and elite modifiers apply.
+- [Class comparison and run duration](../balance/bone-berserker.md)
+
+### Dark Priest
+
+The temple once read the names of the wounded at dawn. Now each name spoken over the rolls knits a fallen soldier back together.
+
+The first wave on map 30 guarantees a priest. Ordinary and elite draws include it at weight 1 only on maps 30, 32, 33 and 38. It shares the cultist’s stats and basic attack. Look for the pointed mitre and violet staff.
+
+When a living wounded ally is within 300 units, the priest begins a one-second cast. Violet beams show eligible targets. At completion each wounded ally still in range, including new arrivals, recovers 15% of its maximum life, capped at full life. The caster and bosses are excluded. The five-second cooldown starts at wind-up. Killing or interrupting the caster prevents the heal. Standard slow and elite rules apply.
+
+[Class comparison and run duration](../balance/dark-priest.md)
+
+### Naga
+
+The kingdom below sent a keeper to guard its claim. She coils beneath the empty throne and seals the decrees of the council with venom.
+
+Only maps 35, 36 and 37 include the Naga. She has weight 1 for ordinary and elite draws and a guaranteed appearance in the first wave on map 35. Her jade hood and coiled tail distinguish her from the Gravedigger, whose base stats and basic attack she shares.
+
+Venom Spit starts ready. After a 0.4 s wind-up, the Naga marks the target's position within casting range (520 units). The spit flies for 1 s and lands without damage. The pool has a radius of 55 units. Each of its three pulses deals 6–9 base physical damage to occupants at 1, 2 and 3 s after landing. Walk clear of the rim to avoid the next hit. The pool disappears after the third pulse. Overlapping pools act independently and survive the caster's death. The five-second cooldown starts at wind-up. Standard interruptions and elite modifiers apply.
+
+[Class comparison and run duration](../balance/naga.md)
+
+### Executioner
 
 **Executioner · 40.** The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
 

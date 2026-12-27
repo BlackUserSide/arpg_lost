@@ -8,7 +8,7 @@ Unused loot transforms into progress: you dismantle excess → improve your gear
 
 ## Approved scope for ZBT-1 and Basic Launch
 
-Per [#48](https://github.com/BlackUserSide/arpg_lost/issues/48), enable all five operations in the hub inventory for both stages after [#70](https://github.com/BlackUserSide/arpg_lost/issues/70) is complete. Keep the tab hidden until then. Use the current prices for testing. Final balance remains open.
+All five operations are enabled in the hub inventory for both stages following [#48](https://github.com/BlackUserSide/arpg_lost/issues/48) and [#70](https://github.com/BlackUserSide/arpg_lost/issues/70). Use the current prices for testing. Final balance remains open.
 
 Before economy testing, verify the panel in game on desktop and on phones in portrait and landscape. With long translations, check that players can select equipped and stored items, target affixes, read costs and disabled reasons, see the result and remaining balance, and return to inventory. Touch must work without hover or accidental equipping. Record screenshots and distinguish emulation from physical devices in #70.
 
@@ -21,14 +21,14 @@ Report upgrades per run, gear ceilings, clear rates, currency income, spending b
 ## Rules
 
 ### Current availability and currency
-The hub inventory currently hides Craft (`SHOW_CRAFT_TAB = false` in `InventoryScene.ts`). Salvage, account balances and saved item counters remain active. Players can spend shards on passive respecs, but cannot use the crafting panel to spend either currency.
+Crafting spends shards and, for replacement or removal, Essence. Shards also pay for passive respecs.
 
 Under [#62](https://github.com/BlackUserSide/arpg_lost/issues/62), equipment comes from the [end-of-run treasury](maps.md). Victory speed affects chest quality. Defeat still grants 2 shards per cleared room and 0.1 Essence per elite killed, plus one map-level item if the boss room was reached. Victory adds 0.5 Essence for the boss. Fractional Essence carries over.
 
 In the hub, keep useful drops and salvage unwanted stash items for shards (1 normal, 3 magic, 8 rare, 25 unique, 100 legendary). Account for automatic salvage on overflow only once. Skill modifier salvage also contributes shards.
 
 ### Existing panel and operations
-When enabled, open Inventory → Craft in the hub. Select a stash or equipped item without changing equipment. For replacement, value reroll or removal, tap the target affix. The panel shows the price and why an action is unavailable. A successful operation highlights changes and updates the wallet.
+Open Inventory → Craft in the hub. Select a stash or equipped item without changing equipment. For replacement, value reroll or removal, tap the target affix. The panel shows the price and why an action is unavailable. A successful operation highlights changes and updates the wallet.
 
 Base prices from [crafting rules](../../src/data/crafting.ts) remain subject to balance testing.
 

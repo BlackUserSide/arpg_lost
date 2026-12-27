@@ -724,8 +724,11 @@ export const de: LocaleTable = {
   'mob.archer.name': 'Bogenschütze',
   'mob.necromancer.name': 'Nekromant',
   'mob.shieldbearer.name': 'Knochen-Schildträger',
+  'mob.darkPriest.name': 'Dunkler Priester',
+  'mob.boneBerserker.name': 'Knochenberserker',
   'mob.boneThrower.name': 'Knochenwerfer',
   'mob.gravedigger.name': 'Totengräber',
+  'mob.naga.name': 'Naga',
   'mob.cultist.name': 'Kultist-Beschwörer',
 
   // ---- Content: elite modifiers (name over an elite's life bar) ----
