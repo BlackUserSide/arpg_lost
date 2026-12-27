@@ -33,7 +33,7 @@ Few archetypes that force movement: some push crowds, others chase, others force
 
 ### ZBT-1 campaign additions (2026-12-27)
 
-The designer confirmed four wave enemies, their roles and debut maps. Limit each to maps tied to its story. These encounters are planned, not yet playable.
+The designer confirmed four wave enemies, their roles, lore and eligible maps. Limit each to maps tied to its story. These encounters are planned, not yet playable.
 
 | Debut | Enemy | Role |
 | --- | --- | --- |
@@ -42,13 +42,13 @@ The designer confirmed four wave enemies, their roles and debut maps. Limit each
 | 35 | [Naga](https://github.com/BlackUserSide/arpg_lost/issues/83) | Spit poison that leaves a visible damaging area for a limited time. |
 | 40 | [Executioner](https://github.com/BlackUserSide/arpg_lost/issues/84) | Move slowly and wind up a powerful area strike with a visible ground warning and time to escape. |
 
-> PROPOSAL (agent): **Bone Berserker · 25, 26, 29, 37, 39.** The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
+**Bone Berserker · 25, 26, 29, 37, 39.** The first standard had no escort. Its bearers ran ahead of the line to open a path for the king. Their bones still charge at the sight of a raised blade.
 
-> PROPOSAL (agent): **Dark Priest · 30, 32, 33, 38.** The temple once read the names of the wounded at dawn. Now each name spoken over the rolls knits a fallen soldier back together.
+**Dark Priest · 30, 32, 33, 38.** The temple once read the names of the wounded at dawn. Now each name spoken over the rolls knits a fallen soldier back together.
 
-> PROPOSAL (agent): **Naga · 35, 36, 37.** The kingdom below sent a keeper to guard its claim. She coils beneath the empty throne and seals the decrees of the council with venom.
+**Naga · 35, 36, 37.** The kingdom below sent a keeper to guard its claim. She coils beneath the empty throne and seals the decrees of the council with venom.
 
-> PROPOSAL (agent): **Executioner · 40.** The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
+**Executioner · 40.** The Lord stationed his executioners at the last altar to punish deserters. When the final company fell, the sentence still stood. Anyone returning toward the fire is a deserter.
 
 ### Marksman
 - Maintains distance from the player.
@@ -89,6 +89,6 @@ The designer confirmed four wave enemies, their roles and debut maps. Limit each
   - Grave circles appear where the hero was at the end of the swing.
 
 ## Open Questions
-- [ ] Confirm the proposed stories and repeat appearances for the four ZBT-1 wave enemies.
+- [x] Stories and eligible maps confirmed for all four ZBT-1 wave enemies (2026-12-27).
 - [x] Boss specific attacks and its appearance / theme.
 - [x] How the boss grows stronger with map level — only numbers (2026-10-24).
