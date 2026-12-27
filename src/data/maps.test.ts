@@ -75,13 +75,14 @@ describe('map data', () => {
     }
   });
 
-  it('restricts the Bone Berserker to its five maps and guarantees the first wave on 25', () => {
+  it.each([
+    { id: 'boneBerserker', allowed: [25, 26, 29, 37, 39] },
+    { id: 'darkPriest', allowed: [30, 32, 33, 38] },
+  ])('restricts $id to its approved maps and guarantees its debut', ({ id, allowed }) => {
     const pool = mapsData.rules.waves.mobPool;
     expect(new Set(pool.map(e => e.mobId)).size).toBe(pool.length);
     const debuts = pool.filter(e => e.guaranteeDebut).map(e => e.minMapLevel);
     expect(new Set(debuts).size).toBe(debuts.length);
-    const allowed = [25, 26, 29, 37, 39];
-    const id = 'boneBerserker';
     const mobIds = Object.values(content.mobs).map(m => m.id);
     expect(new Set(mobIds).size).toBe(mobIds.length);
     expect(content.mobs[id]?.id).toBe(id);
@@ -94,10 +95,10 @@ describe('map data', () => {
     }
     const ranks = new Set<string>();
     for (let seed = 1; seed <= 32; seed++) {
-      const first = createRun(content, mapsData, 'warrior', seed, {}, 25).rooms[0]!.waves[0]!;
-      const bearers = first.filter(s => s.defId === id);
-      expect(bearers.length).toBeGreaterThan(0);
-      for (const s of bearers) ranks.add(s.rank ?? 'normal');
+      const first = createRun(content, mapsData, 'warrior', seed, {}, allowed[0]!).rooms[0]!.waves[0]!;
+      const matches = first.filter(s => s.defId === id);
+      expect(matches.length).toBeGreaterThan(0);
+      for (const s of matches) ranks.add(s.rank ?? 'normal');
     }
     expect(ranks).toEqual(new Set(['normal', 'elite']));
   });

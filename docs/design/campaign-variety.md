@@ -29,8 +29,8 @@ The [map configuration](../../src/data/maps.ts) changes the environment every te
 | --- | --- | --- |
 | 1–10 | Temple | Zombie, runner and archer, then shieldbearer at 5 and bone thrower at 10 |
 | 11–20 | Crypt | Same five, then gravedigger at 15 and cultist at 20 |
-| 21–30 | Temple | All seven, plus Bone Berserker on 25, 26 and 29 |
-| 31–40 | Crypt | All seven, plus Bone Berserker on 37 and 39 |
+| 21–30 | Temple | All seven, plus Bone Berserker on 25, 26 and 29 and Dark Priest on 30 |
+| 31–40 | Crypt | All seven, plus Bone Berserker on 37 and 39 and Dark Priest on 32, 33 and 38 |
 
 Every band shares four elite modifiers, one boss arena and the necromancer. The [run generator](../../src/core/run/run.ts) picks three distinct rooms from Hall, Pillars, Crossing and Gallery. That gives 24 orders but only four sets. Any two runs share at least two rooms. The [Bone Berserker](mobs.md#bone-berserker) introduces a locked charge on map 25.
 

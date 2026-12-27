@@ -165,6 +165,29 @@ export const mobs: Record<string, MobDef> = {
       ],
     },
   },
+  // Map 30 — Dark Priest shares the cultist basic attack and movement.
+  darkPriest: {
+    id: 'darkPriest',
+    radius: 13,
+    life: 18,
+    xp: 5,
+    armour: 0,
+    resistances: { fire: 0, cold: 0, lightning: 0 },
+    moveSpeed: 80,
+    preferredRange: 340,
+    attack: {
+      damage: { physical: { min: 3, max: 5 } },
+      range: 450,
+      interval: 2.8,
+      critChance: 0,
+      projectile: { speed: 250, radius: 6 },
+    },
+    abilities: {
+      recovery: 1,
+      phases: [],
+      list: [{ id: 'rollCall', kind: 'heal', radius: 300, fraction: 0.15, windUp: 1, cooldown: 5 }],
+    },
+  },
   // Map 20 — Cultist: keeps far away and raises 2 zombies every 6 s, at most 4 of its own alive. Its zombies give
   // nothing and crumble when it dies (like the necromancer's minions), so it cannot be farmed and is the priority
   // target. Life 18 (zombie × 1.125; 20 was 2.3–3 casts for an average hero at map 20): it flees, so reaching it

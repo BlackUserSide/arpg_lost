@@ -732,6 +732,7 @@ export const uk: LocaleTable = {
   'mob.archer.name': 'Лучник',
   'mob.necromancer.name': 'Некромант',
   'mob.shieldbearer.name': 'Кістяний щитоносець',
+  'mob.darkPriest.name': 'Темний жрець',
   'mob.boneBerserker.name': 'Кістяний берсерк',
   'mob.boneThrower.name': 'Кістяний метальник',
   'mob.gravedigger.name': 'Могильник',

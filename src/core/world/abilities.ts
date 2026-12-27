@@ -28,7 +28,7 @@ import { damagePlayer, spawnMob } from './mobs';
 import { mobActionSpeedMultiplier } from './eliteModifiers';
 import { timeStopped } from './cheatDeath';
 import { alliesInside, damageAlly } from './allies';
-import { clampToArena, getMob, type Ctx, type HostileZone, type MobState, type WorldState } from './state';
+import { clampToArena, getMob, isBoss, type Ctx, type HostileZone, type MobState, type WorldState } from './state';
 import type { MobTarget } from './zones';
 
 /** Seconds below this count as zero (float rounding of fixed steps); structural, not balance. */
@@ -54,7 +54,7 @@ export function findAbility(def: MobDef, abilityId: string): MobAbilityDef {
 /** Damage of an ability's hit (abilities without damage, e.g. summons, deal none). */
 export function abilityHit(def: MobDef, abilityId: string): { damage: BaseDamage; critChance: number } {
   const a = findAbility(def, abilityId);
-  if (a.kind === 'summon') return { damage: {}, critChance: 0 };
+  if (a.kind === 'summon' || a.kind === 'heal') return { damage: {}, critChance: 0 };
   return { damage: a.damage, critChance: a.critChance ?? 0 };
 }
 
@@ -163,10 +163,17 @@ export function updateMobAbilities(ctx: Ctx, mob: MobState, def: MobDef, target:
     if ((a.minPhase ?? 1) > phase || (timers[a.id] ?? Infinity) > 0) continue;
     if (a.range !== undefined && gap > a.range) continue;
     if (a.kind === 'summon' && minionCount(ctx.world, mob.id) >= a.maxAlive) continue;
+    if (a.kind === 'heal' && !ctx.world.mobs.some(m => canHeal(ctx.content, mob, m, a.radius))) continue;
     startCast(ctx, mob, set, a, target);
     return true;
   }
   return false;
+}
+
+/** Check again at resolution so moving out of the beam prevents healing. */
+export function canHeal(content: Ctx['content'], caster: MobState, ally: MobState, radius: number): boolean {
+  return ally.id !== caster.id && ally.life > 0 && ally.life < ally.maxLife
+    && distance(caster.pos, ally.pos) <= radius && !isBoss(content, ally);
 }
 
 /** Distance along a locked ray until the mob's body touches the boundary or a round obstacle. */
@@ -221,6 +228,14 @@ function resolveAbility(ctx: Ctx, mob: MobState, def: MobDef, a: MobAbilityDef, 
   const { world, events } = ctx;
   const base = { type: 'mobAbility' as const, id: mob.id, abilityId: a.id, kind: a.kind, pos: mob.pos };
   switch (a.kind) {
+    case 'heal':
+      for (const ally of world.mobs) {
+        if (canHeal(ctx.content, mob, ally, a.radius)) {
+          ally.life = Math.min(ally.maxLife, ally.life + ally.maxLife * a.fraction);
+        }
+      }
+      events.push(base);
+      return;
     case 'charge':
       mob.charge = { abilityId: a.id, dir, remaining: travel ?? 0, hit: false };
       events.push(base);

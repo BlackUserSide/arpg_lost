@@ -748,6 +748,7 @@ export const pl: LocaleTable = {
   'mob.archer.name': 'Łucznik',
   'mob.necromancer.name': 'Nekromanta',
   'mob.shieldbearer.name': 'Kościany tarczownik',
+  'mob.darkPriest.name': 'Mroczny kapłan',
   'mob.boneBerserker.name': 'Kościany berserker',
   'mob.boneThrower.name': 'Kościany miotacz',
   'mob.gravedigger.name': 'Grabarz',

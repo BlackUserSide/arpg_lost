@@ -59,7 +59,7 @@ export function gearPriority(item: Item, data: ItemsData, classId: string) {
 /** Deterministic input policy shared with the original class comparison. */
 export function playMap(game: Content, layout: MapsData, id: string, level: number, spec: string,
   seed: number, loadout: Loadout, close: boolean, mobility: boolean, orbit: boolean, adaptive = false,
-  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean }) {
+  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean; trackedMob?: string }) {
   const cls = game.classes[id]!;
   const run = createRun(game, layout, id, seed, loadout, level);
   const w = run.world;
@@ -75,7 +75,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   let hitsTaken = 0;
   let incoming = 0;
   const spawned = new Map<number, number>();
-  const berserkerTimes: number[] = [];
+  const killTimes: number[] = [];
   let boss = 0;
   let volley = 0;
   let landed = 0;
@@ -91,7 +91,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
       if (!normal.has(m.id) && mobRank(game.mobs[m.defId]!, m) === 'normal') normal.set(m.id, 0);
     }
     for (const mob of w.mobs) {
-      if (mob.defId === 'boneBerserker' && !mob.rank && !spawned.has(mob.id)) spawned.set(mob.id, run.elapsed);
+      if (mob.defId === experiment?.trackedMob && !mob.rank && !spawned.has(mob.id)) spawned.set(mob.id, run.elapsed);
     }
     const dist = (m: { pos: typeof p.pos }) => distance(p.pos, m.pos);
     const enemy = [...w.mobs].sort((a, b) => dist(a) - dist(b))[0];
@@ -133,7 +133,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     for (const e of events) {
       if ((e.type === 'hit' || e.type === 'dot') && e.targetId === p.id) incoming += e.amount;
       if (e.type === 'death' && spawned.has(e.id)) {
-        berserkerTimes.push(run.elapsed - spawned.get(e.id)!);
+        killTimes.push(run.elapsed - spawned.get(e.id)!);
         spawned.delete(e.id);
       }
       if (e.type === 'hit' && normal.has(e.targetId)) normal.set(e.targetId, normal.get(e.targetId)! + 1);
@@ -162,7 +162,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   }
   return {
     run, result: fieldCleared ? 'won' : run.failReason ?? run.status, lastHit,
-    incomingDps: incoming / run.elapsed, berserkerTimes,
+    incomingDps: incoming / run.elapsed, killTimes,
     time: run.elapsed, boss: boss ? run.elapsed - boss : 0,
     initial, maxHit, volley, landed, armour, potions, charges, cries, cleaves, contacts, counters, hitsTaken, rooms: run.roomsCleared
   };

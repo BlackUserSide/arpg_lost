@@ -169,6 +169,24 @@ export class BossFx {
     for (const b of this.bursts) b.active = false;
   }
 
+  /** High mitre and a violet crozier distinguish the priest from the cultist. */
+  drawPriest(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, casting: boolean): void {
+    const brow = y - h * 0.83;
+    top.fillStyle(VIOLET_DARK).fillTriangle(x - h * 0.19, brow, x + h * 0.19, brow, x, y - h * 1.29);
+    top.fillStyle(VIOLET_PALE).fillTriangle(x - h * 0.09, brow, x + h * 0.09, brow, x, y - h * 1.21);
+    const sx = x + h * 0.34;
+    const sy = y - h;
+    top.lineStyle(2, BONE).lineBetween(sx, y - h * 0.08, sx, sy).strokeCircle(sx, sy, h * 0.1);
+    if (casting) top.fillStyle(VIOLET, 0.55).fillCircle(sx, sy, h * 0.26);
+    top.fillStyle(casting ? 0xffffff : VIOLET).fillCircle(sx, sy, h * 0.08);
+  }
+
+  drawHealBeam(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, tx: number, ty: number): void {
+    top.lineStyle(6, VIOLET, 0.48).lineBetween(x + h * 0.34, y - h, tx, ty);
+    top.lineStyle(2, VIOLET_PALE).lineBetween(x + h * 0.34, y - h, tx, ty);
+    top.fillStyle(VIOLET_PALE).fillRect(tx - 6, ty - 2, 12, 4).fillRect(tx - 2, ty - 6, 4, 12);
+  }
+
   /** Flared bone horns and a torn standard distinguish the bearer from an ordinary skeleton. */
   drawBerserker(top: Phaser.GameObjects.Graphics, x: number, y: number, h: number, time: number, charging: boolean): void {
     const crown = y - h * 0.86;

@@ -49,7 +49,7 @@ export function combatAudio(sound: Pick<Soundscape, 'play'>, event: WorldEvent, 
       sound.play('bone', 1.25, 0.84);
       return sound.play('ice', 0.35, 0.72);
     case 'mobCast': {
-      const rate = { nova: 0.79, summon: 0.62, projectileFan: 1.38, groundZones: 1.08, charge: 1 }[event.kind];
+      const rate = { nova: 0.79, summon: 0.62, projectileFan: 1.38, groundZones: 1.08, charge: 1, heal: 1 }[event.kind];
       return sound.play('nova', 1, rate, true);
     }
     case 'mobAbility':

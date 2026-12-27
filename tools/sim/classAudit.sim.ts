@@ -85,7 +85,7 @@ function build(classId: string, level: number, spec: string, seed: number, draws
   };
 }
 
-function play(id: string, level: number, spec: string, seed: number, draws: number, close: boolean, campaign = layout) {
+function play(id: string, level: number, spec: string, seed: number, draws: number, close: boolean, campaign = layout, trackedMob?: string) {
   const cls = content.classes[id]!;
   const loadout = build(id, level, spec, seed ^ 134567, draws);
   const modifiers = [...(loadout.modifiers ?? [])];
@@ -95,27 +95,31 @@ function play(id: string, level: number, spec: string, seed: number, draws: numb
       { defId: 'pure_power', tier: 2 }, { defId: 'vampirism', tier: 2 },
     ]
   } : {};
-  return playMap(game, campaign, id, level, spec, seed, { ...loadout, modifiers, supports }, close, mobility, scenario.startsWith('orbit'));
+  return playMap(game, campaign, id, level, spec, seed, { ...loadout, modifiers, supports }, close, mobility, scenario.startsWith('orbit'), false,
+    trackedMob ? { field: false, retreat: false, trackedMob } : undefined);
 }
 
 function median(a: number[]) {
   return a.length ? a.sort((a, b) => a - b)[Math.floor(a.length / 2)]!.toFixed(1) : '-';
 }
 
-it.runIf(scenario === 'rareMove')('compares Bone Berserker maps against the original pool', () => {
+it.runIf(scenario === 'rareMove').each([
+  { name: 'Bone Berserker', mob: 'boneBerserker', levels: [25, 26, 29, 37, 39] },
+  { name: 'Dark Priest', mob: 'darkPriest', levels: [30, 32, 33, 38] },
+])('compares $name maps against the original pool', ({ mob, levels }) => {
   const waves = layout.rules.waves;
   const control = { ...layout, rules: { ...layout.rules, waves: {
-    ...waves, mobPool: waves.mobPool.filter(e => e.mobId !== 'boneBerserker'),
+    ...waves, mobPool: waves.mobPool.filter(e => e.mobId !== mob),
   } } };
   console.log('map class pool wins medianWinSeconds medianIncomingDps kills medianSpawnToKill');
-  for (const level of [25, 26, 29, 37, 39]) {
+  for (const level of levels) {
     for (const [id, branches] of Object.entries(specs)) {
       for (const campaign of [control, layout]) {
         const rows = Array.from({ length: samples }, (_, i) =>
-          play(id, level, branches[0]!, (i + 1) * 104729, 20, id === 'warrior', campaign));
+          play(id, level, branches[0]!, (i + 1) * 104729, 20, id === 'warrior', campaign, mob));
         const wins = rows.filter(r => r.result === 'won');
-        const kills = rows.flatMap(r => r.berserkerTimes);
-        console.log('BONE', level, id, campaign === control ? 'before' : 'after', wins.length,
+        const kills = rows.flatMap(r => r.killTimes);
+        console.log(mob, level, id, campaign === control ? 'before' : 'after', wins.length,
           median(wins.map(r => r.time)), median(rows.map(r => r.incomingDps)), kills.length, median(kills));
       }
     }
