@@ -65,4 +65,4 @@ Designer's Decision (2026-10-27):
 - Crafting on phone — full-screen panel; version under header; phone threshold ≤ 480 px — accepted.
 
 ## Open Questions
-- [ ] Game name / logo (currently placeholder "ARPG Lost").
+- [ ] Logo artwork for Ashes of Tialon.

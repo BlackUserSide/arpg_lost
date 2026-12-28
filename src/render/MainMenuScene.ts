@@ -230,10 +230,13 @@ export class MainMenuScene extends Phaser.Scene {
     const cx = width * 0.207;
     const cy = height * 0.47;
     const scale = Math.min(width / 1280, height / 640, 1.4);
+    const gameName = 'Ashes of Tialon';
     const title = welcome
-      ? heading(this, cx, cy - 56 * scale, 'ARPG LOST', Math.round(69 * scale)).setOrigin(0.5).setColor(UI.text).setLetterSpacing(2)
-      : heading(this, s.titleX, s.titleY, 'ARPG Lost', s.title).setColor(UI.text);
-    if (density === 'phone' && !portrait && !welcome) {
+      ? heading(this, cx, cy - 56 * scale, gameName, Math.round(69 * scale)).setOrigin(0.5).setColor(UI.text).setLetterSpacing(2)
+      : heading(this, s.titleX, s.titleY, gameName, s.title).setColor(UI.text);
+    if (welcome) {
+      fitText(title, width * 0.38);
+    } else if (density === 'phone') {
       fitText(title, sceneW - s.switcherW - 3 * TOUCH_MIN - s.titleX - 12);
     }
     this.root.add(title);
