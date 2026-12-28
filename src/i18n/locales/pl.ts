@@ -197,7 +197,7 @@ export const pl: LocaleTable = {
   'records.bestMapLevel': 'Najwyższy poziom mapy',
   'records.bossKills': 'Pokonani bossowie',
   'records.fastestClear': 'Najszybsze przejście',
-  'records.mostKills': 'Najwięcej zabójstw w wyprawie',
+  'records.mostKills': 'Zabójstwa na wyprawę',
 
   // ---- Create character ----
   'create.title': 'Nowy bohater',
