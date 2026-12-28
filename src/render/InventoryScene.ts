@@ -308,7 +308,8 @@ export class InventoryScene extends Phaser.Scene {
     // Tabs: Stash (equip / salvage) and Craft; the tab row doubles as the stash header.
     const headerWidth = tabsOverGear ? dollW : stashW;
     const headerLeft = (tabsOverGear ? dollX : stashX) - headerWidth / 2;
-    const tabW = Math.min(phone ? 88 : compact ? 100 : 124, Math.floor((headerWidth - 92) / 2));
+    // Keep the full phone tab width over gear too, including room for the active caption stroke.
+    const tabW = phone ? 88 : Math.min(compact ? 100 : 124, Math.floor((headerWidth - 92) / 2));
     const tabH = phone ? 28 : compact ? 32 : 36;
     const tabY = stashTop + headerH / 2 + 1;
     const tabsLeft = headerLeft + (phone ? 10 : 12);
@@ -326,7 +327,8 @@ export class InventoryScene extends Phaser.Scene {
       ? t('inv.mail', { count: overflow.length }) + '/' + rules.overflow.size
       : items.length + ' / ' + rules.stashSize + (footer === 16 && !SHOW_CRAFT_TAB ? '  ◆ ' + (wallet[SALVAGE_CURRENCY] ?? 0) : '');
     const headerRight = headerLeft + headerWidth - stashInset;
-    const headerRoom = headerRight - (tabsLeft + (SHOW_CRAFT_TAB ? tabW * 2 + 6 : tabW) + 10);
+    const countGap = tabsOverGear ? 4 : 10;
+    const headerRoom = headerRight - (tabsLeft + (SHOW_CRAFT_TAB ? tabW * 2 + 6 : tabW) + countGap);
     const info = fitText(label(this, headerRight, tabY, headerText, UI.size.small, UI.muted).setOrigin(1, 0.5), headerRoom);
     this.root.add(info.setVisible(info.width <= headerRoom));
     // The mail tab shows the overflow in the same grid (it holds fewer items than the stash).
