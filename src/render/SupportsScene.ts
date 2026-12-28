@@ -188,9 +188,7 @@ export class SupportsScene extends Phaser.Scene {
     const avail = height - top - m;
     const gap = compact ? 8 : 16;
 
-    // Left: the class skills and their slots.
     const skillsW = Math.round(compact ? Phaser.Math.Clamp(width * 0.4, 270, 360) : 430);
-    this.buildSkills(character, classDef, data, m, top, skillsW, avail);
 
     // Right: the tab grid, details under it (or over it when there is no room).
     const rightX = m + skillsW + gap;
@@ -200,8 +198,9 @@ export class SupportsScene extends Phaser.Scene {
     const gridPadding = phone ? 16 : 28;
     const cols = rightW >= 468 ? 10 : rightW >= 350 ? 8 : 6;
     const rows = Math.ceil(data.rules.tabSize / cols);
-    const headerH = tight ? 26 : compact ? 30 : 40;
-    const footer = tight ? 8 : 18;
+    const shortGrid = tight && character.supports.length > 0 && avail < rows * TOUCH_MIN + 34;
+    const headerH = shortGrid ? 22 : tight ? 26 : compact ? 30 : 40;
+    const footer = shortGrid ? 4 : tight ? 8 : 18;
     // As wide as the column allows, but the whole grid stays on screen (short landscape phones), with room under it
     // for the two-line hint when the details have to open over the grid.
     const gridHeight = (c: number): number => headerH + rows * (c + cellGap) - cellGap + footer;
@@ -209,28 +208,32 @@ export class SupportsScene extends Phaser.Scene {
     if (avail - gridHeight(cell) - gap < DETAILS_MIN_H) cell = Math.min(cell, Math.floor((avail - SHORT_HINT_H - headerH - footer + cellGap) / rows - cellGap));
     if (character.supports.length) cell = Math.max(TOUCH_MIN - cellGap, cell);
     const gridH = gridHeight(cell);
+    // Keep the full touch grid and use the skills heading for instructions on short phones.
+    const hintAboveSkills = phone && avail - gridH < SHORT_HINT_H;
+    this.buildSkills(character, classDef, data, m, top, skillsW, avail, hintAboveSkills);
     this.buildTab(character, data, rightX, top, rightW, gridH, cols, cell, cellGap, headerH);
 
     const detailsTop = top + gridH + gap;
     const detailsH = avail - gridH - gap;
     this.detailsArea = detailsH >= DETAILS_MIN_H ? { x: rightX, y: detailsTop, w: rightW, h: detailsH, overlay: false } : { x: rightX, y: top, w: rightW, h: avail, overlay: true };
     if (this.detailsArea.overlay && !this.selection) {
-      // Short screens: the details only open over the tab on a tap; the hint (or the last message) sits under it.
       const hint = character.supports.length === 0 ? t('supports.hintEmptyShort') : t('supports.hintShort');
       const text = this.message || hint;
       const color = this.message ? this.messageColor() : UI.muted;
-      this.root.add(label(this, rightX + rightW / 2, top + gridH + (tight ? 2 : 10), text, UI.size.small, color).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(rightW - 20));
+      const x = hintAboveSkills ? m + skillsW / 2 : rightX + rightW / 2;
+      const y = hintAboveSkills ? top + 4 : top + gridH + (tight ? 2 : 10);
+      this.root.add(label(this, x, y, text, UI.size.small, color).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth((hintAboveSkills ? skillsW : rightW) - 20));
     }
     this.buildDetails();
   }
 
   // ---- Skills -----------------------------------------------------------------------------------------
 
-  private buildSkills(character: CharacterRecord, classDef: ClassDef, data: SupportData, x: number, y: number, w: number, h: number): void {
+  private buildSkills(character: CharacterRecord, classDef: ClassDef, data: SupportData, x: number, y: number, w: number, h: number, hintAboveSkills: boolean): void {
     const compact = this.compact;
     this.root.add(makeFrame(this, x + w / 2, y + h / 2, w, h, 'panel'));
-    const headerH = compact ? 30 : 42;
-    this.root.add(heading(this, x + w / 2, y + headerH / 2, t('supports.skills'), compact ? 19 : 25).setOrigin(0.5));
+    const headerH = hintAboveSkills ? 38 : compact ? 30 : 42;
+    if (!hintAboveSkills || this.selection) this.root.add(heading(this, x + w / 2, y + headerH / 2, t('supports.skills'), compact ? 19 : 25).setOrigin(0.5));
     const resource = resourceText(classDef.resource.id);
     const { base, current, mechanics } = this.skillSets(character, classDef);
     const skills = classDef.skills;

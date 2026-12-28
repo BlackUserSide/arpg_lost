@@ -198,7 +198,7 @@ export class CreateCharacterScene extends Phaser.Scene {
   /** Use the same class data and action artwork as the combat HUD. */
   private buildSkills(sceneW: number, height: number, compact: boolean): void {
     const skills = getClass(content, this.classId).skills;
-    const w = Math.min(sceneW - 24, compact ? 460 : 620);
+    const w = Math.min(sceneW - (compact ? 8 : 24), compact ? 460 : 620);
     const h = compact ? 100 : 146;
     const top = height - h - (compact ? 9 : 28);
     const center = sceneW / 2;
@@ -213,7 +213,7 @@ export class CreateCharacterScene extends Phaser.Scene {
       this.root.add(this.add.image(x, y, skillIcon(this, skill.id)).setDisplaySize(size - 8, size - 8));
       const name = label(this, x, top + (compact ? 79 : 120), skillName(skill.id), compact ? 14 : 17, UI.text, true).setOrigin(0.5);
       if (compact) {
-        name.setWordWrapWidth(stride - 6, true).setAlign('center');
+        name.setWordWrapWidth(stride - 2, true).setAlign('center');
         this.root.add(name);
       } else {
         this.root.add(fitText(name, stride - 6, 42));
