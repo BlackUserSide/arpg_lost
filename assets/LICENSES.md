@@ -13,6 +13,11 @@ Every third-party asset used in the build is listed here. Credits must also appe
 
 `public/assets/sprites/naga_*.png` and matching atlases use the project's own [Naga model](../art_src/Naga.blend) from #12. No external textures or animation clips are used. Run `blender -b art_src/Naga.blend -P tools/sprite-baker/naga.py` from the repository root to export the animated GLB locally, then use the sprite baker with `?only=naga`.
 
+## Original preloader art
+
+`public/assets/boot-camp.webp` was generated for ARPG Lost with OpenAI ImageGen and encoded as WebP.
+The fire, embers and solar emblem use inline SVG and CSS. No third-party artwork was imported.
+
 ## Original game audio
 
 `public/audio/*.mp3` — original recordings generated for ARPG Lost with OpenAI Sound (2026-12-24).
