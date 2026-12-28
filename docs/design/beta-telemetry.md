@@ -7,24 +7,32 @@
 
 Find out whether up to 20 friends start playing, try again, struggle on particular maps and progress with each class. Count installations, sessions, characters and attempts. None is a reliable count of people.
 
-> PROPOSAL (agent): The following v1 contract is for review. Collection is blocked pending owner decisions below and resolution of #115. No change to the [platform policy](../architecture/platform.md) is authorized.
+**Owner decision (2026-12-28).** Review the contract separately from launch. Limit v1 to basic gameplay metrics for up to 20 friends in the standalone GitHub Pages closed beta, with Supabase Free as the proposed store. Exclude skill and equipment snapshots. No third-party trackers.
+
+**Launch blocked.** Contract approval does not authorize collection. Resolve #115 and verify the privacy controls before collecting any real data. The [platform policy](../architecture/platform.md) remains in force.
 
 ## Rules
 
-Limit scope to explicitly allowlisted standalone [Pages beta builds](../planning/release.md) after the beta gate. No third-party analytics or tracking SDK. No CrazyGames, ungated release or development traffic. Use synthetic fixtures for tests. Supabase Free only. No provisioning, deployment, paid service or real data in this task.
+### Privacy decisions confirmed by the owner (2026-12-28)
+
+| Decision | Policy |
+|---|---|
+| Notice | Before collection, explain the purpose, data collected, hosting region, retention period and how to opt out or delete data. |
+| Consent | Require a separate affirmative opt-in. Collection is off by default. Declining leaves the game fully playable. |
+| Region | Host in the EU. |
+| Retention | Delete each event within 30 days of occurrence or at the end of the beta, whichever comes first. |
+| Opt-out | Turning collection off in settings stops capture and transmission, including retries, and clears the local queue. Previously stored history remains subject to expiry or explicit deletion. |
+| Deletion | A separate button deletes this installation's telemetry history. It remains available after opt-out. |
+
+> PROPOSAL (agent): The following implementation details, event schema and reporting rules are for v1 review.
+
+### Collection safeguards
+
+Allow only explicitly approved [Pages beta builds](../planning/release.md) after the beta gate and consent. No CrazyGames, ungated release or development traffic. Use synthetic fixtures for tests. No provisioning, deployment, paid service or real data in this task.
 
 The client observes existing transitions outside core. Never wait for storage or network before play, consume gameplay RNG, change rewards, or make saves depend on delivery. Disable collection if consent, identity or storage cannot be established safely. No retroactive events.
 
-### Privacy decisions required before collection (DESIGN-TBD)
-
-| Decision | Proposed policy | Owner decision |
-|---|---|---|
-| Notice | Before collection, explain purpose, pseudonymous IDs, events, hosting, expiry, voluntary participation and controls in the player's language. | Pending |
-| Consent | Separate affirmative opt-in, off by default. Declining leaves the game fully playable. Store the choice locally. | Pending |
-| Region | EU project region. Verify actual hosting, request logs and backup handling before launch. | Pending |
-| Retention | Expire by 30 days from occurrence or beta end, whichever comes first. Apply to queues, rows, exports and backups. Reject expired retries. | Pending |
-| Opt-out | Settings switch stops capture and retries, discards the queue and persists the refusal. Keep deletion available. | Pending |
-| Deletion | Separate control to erase this installation's history. Stop collection, invalidate pending uploads, verify erasure and clear local telemetry identity. Leave saves intact. | Pending |
+Show the notice in the player's language and store the choice locally. Verify the actual hosting region, request logs and backup handling. Apply expiry to queues, rows, exports and backups. Reject expired retries. On deletion, stop collection, invalidate pending uploads, verify erasure and clear local telemetry identity. Leave saves intact.
 
 Require a deletion method with proof of control separate from the public installation ID. Keep that proof out of events and logs. Disclose limits after browser storage loss, expiry and restore behavior. Verify the deletion path, denial of raw client reads, log redaction and expiry before launch. If the selected service cannot meet the agreed policy, keep collection off.
 
@@ -32,7 +40,7 @@ Never send names, beta codes or their hashes, save contents, platform/account ID
 
 ### Data budget
 
-Omit skill and equipment snapshots in v1. Class and level answer the initial progression question. Skill IDs would show selection without usage, while item rolls, affixes and supports increase payload size and validation work. This prevents build-specific comparisons. Revisit only for a concrete balance question with a bounded allowlist. No combat ticks, individual kills, menu clicks or heartbeats.
+Class and level answer the initial progression question. Skill IDs would show selection without usage, while item rolls, affixes and supports increase payload size and validation work. Without snapshots we cannot compare character builds. Revisit only for a concrete balance question with a bounded allowlist. No combat ticks, individual kills, menu clicks or heartbeats.
 
 For example, 20 installations × 2 sessions/day × 30 days × (1 session + 2 × 5 runs), plus one character per installation, gives 13,220 events. At 500 bytes/event this is about 6.61 MB of JSON before batching and retries. This is a planning assumption, not a quota or database size. Measure rows, indexes and actual free-tier headroom in #117 before provisioning.
 
@@ -162,7 +170,7 @@ Only label a cohort as first observed when history covers the beta from launch o
 
 ## Open Questions
 
-- [ ] Owner to decide the six privacy items above, approve the scope and snapshot choice and confirm the contract before implementation.
-- [ ] Resolve #115 and confirm the beta dates, deployment region and ability to honor erasure and expiry. No real collection until verified.
+- [ ] Confirm the full v1 event schema and report definitions with the owner before implementation.
+- [ ] Resolve #115, set the beta end date, select an EU hosting location and verify consent, opt-out, erasure and expiry before launch.
 
 Follow-up work belongs to #117–#120 (storage, ingestion, client integration, reports and shutdown checks).
