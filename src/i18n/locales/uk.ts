@@ -194,7 +194,7 @@ export const uk: LocaleTable = {
   'records.bestMapLevel': 'Найвищий рівень карти',
   'records.bossKills': 'Переможено босів',
   'records.fastestClear': 'Найшвидше проходження',
-  'records.mostKills': 'Найбільше вбивств за забіг',
+  'records.mostKills': 'Вбивств за забіг',
 
   // ---- Create character ----
   'create.title': 'Новий герой',
