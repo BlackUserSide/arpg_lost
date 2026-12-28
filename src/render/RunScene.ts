@@ -368,6 +368,7 @@ export class RunScene extends Phaser.Scene {
   private world!: WorldState;
   /** finishRun result once the run is recorded (null: recorded without a hero, nothing granted). */
   private summary: RunSummary | null | undefined;
+  private confirmedAbandon = false;
   /** The reward reveal played for this run's chest (not again on an overlay rebuild). */
   private rewardsShown = false;
   private overlayKind: OverlayKind | undefined;
@@ -536,6 +537,7 @@ export class RunScene extends Phaser.Scene {
     this.requestedMap = data.mapLevel;
     this.classId = findCharacter(getApp(this).profile, this.characterId)?.classId ?? 'warrior';
     this.summary = undefined;
+    this.confirmedAbandon = false;
   }
 
   preload(): void {
@@ -785,6 +787,7 @@ export class RunScene extends Phaser.Scene {
     // Started while the cover is up (it went up during the scene switch): begin paused.
     if (orientationBlocked()) autoPause();
     this.zoomView.fadeIn(SCREEN_FADE, 10, 9, 12);
+    if (character) getApp(this).beta?.events.started(character, this.run);
     this.events.once('shutdown', () => {
       this.scale.off('resize', relayout);
       this.game.events.off(Phaser.Core.Events.BLUR, autoPause);
@@ -1195,7 +1198,10 @@ export class RunScene extends Phaser.Scene {
   private confirmAbandon(): void {
     const pending = this.world.supportDrops.length;
     const message = pending > 0 ? `${t('run.abandonConfirm')}\n${t('run.abandonSupports', { supports: supportsWord(pending) })}` : t('run.abandonConfirm');
-    confirmDialog(this, message, t('arena.endRun'), () => this.handleEvents(abandonRun(this.run)), undefined, 21000);
+    confirmDialog(this, message, t('arena.endRun'), () => {
+      this.confirmedAbandon = this.run.status === 'active';
+      this.handleEvents(abandonRun(this.run));
+    }, undefined, 21000);
   }
 
   private hideOverlay(): void {
@@ -1223,6 +1229,10 @@ export class RunScene extends Phaser.Scene {
     this.setGameplay(false);
     this.summary = finishRun(app.profile, this.characterId, this.run, { maps: mapsData, items: itemsData, classes: this.content.classes, ...(this.content.supports ? { supports: this.content.supports } : {}) });
     app.save();
+    if (this.summary && app.beta) {
+      const hero = findCharacter(app.profile, this.characterId);
+      if (hero) app.beta.events.ended(this.run, hero.level, this.confirmedAbandon);
+    }
     // PROPOSAL (docs/design/account.md): the first finished run is the "meaningful moment".
     if (!app.user && app.loginHint === 'none') app.loginHint = 'pending';
   }

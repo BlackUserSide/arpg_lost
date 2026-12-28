@@ -1,6 +1,6 @@
 # Closed-beta event ingestion and storage
 
-The [v1 contract](../docs/design/beta-telemetry.md) governs the four event shapes, privacy rules and counting logic. This directory contains PostgreSQL storage and a Supabase Edge Function. No game build connects to it. **Collection stays off.** Resolve #115 and verify the launch safeguards before accepting real data.
+The [v1 contract](../docs/design/beta-telemetry.md) governs the four event shapes, privacy rules and counting logic. This directory contains PostgreSQL storage and a Supabase Edge Function. The [client](../docs/design/beta-telemetry.md#client-verification-119) uses intercepted synthetic requests only. **Collection stays off.** Resolve #115 and verify the launch safeguards before accepting real data.
 
 ## Write endpoint
 

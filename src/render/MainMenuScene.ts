@@ -169,6 +169,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.build();
     fadeIn(this);
     finishPreloader();
+    this.app.beta?.menu(this);
     if (moved.length > 0) showToast(this, t('inv.mailMoved', { count: moved.length }));
 
     const rebuild = (): void => this.build();
@@ -458,7 +459,8 @@ export class MainMenuScene extends Phaser.Scene {
       compact,
       lines: this.qaLines,
       diagnostics: () => viewportDiagnostics(this.game),
-      onApplied: (lines) => {
+      onApplied: (lines, changed) => {
+        if (changed) this.app.beta?.events.qaUsed();
         this.app.save();
         this.qaLines = lines;
         this.build();

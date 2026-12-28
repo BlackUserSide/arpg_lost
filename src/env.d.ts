@@ -12,3 +12,7 @@ declare const __BETA_CODE_HASH__: string;
  * build, false in the CrazyGames release build (the panel is not bundled there). Set by vite.config.ts.
  */
 declare const __QA_MODE__: boolean;
+
+/** Pages eligibility only. A separate approved launch policy is required. */
+declare const __BETA_EVENTS__: boolean;
+declare const __PAGES_BUILD__: string;

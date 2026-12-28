@@ -166,6 +166,16 @@ Only label a cohort as first observed when history covers the beta from launch o
 - A starts on Dec 1, 2 and 8 in separate sessions. B starts on Dec 1 and visits only the menu on Dec 2. C starts on Dec 8. At Dec 9 00:00 UTC with complete coverage since Dec 1, D1 and D7 are both 1/2. C is immature for both.
 - A single new installation creates a warrior and immediately retries after dying, then wins. Onboarding reaches a first result (1/1) but no first-attempt win (0/1). Replay is 1/1. Levels 1→1 and 1→2 give 0.5 levels per run and one character reaching level 2.
 
+## Client verification (#119)
+
+The [launch policy](../../src/platform/betaConfig.ts) is deliberately null. CI derives the artifact label from the GitHub run and attempt for gated main builds. The client requires a standalone window, the approved origin and build, a usable save, Web Locks, persistent local storage and Web Crypto. No deployment or live endpoint is configured.
+
+The menu asks once and exposes the choice under sound settings. Pause settings also allow withdrawal and erasure. A local profile marker tracks QA mutations and save continuity independently of consent. Missing continuity retires hero mappings. The client creates no telemetry identity until opt-in. The queue retains the latest 100 events, validates them against the ingestion contract, batches after 1.5 seconds and retries transient failures with jitter and an eight-second request timeout. Storage changes notify other tabs. A suspended or closed browser can only purge expired entries when it runs again.
+
+Run `npm test -- src/platform/betaEvents.test.ts`. For browser checks, use a disposable profile, a synthetic gate code and `npm run build -- --mode beta-test`. Intercept all requests locally, serving the artifact under `https://example.github.io/arpg_lost/`. Mock the [write response](../../supabase/README.md#write-endpoint) on `example.invalid` and the synthetic erasure response at `/synthetic/erase`. Never publish this fixture. Verify no submission before consent, then creation, confirmed abandonment and immediate restart on desktop and touch. Check that opt-out clears pending events and that only confirmed erasure removes the identity. Compare [desktop](../screenshots/beta-statistics.jpg) and [mobile](../screenshots/beta-statistics-touch.jpg) notices.
+
+The mock exercises UI and local state only. Before launch, implement and verify server-side proof binding, erasure, rejection of late uploads and backup handling. A random client proof alone cannot authorize deletion. Recheck the notice against actual hosting and retention, and resolve #115 before replacing the null policy.
+
 ## Open Questions
 
 - [ ] Confirm report definitions with the owner before implementing reports.
