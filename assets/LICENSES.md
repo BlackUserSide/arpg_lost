@@ -15,12 +15,12 @@ Every third-party asset used in the build is listed here. Credits must also appe
 
 ## Original preloader art
 
-`public/assets/boot-camp.webp` was generated for ARPG Lost with OpenAI ImageGen and encoded as WebP.
+`public/assets/boot-camp.webp` was generated for Ashes of Tialon with OpenAI ImageGen and encoded as WebP.
 The fire, embers and solar emblem use inline SVG and CSS. No third-party artwork was imported.
 
 ## Original game audio
 
-`public/audio/*.mp3` — original recordings generated for ARPG Lost with OpenAI Sound (2026-12-24).
+`public/audio/*.mp3` — original recordings generated for Ashes of Tialon with OpenAI Sound (2026-12-24).
 The effects were trimmed, layered and levelled. Music and ambient loops were crossfaded and encoded for web playback.
 No third-party music recordings were imported.
 

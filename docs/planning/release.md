@@ -6,7 +6,7 @@ Everything is handled by GitHub Actions (`.github/workflows/ci.yml`). On GitHub,
 |---|---|---|
 | Pull Request to `main` | Checks: types, lint, tests, build | **Actions** tab, badge next to PR |
 | Push (merge) to `main` | Checks → **Beta build with lock** → GitHub Pages | https://blackuserside.github.io/arpg_lost/ |
-| Tag `v*` (e.g. `v0.5.0`) | Checks → **CrazyGames build without lock** → ZIP | **Releases** → Release `v0.5.0` → file `arpg-lost-v0.5.0.zip` |
+| Tag `v*` (e.g. `v0.5.0`) | Checks → **CrazyGames build without lock** → ZIP | **Releases** → Release `v0.5.0` → file `ashes-of-tialon-v0.5.0.zip` |
 
 ## One-time Setup: GitHub Configuration
 
@@ -40,7 +40,7 @@ Update the code: update the secret `BETA_CODE` and restart Actions → CI → Ru
 2. Tag the `main` branch:
    - via git: `git tag v0.5.0` → `git push origin v0.5.0`;
    - or on the website: **Releases → Draft a new release → Choose a tag** → enter `v0.5.0` (Create new tag on publish, target `main`) → **Publish release**.
-3. Within a few minutes, the release will show `arpg-lost-v0.5.0.zip` (in the root of the archive — `index.html`). The ZIP size and build size are visible in the run summary (Actions → CI → this run → Summary).
+3. Within a few minutes, the release will show `ashes-of-tialon-v0.5.0.zip` (in the root of the archive — `index.html`). The ZIP size and build size are visible in the run summary (Actions → CI → this run → Summary).
 4. Upload the ZIP to CrazyGames Developer Portal and check it manually in Preview.
 
 ## Locally

@@ -128,7 +128,7 @@ jobs:
         run: npm run build -- --mode crazygames
       - name: Zip dist/ contents (index.html at the ZIP root)
         run: |
-          zip_name="arpg-lost-${GITHUB_REF_NAME}.zip"
+          zip_name="ashes-of-tialon-${GITHUB_REF_NAME}.zip"
           (cd dist && zip -r -9 -X "../${zip_name}" .)
           unzip -l "${zip_name}" | grep -q ' index.html$' || { echo "::error::index.html is not at the ZIP root"; exit 1; }
           echo "ZIP_NAME=${zip_name}" >> "$GITHUB_ENV"
