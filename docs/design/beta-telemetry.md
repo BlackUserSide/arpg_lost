@@ -1,6 +1,6 @@
 # Closed-beta gameplay metrics and event contract
 
-**Status:** draft
+**Status:** v1 event contract approved by the owner for [storage in #117](../../supabase/README.md). Collection remains off.
 **Stage:** Closed beta · #116 · depends on #115
 
 ## Goal
@@ -23,8 +23,6 @@ Find out whether up to 20 friends start playing, try again, struggle on particul
 | Retention | Delete each event within 30 days of occurrence or at the end of the beta, whichever comes first. |
 | Opt-out | Turning collection off in settings stops capture and transmission, including retries, and clears the local queue. Previously stored history remains subject to expiry or explicit deletion. |
 | Deletion | A separate button deletes this installation's telemetry history. It remains available after opt-out. |
-
-> PROPOSAL (agent): The following implementation details, event schema and reporting rules are for v1 review.
 
 ### Collection safeguards
 
@@ -170,7 +168,7 @@ Only label a cohort as first observed when history covers the beta from launch o
 
 ## Open Questions
 
-- [ ] Confirm the full v1 event schema and report definitions with the owner before implementation.
+- [ ] Confirm report definitions with the owner before implementing reports.
 - [ ] Resolve #115, set the beta end date, select an EU hosting location and verify consent, opt-out, erasure and expiry before launch.
 
 Follow-up work belongs to #117–#120 (storage, ingestion, client integration, reports and shutdown checks).
