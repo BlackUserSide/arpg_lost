@@ -247,7 +247,12 @@ export class InventoryScene extends Phaser.Scene {
     let sCellMax = phone ? 44 : compact ? 48 : 70;
 
     // Four slots on each side of the hero on desktop, three columns on smaller displays.
-    const cell = compact ? Math.floor(Math.min(cellMax, (avail - 40) / 3 - 14))
+    // Leave room for five full touch rows before reserving space for tabs or a footer.
+    const minGridH = rows * (TOUCH_MIN + sGap) - sGap;
+    const tabsOverGear = phone && avail < headerH + minGridH + 4;
+    const gridTop = top + (tabsOverGear ? headerH + 4 : phone ? 10 : compact ? 14 : headerH);
+    const cell = tabsOverGear ? Math.floor((top + avail - gridTop) / 3) - gap - 14
+      : compact ? Math.floor(Math.min(cellMax, (avail - 40) / 3 - 14))
       : Math.min(70, Math.floor((avail - 330) / 4) - 20);
     const minStash = cols * TOUCH_MIN + (cols - 1) * sGap + stashInset * 2;
     const remaining = width - 2 * m - dollW - panelGap - minStash;
@@ -259,7 +264,6 @@ export class InventoryScene extends Phaser.Scene {
     const inset = centered ? Math.max(0, Math.floor(remaining / 2)) : 0;
     const dollX = stacked ? width / 2 : m + inset + dollW / 2;
     this.root.add(makeFrame(this, dollX, top + dollH / 2, dollW, dollH, 'panel'));
-    const gridTop = top + (phone ? 10 : compact ? 14 : headerH);
     const heroY = gridTop + 2 * (cell + 20);
     if (!compact) {
       this.root.add(heading(this, dollX, top + headerH / 2, t('inv.gear'), 26).setOrigin(0.5));
@@ -293,18 +297,21 @@ export class InventoryScene extends Phaser.Scene {
     const fitCell = Math.floor((width - 2 * m - dollW - 2 * panelGap - 2 * stashInset - 5 * sGap - (phone ? PHONE_DETAILS_MIN_W : 280)) / cols);
     if (centered) sCellMax = TOUCH_MIN;
     else if (fitCell >= TOUCH_MIN) sCellMax = Math.min(sCellMax, fitCell);
-    const footerRoom = stashH - headerH - rows * (TOUCH_MIN + sGap);
+    const gridOffset = tabsOverGear ? 4 : headerH;
+    const footerRoom = stashH - gridOffset - rows * (TOUCH_MIN + sGap);
     const footer = footerRoom >= 48 ? 48 : footerRoom >= 28 ? 28 : 16;
-    const sCell = Math.floor(Math.min(sCellMax, (stashH - headerH - footer) / rows - sGap));
+    const sCell = Math.max(TOUCH_MIN, Math.floor(Math.min(sCellMax, (stashH - gridOffset - footer) / rows - sGap)));
     const stashW = cols * sCell + (cols - 1) * sGap + stashInset * 2;
     const stashX = stacked ? width / 2 : dollX + dollW / 2 + panelGap + stashW / 2;
     this.root.add(makeFrame(this, stashX, stashTop + stashH / 2, stashW, stashH, 'panel'));
     const items = this.app.profile.stash.items;
     // Tabs: Stash (equip / salvage) and Craft; the tab row doubles as the stash header.
-    const tabW = Math.min(phone ? 88 : compact ? 100 : 124, Math.floor((stashW - 92) / 2));
+    const headerWidth = tabsOverGear ? dollW : stashW;
+    const headerLeft = (tabsOverGear ? dollX : stashX) - headerWidth / 2;
+    const tabW = Math.min(phone ? 88 : compact ? 100 : 124, Math.floor((headerWidth - 92) / 2));
     const tabH = phone ? 28 : compact ? 32 : 36;
     const tabY = stashTop + headerH / 2 + 1;
-    const tabsLeft = stashX - stashW / 2 + (phone ? 10 : 12);
+    const tabsLeft = headerLeft + (phone ? 10 : 12);
     if (!SHOW_CRAFT_TAB && !mailTab) {
       this.root.add(heading(this, tabsLeft + 4, tabY, t('inv.stash'), compact ? 19 : 26).setOrigin(0, 0.5));
     } else {
@@ -318,7 +325,7 @@ export class InventoryScene extends Phaser.Scene {
     const headerText = this.tab === 'mail'
       ? t('inv.mail', { count: overflow.length }) + '/' + rules.overflow.size
       : items.length + ' / ' + rules.stashSize + (footer === 16 && !SHOW_CRAFT_TAB ? '  ◆ ' + (wallet[SALVAGE_CURRENCY] ?? 0) : '');
-    const headerRight = stashX + stashW / 2 - stashInset;
+    const headerRight = headerLeft + headerWidth - stashInset;
     const headerRoom = headerRight - (tabsLeft + (SHOW_CRAFT_TAB ? tabW * 2 + 6 : tabW) + 10);
     const info = fitText(label(this, headerRight, tabY, headerText, UI.size.small, UI.muted).setOrigin(1, 0.5), headerRoom);
     this.root.add(info.setVisible(info.width <= headerRoom));
@@ -329,13 +336,13 @@ export class InventoryScene extends Phaser.Scene {
     const shown = mail ? overflow : items;
     for (let i = 0; i < cells; i++) {
       const x = stashX - stashW / 2 + stashInset + sCell / 2 + (i % cols) * (sCell + sGap);
-      const y = stashTop + headerH + sCell / 2 + Math.floor(i / cols) * (sCell + sGap);
+      const y = stashTop + gridOffset + sCell / 2 + Math.floor(i / cols) * (sCell + sGap);
       const item = shown[i];
       if (item) this.buildStashCell(item, x, y, sCell, mail ? 'overflow' : 'stash');
       else this.root.add(this.add.rectangle(x, y, sCell, sCell, 0x0b0808, 0.8).setStrokeStyle(1, 0x65432b));
     }
     if (!mail) {
-      const gridBottom = stashTop + headerH + rows * (sCell + sGap) - sGap;
+      const gridBottom = stashTop + gridOffset + rows * (sCell + sGap) - sGap;
       const room = top + avail - gridBottom;
       const left = stashX - stashW / 2 + stashInset;
       const span = stashW - 2 * stashInset;
@@ -356,7 +363,7 @@ export class InventoryScene extends Phaser.Scene {
     }
     if (mail) {
       // What the mail is (and how full the stash is), under its grid.
-      const hintTop = stashTop + headerH + Math.ceil(cells / cols) * (sCell + sGap) + (phone ? 0 : 4);
+      const hintTop = stashTop + gridOffset + Math.ceil(cells / cols) * (sCell + sGap) + (phone ? 0 : 4);
       const hintRoom = top + avail - (phone ? 5 : 10) - hintTop;
       const hint = label(this, stashX, hintTop, t('inv.mailHint', { stash: items.length, size: rules.stashSize }), UI.size.small, UI.muted)
         .setOrigin(0.5, 0)
