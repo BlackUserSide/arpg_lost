@@ -12,6 +12,7 @@ import { profileRules } from '../data/profile';
 import { getLocale, LOCALE_NAMES, LOCALES, t, type Locale } from '../i18n';
 import { getApp, type App } from './app';
 import { guideDialog, setStage } from './tutorial';
+import { touchControlsOn } from './touchMode';
 import { className } from './contentText';
 import { loadGlyphs } from './fonts';
 import { soundButton } from './soundPanel';
@@ -391,10 +392,15 @@ export class MainMenuScene extends Phaser.Scene {
    * __QA_MODE__ (the CrazyGames release) have no unlock.
    */
   private buildVersionLabel(x: number, y: number, originY: number): void {
-    const version = label(this, x, y, `v${__APP_VERSION__}`, this.sizes === MENU_SIZES.wide ? 12 : UI.size.small, UI.muted).setOrigin(0, originY).setAlpha(0.6);
-    const pad = 12;
+    const touch = touchControlsOn(this.game) || this.game.device.input.touch;
+    const size = this.sizes === MENU_SIZES.wide && !touch ? 12 : UI.size.small;
+    const version = label(this, x, y, `v${__APP_VERSION__}`, size, UI.muted).setOrigin(0, originY).setAlpha(0.6);
     if (__QA_MODE__) {
-      version.setInteractive(new Phaser.Geom.Rectangle(-pad, -pad, version.width + pad * 2, version.height + pad * 2), Phaser.Geom.Rectangle.Contains);
+      const pad = 12;
+      const w = Math.max(touch ? TOUCH_MIN : 0, version.width + pad * 2);
+      const h = Math.max(touch ? TOUCH_MIN : 0, version.height + pad * 2);
+      const top = touch && originY === 1 ? Math.min(-pad, this.scale.height - y + version.height - h) : -pad;
+      version.setInteractive(new Phaser.Geom.Rectangle(-pad, top, w, h), Phaser.Geom.Rectangle.Contains);
       version.on('pointerdown', () => this.onVersionTap());
     }
     this.root.add(version);
