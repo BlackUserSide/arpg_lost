@@ -77,7 +77,7 @@ Use a persistent profile-wide QA marker because the stash is shared. Start clean
 
 ### Example events
 
-One synthetic session in emission order. The array groups examples, leaving transport to #118.
+One synthetic session in emission order. The array is the `events` field in the [batch request](../../supabase/README.md#write-endpoint).
 
 ```json
 [

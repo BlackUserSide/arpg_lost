@@ -1,0 +1,5 @@
+project_id = "arpg-lost"
+
+# The gated Pages beta has no Supabase accounts. Keep this limited to ingestion.
+[functions.beta-events]
+verify_jwt = false
