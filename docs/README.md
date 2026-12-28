@@ -34,7 +34,7 @@ Read only the documents relevant to the current task.
 | Art and assets | design/art.md |
 | Audio | design/sound.md |
 | Accounts | design/account.md |
-| Closed-beta telemetry | [Gameplay metrics and event contract](design/beta-telemetry.md), [PostgreSQL storage and verification](../supabase/README.md) |
+| Closed-beta telemetry | [Gameplay metrics and event contract](design/beta-telemetry.md), [Ingestion, PostgreSQL storage and verification](../supabase/README.md) |
 | Localization | localization/i18n-glossary.md |
 | Balance | Relevant audit and summary in balance/ |
 | Release planning | planning/roadmap.md, planning/release.md |
