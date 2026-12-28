@@ -2652,16 +2652,27 @@ export class RunScene extends Phaser.Scene {
     const compact = width < 820 || height < 520;
     // Phones: smaller and above the hero (who stands in the screen centre), under the run HUD.
     const phone = densityOf(width, height, compact) === 'phone';
-    const y = intro ? Math.max(72, height * 0.22) : height * (compact && !phone ? 0.4 : 0.3);
+    const y = height * (compact && !phone ? 0.4 : 0.3);
     const big = heading(this, width / 2, y, title, phone ? Math.round(size * 0.62) : compact ? Math.round(size * 0.75) : size).setOrigin(0.5);
     const parts = [big];
     if (sub) {
       const line = label(this, width / 2, y + (phone ? 24 : compact ? 28 : 38), sub, compact ? UI.size.small : UI.size.body, UI.goldBrightText, true);
-      if (intro) {
-        line.setStroke('#140d0b', 3).setAlign('center').setWordWrapWidth(width - 48);
-        line.y = y + big.height / 2 + 4 + line.height / 2;
-      }
+      if (intro) line.setStroke('#140d0b', 3).setAlign('center');
       parts.push(line.setOrigin(0.5));
+    }
+    if (intro) {
+      const lore = parts[1];
+      const layoutIntro = (): void => {
+        const { width, height } = this.scale;
+        big.setPosition(width / 2, Math.max(72, height * 0.22));
+        if (lore) {
+          lore.setWordWrapWidth(width - 48);
+          lore.setPosition(big.x, big.y + big.height / 2 + 4 + lore.height / 2);
+        }
+      };
+      layoutIntro();
+      this.scale.on('resize', layoutIntro);
+      big.once('destroy', () => this.scale.off('resize', layoutIntro));
     }
     // Light floors: a dark halo instead of the warm glow, which washes out on pale stone.
     const halo = this.env.light.textHalo;
