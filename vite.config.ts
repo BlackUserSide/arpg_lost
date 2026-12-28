@@ -28,8 +28,12 @@ const qaMode = (command: 'build' | 'serve'): boolean => {
   return command === 'serve' || betaCodeHash !== '';
 };
 
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
   const qa = qaMode(command);
+  const pages = command === 'build' && betaCodeHash !== '' &&
+    (mode === 'beta-test' || (mode === 'production' && process.env.GITHUB_ACTIONS === 'true' &&
+      process.env.GITHUB_REPOSITORY === 'BlackUserSide/arpg_lost' && process.env.GITHUB_REF === 'refs/heads/main'));
+  const label = mode === 'beta-test' ? 'pages-123456-1' : `pages-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`;
   if (command === 'build') console.log(`[qa] QA panel is ${qa ? 'ON' : 'OFF'} in this build`);
   return {
     // Relative paths: the game runs inside the CrazyGames iframe and from GitHub Pages subfolder.
@@ -38,6 +42,8 @@ export default defineConfig(({ command }) => {
       __APP_VERSION__: JSON.stringify(version),
       __BETA_CODE_HASH__: JSON.stringify(betaCodeHash),
       __QA_MODE__: JSON.stringify(qa),
+      __BETA_EVENTS__: pages,
+      __PAGES_BUILD__: JSON.stringify(pages ? label : ''),
     },
     build: {
       target: 'es2022',

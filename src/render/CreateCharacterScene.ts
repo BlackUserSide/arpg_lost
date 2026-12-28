@@ -231,6 +231,7 @@ export class CreateCharacterScene extends Phaser.Scene {
     }
     app.selectedCharacterId = result.character.id;
     app.save();
+    app.beta?.events.created(result.character);
     this.back();
   }
 

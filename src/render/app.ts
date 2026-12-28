@@ -1,3 +1,5 @@
+import { betaSettings, type BetaSettings } from './betaSettings';
+import { pagesConfig, syntheticLaunch } from '../platform/betaConfig';
 import type * as Phaser from 'phaser';
 import type { Profile } from '../core/progression/profile';
 import { resolveLocale, setLocale, type Locale } from '../i18n';
@@ -11,6 +13,7 @@ import { showSaveWarning } from './saveWarning';
 /** Session-wide state shared by scenes (stored in the game registry). */
 export interface App {
   readonly platform: Platform;
+  beta?: BetaSettings;
   readonly audio: Soundscape;
   setAudio(levels: Levels): void;
   user: PlatformUser | null;
@@ -82,6 +85,7 @@ export async function createApp(platform: Platform): Promise<App> {
     loginHint: 'none',
     save: () => {
       if (!loaded.readOnly) saveProfile(platform.storage, app.profile);
+      app.beta?.saved();
       checkSaving();
     },
     // After login the portal may sync cloud data into storage, so re-read it (settings too).
@@ -105,6 +109,11 @@ export async function createApp(platform: Platform): Promise<App> {
       saveSettings(platform.storage, app.settings);
     },
   };
+  if (__BETA_EVENTS__ && !loaded.readOnly) {
+    const launch = import.meta.env.MODE === 'beta-test' ? syntheticLaunch() : undefined;
+    const config = pagesConfig(__PAGES_BUILD__, location.origin, window.top === window, launch);
+    if (config) app.beta = betaSettings(app, loaded.integrity === 'new', config);
+  }
   app.selectedCharacterId = app.profile.characters[0]?.id;
   checkSaving();
   return app;

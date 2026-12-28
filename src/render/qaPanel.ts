@@ -59,7 +59,7 @@ export interface QaPanelOptions {
   /** Result of the last action (shown under the buttons). */
   readonly lines: readonly QaResultLine[];
   /** After an action mutated the profile: save, remember the lines, rebuild the menu. */
-  readonly onApplied: (lines: QaResultLine[]) => void;
+  readonly onApplied: (lines: QaResultLine[], changed: boolean) => void;
   readonly onClose: () => void;
   /** Screen / viewport sizes (render/viewport.ts), refreshed while the panel is open: testers screenshot it. */
   readonly diagnostics?: () => string;
@@ -126,7 +126,11 @@ export function buildQaPanel(scene: Phaser.Scene, root: Phaser.GameObjects.Conta
   root.add(fitText(label(scene, width / 2, y, heroLine, UI.size.small, UI.goldBrightText, true).setOrigin(0.5), innerW));
   y += heroH / 2 + btnH / 2;
 
-  const act = (run: () => QaResultLine[]) => () => o.onApplied(run());
+  const act = (run: () => QaResultLine[]) => () => {
+    const before = __BETA_EVENTS__ ? JSON.stringify(profile) : '';
+    const lines = run();
+    o.onApplied(lines, __BETA_EVENTS__ && before !== JSON.stringify(profile));
+  };
   root.add(makeButton(scene, width / 2, y, Math.min(innerW, 320), btnH, t('qa.lateGame'), act(() => applyLateGame(profile, hero)), 'primary'));
   y += btnH + gap;
 

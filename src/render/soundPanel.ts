@@ -55,6 +55,7 @@ function openSound(scene: Phaser.Scene): void {
     row.append(name, slider, value);
     dialog.append(row);
   }
+  app.beta?.settings(scene, dialog);
   const back = document.createElement('button');
   back.textContent = t('common.back');
   back.onclick = () => dialog.close();

@@ -38,7 +38,7 @@ export function readPolicy(get: (key: string) => string | undefined): Policy | n
   if (!/^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin) || !(start < end)) return null;
   for (const entry of (get('BETA_BUILDS') ?? '').split(',')) {
     const match = /^(pages-[1-9]\d{0,19}-[1-9]\d{0,5}):(standard|chapters)$/.exec(entry);
-    if (!match || builds.has(match[1])) return null;
+    if (!match?.[1] || builds.has(match[1])) return null;
     builds.set(match[1], match[2] === 'standard' ? 'standard' : 'chapters');
   }
   return { origin, start, end, builds };
@@ -100,7 +100,7 @@ export function parseBatch(raw: string, policy: Policy, now: number): Fields[] |
   const batch: Fields[] = [];
   for (const e of events) {
     if (!object(e) || !validEvent(e, policy, now)) return 422;
-    if (batch.length && e.installation_id !== batch[0].installation_id) return 422;
+    if (batch[0] && e.installation_id !== batch[0].installation_id) return 422;
     members += Object.keys(e).length;
     batch.push(e);
   }
