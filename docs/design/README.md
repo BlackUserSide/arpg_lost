@@ -21,6 +21,7 @@ One file per system. Create as needed using the template `_template.md`.
 | `mobs.md` | Mobs, behavior, bosses |
 | `hub-ui.md` | Hub, inventory, menus |
 | `account.md` | CrazyGames account, characters, profile, records |
+| [beta-telemetry.md](beta-telemetry.md) | Closed-beta gameplay metrics and event contract |
 | `art.md` | Art direction |
 | `sound.md` | Combat, victory, and UI sound effects |
 | `controls.md` | Controls on desktop and mobile |
