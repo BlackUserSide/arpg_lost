@@ -328,7 +328,7 @@ export function makeButton(
 ): Phaser.GameObjects.Container {
   if (style === 'link') {
     const t = label(scene, 0, 0, text, UI.size.small, UI.goldText).setOrigin(0.5);
-    const hit = scene.add.rectangle(0, 0, Math.max(w, t.width + 12), Math.max(h, 32), 0x000000, 0.001);
+    const hit = scene.add.rectangle(0, 0, Math.max(w, t.width + 6, TOUCH_MIN), Math.max(h, TOUCH_MIN), 0x000000, 0.001);
     const link = scene.add.container(x, y, [hit, t]);
     hit.setInteractive({ useHandCursor: true })
       .on('pointerover', () => t.setColor(UI.goldBrightText))
