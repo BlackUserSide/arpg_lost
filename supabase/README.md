@@ -58,6 +58,24 @@ deno test -c supabase/functions/beta-events/deno.json --allow-read=server.crt --
 
 Discard the disposable cluster after testing.
 
+## Dashboard reports
+
+Save [dashboard.sql](reports/dashboard.sql) as a private SQL Editor snippet. Run it as a trusted administrator in one submission, including all temporary views. It makes no persistent schema changes. Edit the example UTC bounds so `lo < hi <= cutoff`. Events received through the cutoff contribute to the full history. The window includes lo and excludes hi. Keep the parameters with every result. Treat all figures as provisional.
+
+Start with the final quality query. Check unmatched ends by end time, missing menus, tied first starts and clock anomalies. Events dated after receipt are flagged even outside the window. Invalid starts are excluded and incompatible ends leave missing results. Review ingestion conflicts, rejected submissions and outages separately because rejected data never enters the table. Leave `complete_history` false after truncation or any unknown coverage gap. Set it true only with continuous coverage since launch.
+
+Replace the last SELECT with one of the commented queries and rerun the whole snippet. Use clean rows for primary results. Rates are fractions and null means unavailable.
+
+| View | Interpretation |
+| --- | --- |
+| beta_onboarding | Use the false has_character row for the funnel. True reports existing-hero entries separately. Tied starts count toward ambiguity without assigning a first result. |
+| beta_replay | Sessions grouped by first start within each QA state. A second start counts even after the window through cutoff. |
+| beta_outcomes | Start attribution by build, class, actual map, mission and target. Duration columns show medians in seconds. |
+| beta_progress | Null map level gives the class total per build, QA and creation group. Other rows split by map and mission. Filter to a level or build for large results. Never sum distinct heroes across maps or levels. |
+| beta_retention | Entry build per QA state. Follow-up includes other builds. Changes reflect observed runs through the target UTC day. Immature entries stay outside the eligible denominator. |
+
+Run [reports.sql](tests/reports.sql) after both local SQL checks above using the same psql connection settings and an absolute script path from a new private working directory. Enable PL/pgSQL assertions (default). The script writes `beta-synthetic.csv` there, compares all restored rows, checks [expected counts](../docs/design/beta-telemetry.md#synthetic-acceptance-checks) and rolls back. Discard the directory and cluster afterwards. Follow the [launch, recovery and shutdown checklist](reports/operations.md) before any hosted use.
+
 ## Database interface
 
 Apply the [storage migration](migrations/20261229000000_beta_telemetry.sql) followed by the [batch migration](migrations/20261229010000_beta_ingest.sql). The no-login group `telemetry_writer` can execute only `telemetry.accept_batch(jsonb, timestamptz)` in this schema. It has no direct table privileges. The wrapper checks the deadline and quota, then calls the private `telemetry.accept_event` in input order. Both run as the owner with an empty search path. Row-level security has no client policies. Reporting and deletion require separate privileged access.
