@@ -16,7 +16,7 @@ const hero = { id: 'c1', classId: 'mage', level: 2, name: 'Private Name' };
 const map = { mapLevel: 10 };
 const config: BetaConfig = {
   policy: { origin: 'https://example.github.io', start: 0, end: Date.UTC(2030, 0), builds: new Map([[build, 'standard']]) },
-  build, endpoint: 'https://example.invalid/functions/v1/beta-events', erase: vi.fn(async () => true),
+  build, endpoint: 'https://example.invalid/functions/v1/beta-events',
 };
 const storage = new Map<string, string>();
 const state = () => JSON.parse(storage.get(KEY)!);
@@ -225,26 +225,46 @@ describe('private delivery', () => {
     expect(state().queue.events).toEqual([]);
   });
 
-  it('aborts timed out requests, cancels retries on withdrawal and retains proof until verified erasure', async () => {
+  it('discards timed-out events and retries across withdrawal, reload and re-consent', async () => {
     await optIn();
-    const { id, proof } = state().identity;
+    const discarded = state().queue.events[0].event_id;
     send.mockImplementationOnce((_, init) => new Promise((_, reject) => init.signal!.addEventListener('abort', () => reject(Error()))));
     const pending = events.flush();
     await vi.advanceTimersByTimeAsync(8001);
     await pending;
     expect(state().queue.failures).toBe(1);
-    expect(JSON.stringify(payload(0))).not.toContain(proof);
     await events.consent(false, false);
-    expect(state().queue.events).toEqual([]);
+    expect(state().queue).toEqual(emptyQueue());
+    events.created(hero);
+    await vi.advanceTimersByTimeAsync(60000);
+    events.destroy();
+    events = new BetaEvents(config);
+    expect(await events.menu(true, null, false)).toBe(false);
+    expect(events.choice).toBe('off');
+    events.started(hero, map);
     await vi.advanceTimersByTimeAsync(60000);
     expect(send).toHaveBeenCalledTimes(1);
-    vi.mocked(config.erase).mockResolvedValueOnce(false);
-    expect(await events.erase()).toBe(false);
-    expect(state().identity.id).toBe(id);
-    expect(await events.erase()).toBe(true);
-    expect(config.erase).toHaveBeenCalledWith(id, proof);
-    expect(state().identity).toBeUndefined();
-    expect(storage.size).toBe(1);
+    await events.consent(true, true);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(payload(1).events).toEqual([expect.objectContaining({
+      event: 'session_started', event_id: expect.not.stringMatching(discarded),
+    })]);
+  });
+
+  it('treats legacy pending deletion as opt-out and drops obsolete credentials', async () => {
+    await optIn();
+    const old = state();
+    old.choice = 'deleting';
+    old.identity.proof = 'obsolete';
+    storage.set(KEY, JSON.stringify(old));
+    events.destroy();
+    events = new BetaEvents(config);
+    await events.menu(false, null, false);
+    expect(events.choice).toBe('off');
+    expect(state().identity).toEqual({ id: old.identity.id });
+    expect(state().queue).toEqual(emptyQueue());
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('bounds the queue, removes untrusted extras and expires offline events', async () => {

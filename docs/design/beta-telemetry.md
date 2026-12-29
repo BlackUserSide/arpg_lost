@@ -1,7 +1,7 @@
 # Closed-beta gameplay metrics and event contract
 
 **Status:** v1 event contract approved by the owner for [storage in #117](../../supabase/README.md). Collection remains off.
-**Stage:** Closed beta · #116 · depends on #115
+**Stage:** Closed beta · #116 · client controls #126 · retention review #127
 
 ## Goal
 
@@ -9,20 +9,20 @@ Find out whether up to 20 friends start playing, try again, struggle on particul
 
 **Owner decision (2026-12-28).** Review the contract separately from launch. Limit v1 to basic gameplay metrics for up to 20 friends in the standalone GitHub Pages closed beta, with Supabase Free as the proposed store. Exclude skill and equipment snapshots. No third-party trackers.
 
-**Launch blocked.** Contract approval does not authorize collection. Resolve #115 and verify the privacy controls before collecting any real data. The [platform policy](../architecture/platform.md) remains in force.
+**Launch blocked.** Contract approval does not authorize collection. Obtain launch approval and verify the privacy controls before collecting any real data. The [platform policy](../architecture/platform.md) remains in force.
 
 ## Rules
 
-### Privacy decisions confirmed by the owner (2026-12-28)
+### Privacy and proposed retention policy
 
 | Decision | Policy |
 |---|---|
-| Notice | Before collection, explain the purpose, data collected, hosting region, retention period and how to opt out or delete data. |
+| Notice | Before collection, explain the purpose, data collected, hosting region, retention period and how to opt out and request administrator assistance. |
 | Consent | Require a separate affirmative opt-in. Collection is off by default. Declining leaves the game fully playable. |
 | Region | Host in the EU. |
-| Retention | Delete each event within 30 days of occurrence or at the end of the beta, whichever comes first. |
-| Opt-out | Turning collection off in settings stops capture and transmission, including retries, and clears the local queue. Previously stored history remains subject to expiry or explicit deletion. |
-| Deletion | A separate button deletes this installation's telemetry history. It remains available after opt-out. |
+| Retention | The draft notice follows #127. Uploaded events remain until an administrator deletes them. Verify this policy before launch. The 720-hour incoming-event and local queue limits and the beta collection window still apply. |
+| Opt-out | Turning collection off in settings stops capture and transmission, including retries, and clears the local queue. Uploaded history and game saves are unchanged. |
+| Deletion | Only an authorized administrator can delete history. The game has no deletion control or endpoint for this. |
 
 ### Collection safeguards
 
@@ -30,9 +30,16 @@ Allow only explicitly approved [Pages beta builds](../planning/release.md) after
 
 The client observes existing transitions outside core. Never wait for storage or network before play, consume gameplay RNG, change rewards, or make saves depend on delivery. Disable collection if consent, identity or storage cannot be established safely. No retroactive events.
 
-Show the notice in the player's language and store the choice locally. Verify the actual hosting region, request logs and backup handling. Apply expiry to queues, rows, exports and backups. Reject expired retries. On deletion, stop collection, invalidate pending uploads, verify erasure and clear local telemetry identity. Leave saves intact.
+Show the notice in the player's language and store the choice locally. Verify the actual hosting region, request logs and backup handling. Reject expired retries. Opt-out preserves the installation ID across reloads. Re-consent starts a new session without recovering discarded events. An upload already accepted by the server cannot be recalled by aborting the request.
 
-Require a deletion method with proof of control separate from the public installation ID. Keep that proof out of events and logs. Disclose limits after browser storage loss, expiry and restore behavior. Verify the deletion path, denial of raw client reads, log redaction and expiry before launch. If the selected service cannot meet the agreed policy, keep collection off.
+### Administrator deletion requests
+
+1. Ask the tester to stop sharing first. Receive requests privately through an approved support channel. Never ask for a save or credentials.
+2. Verify the requester's authority and the affected installation through an approved independent process. An installation ID alone is insufficient. Escalate ambiguous matches or lost browser storage to the privacy owner without disclosing or deleting records.
+3. Block delayed writes for the affected scope, drain pending writes and use separate administrator access to remove verified records and derived exports. Never grant deletion privileges to the game or ingestion role.
+4. Verify absence in storage and reports, enforce deletion on backup restoration and communicate the result and any backup limitations privately. Keep payloads and identifiers out of logs.
+
+**Launch blockers.** Approve and publish a contact route and verification procedure, review retention and withdrawal obligations, reconcile #127 with the operations checklist and localized notices, and test deletion, late arrivals, restore behavior and access controls. Keep collection disabled until these checks pass.
 
 Never send names, beta codes or their hashes, save contents, platform/account IDs, free text, seeds, URLs or device fingerprints. Do not store IPs or user agents as gameplay data. Review incidental infrastructure logs separately. Treat even random IDs as pseudonymous.
 
@@ -53,7 +60,7 @@ Each event is a flat JSON object. Require exactly the common fields and the fiel
 | `v` | Integer 1. Changes to fields, enums or meaning require a new contract version. |
 | `event` | One of the four triggers below. |
 | `event_id` | Fresh per logical event, unchanged with the entire payload on retry. |
-| `installation_id` | Random per consenting browser storage scope for this beta. Persist across reloads and builds. Reset after erasure or storage loss. Never link devices. |
+| `installation_id` | Random per consenting browser storage scope for this beta. Persist across reloads and builds. Reset after browser storage loss. Never link devices. |
 | `session_id` | Fresh on each consenting page load or new opt-in. Keep across scene changes, pause, visibility changes and immediate retries. Reload or a new tab starts a new session. |
 | `build_id` | Allowlisted immutable Pages artifact label matching `^pages-[1-9][0-9]{0,19}-[1-9][0-9]{0,5}$` (CI run ID and attempt). Keep the originating label on queued events. Package version alone can repeat. |
 | `at` | UTC occurrence time in RFC 3339 with exactly three fractional digits and Z. Capture outside core. Server adds `received_at` in UTC at first acceptance, never from the client. Use receipt for latency and cutoff, occurrence for play. |
@@ -172,14 +179,14 @@ Only label a cohort as first observed when history covers the beta from launch o
 
 The [launch policy](../../src/platform/betaConfig.ts) is deliberately null. CI derives the artifact label from the GitHub run and attempt for gated main builds. The client requires a standalone window, the approved origin and build, a usable save, Web Locks, persistent local storage and Web Crypto. No deployment or live endpoint is configured.
 
-The menu asks once and exposes the choice under sound settings. Pause settings also allow withdrawal and erasure. A local profile marker tracks QA mutations and save continuity independently of consent. Missing continuity retires hero mappings. The client creates no telemetry identity until opt-in. The queue retains the latest 100 events, validates them against the ingestion contract, batches after 1.5 seconds and retries transient failures with jitter and an eight-second request timeout. Storage changes notify other tabs. A suspended or closed browser can only purge expired entries when it runs again.
+The menu asks once and exposes the choice under sound settings. Pause settings also allow withdrawal while sharing. A local profile marker tracks QA mutations and save continuity independently of consent. Missing continuity retires hero mappings. The client creates no telemetry identity until opt-in. The queue retains the latest 100 events, validates them against the ingestion contract, batches after 1.5 seconds and retries transient failures with jitter and an eight-second request timeout. Storage changes notify other tabs. A suspended or closed browser can only purge expired entries when it runs again.
 
-Run `npm test -- src/platform/betaEvents.test.ts`. For browser checks, use a disposable profile, a synthetic gate code and `npm run build -- --mode beta-test`. Intercept all requests locally, serving the artifact under `https://example.github.io/arpg_lost/`. Mock the [write response](../../supabase/README.md#write-endpoint) on `example.invalid` and the synthetic erasure response at `/synthetic/erase`. Never publish this fixture. Verify no submission before consent, then creation, confirmed abandonment and immediate restart on desktop and touch. Check that opt-out clears pending events and that only confirmed erasure removes the identity. Compare [desktop](../screenshots/beta-statistics.jpg) and [mobile](../screenshots/beta-statistics-touch.jpg) notices.
+Run `npm test -- src/platform/betaEvents.test.ts`. For browser checks, use a disposable profile, a synthetic gate code and `npm run build -- --mode beta-test`. Intercept all requests locally, serving the artifact under `https://example.github.io/arpg_lost/`. Mock the [write response](../../supabase/README.md#write-endpoint) on `example.invalid`. Never publish this fixture. Verify no submission before consent, then creation, confirmed abandonment and immediate restart on desktop and touch. Check that opt-out clears pending events and reload and re-consent never resend them. Compare [desktop](../screenshots/beta-statistics.jpg) and [mobile](../screenshots/beta-statistics-touch.jpg) notices.
 
-The mock exercises UI and local state only. Before launch, implement and verify server-side proof binding, erasure, rejection of late uploads and backup handling. A random client proof alone cannot authorize deletion. Recheck the notice against actual hosting and retention, and resolve #115 before replacing the null policy.
+The mock exercises UI and local state only. The real launch policy remains null.
 
 ## Open Questions
 
-- [ ] Resolve #115, set the beta end date, select an EU hosting location and verify consent, opt-out, erasure and expiry before launch.
+- [ ] Obtain launch approval, set the beta end date, select an EU hosting location and verify consent, opt-out, administrator deletion and retention before launch.
 
 Follow-up work belongs to #117–#120 (storage, ingestion, client integration, reports and shutdown checks).

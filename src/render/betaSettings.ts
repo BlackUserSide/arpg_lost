@@ -9,34 +9,30 @@ const messages = {
   en: {
     title: 'Beta statistics',
     notice: 'Help us improve the first steps and map difficulty. We record sessions, hero creation, class, levels, maps, missions, results, timing, build, QA use and random IDs. No names or saves.',
-    privacy: 'Optional. EU storage for up to 30 days or until beta ends, whichever comes first. In sound settings, turn sharing off to clear pending events or delete past data separately. Clearing browser data loses your deletion key. Restoring a save does not restore it.',
-    yes: 'Share statistics', no: 'Play without sharing', off: 'Stop sharing', remove: 'Delete my history',
-    confirm: 'Stop sharing and permanently delete statistics for this browser?', failed: 'Sharing is off. Deletion not confirmed. Retry here.',
-    done: 'History deleted', unavailable: 'Sharing unavailable',
+    privacy: 'Sharing is optional. In sound settings, you can stop collection, uploads and retries and clear pending events. Your saves stay intact. Uploaded data stays in the EU until an administrator deletes it.',
+    yes: 'Share statistics', no: 'Play without sharing', off: 'Stop sharing',
+    unavailable: 'Sharing unavailable',
   },
   uk: {
     title: 'Статистика бета-тесту',
     notice: 'Допоможіть покращити перші кроки й складність мап. Збираємо дані про сесії, створення героя, клас, рівні, мапи, місії, результати, час, версію гри, використання QA та випадкові ідентифікатори. Без імен і збережень.',
-    privacy: 'Участь добровільна. Зберігаємо в ЄС до 30 днів або до кінця тесту, якщо він настане раніше. У налаштуваннях звуку можна вимкнути збір і очистити чергу або окремо видалити історію. Очищення даних браузера стирає ключ видалення. Збереження гри його не відновить.',
-    yes: 'Ділитися статистикою', no: 'Грати без збору даних', off: 'Припинити збір', remove: 'Видалити мою історію',
-    confirm: 'Припинити збір і назавжди видалити статистику цього браузера?', failed: 'Збір вимкнено. Видалення не підтверджено. Спробуйте ще раз.',
-    done: 'Історію видалено', unavailable: 'Збір недоступний',
+    privacy: 'Участь добровільна. У налаштуваннях звуку можна зупинити збір, надсилання й повторні спроби та очистити чергу. Збереження гри залишаться. Надіслані дані зберігаються в ЄС, доки адміністратор їх не видалить.',
+    yes: 'Ділитися статистикою', no: 'Грати без збору даних', off: 'Припинити збір',
+    unavailable: 'Збір недоступний',
   },
   de: {
     title: 'Beta-Statistik',
     notice: 'Hilf uns, Einstieg und Schwierigkeitsgrad zu verbessern. Wir erfassen Sitzungen, Heldenerstellung, Klasse, Stufen, Karten, Missionen, Ergebnisse, Zeiten, Spielversion, QA-Nutzung und zufällige IDs. Keine Namen oder Spielstände.',
-    privacy: 'Freiwillig. Speicherung in der EU für höchstens 30 Tage, längstens bis zum Ende der Beta. In den Toneinstellungen kannst du die Erfassung stoppen und die Warteschlange leeren oder bisherige Daten separat löschen. Beim Löschen der Browserdaten geht der Löschschlüssel verloren. Ein Spielstand stellt ihn nicht wieder her.',
-    yes: 'Statistik teilen', no: 'Ohne Statistik spielen', off: 'Erfassung stoppen', remove: 'Verlauf löschen',
-    confirm: 'Erfassung stoppen und Statistik dieses Browsers endgültig löschen?', failed: 'Erfassung gestoppt. Löschung nicht bestätigt. Bitte erneut versuchen.',
-    done: 'Verlauf gelöscht', unavailable: 'Erfassung nicht verfügbar',
+    privacy: 'Die Teilnahme ist freiwillig. In den Toneinstellungen kannst du die Erfassung und alle Sendeversuche stoppen und die Warteschlange leeren. Spielstände bleiben erhalten. Gesendete Daten bleiben in der EU, bis ein Administrator sie löscht.',
+    yes: 'Statistik teilen', no: 'Ohne Statistik spielen', off: 'Erfassung stoppen',
+    unavailable: 'Erfassung nicht verfügbar',
   },
   pl: {
     title: 'Statystyki bety',
     notice: 'Pomóż nam poprawić początek gry i trudność map. Zbieramy dane o sesjach, tworzeniu bohatera, klasie, poziomach, mapach, misjach, wynikach, czasie, wersji, użyciu QA i losowe identyfikatory. Bez imion i zapisów gry.',
-    privacy: 'Udział jest dobrowolny. Dane przechowujemy w UE do 30 dni lub do końca bety, jeśli nastąpi wcześniej. W ustawieniach dźwięku możesz wyłączyć zbieranie i wyczyścić kolejkę albo osobno usunąć historię. Wyczyszczenie danych przeglądarki usuwa klucz do kasowania. Zapis gry go nie przywróci.',
-    yes: 'Udostępnij statystyki', no: 'Graj bez statystyk', off: 'Wyłącz zbieranie', remove: 'Usuń moją historię',
-    confirm: 'Wyłączyć zbieranie i trwale usunąć statystyki tej przeglądarki?', failed: 'Zbieranie wyłączone. Nie potwierdzono usunięcia. Spróbuj ponownie.',
-    done: 'Historia usunięta', unavailable: 'Zbieranie niedostępne',
+    privacy: 'Udział jest dobrowolny. W ustawieniach dźwięku możesz zatrzymać zbieranie, wysyłanie i ponowne próby oraz wyczyścić kolejkę. Zapisy gry pozostaną bez zmian. Wysłane dane pozostają w UE, aż administrator je usunie.',
+    yes: 'Udostępnij statystyki', no: 'Graj bez statystyk', off: 'Wyłącz zbieranie',
+    unavailable: 'Zbieranie niedostępne',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -81,17 +77,9 @@ function open(scene: Phaser.Scene, app: App, events: BetaEvents, parent?: HTMLDi
     if (events.choice === 'unavailable') status.textContent = copy.unavailable;
     else {
       if (events.choice === 'on') actions.append(button(copy.off, () => void choose(false)));
-      else if (events.choice !== 'deleting' && scene.scene.key === 'main-menu') {
+      else if (scene.scene.key === 'main-menu') {
         actions.append(button(copy.yes, () => void choose(true)));
       }
-      if (events.hasHistory) actions.append(button(copy.remove, () => {
-        status.textContent = copy.confirm;
-        actions.replaceChildren(button(copy.remove, async () => {
-          actions.replaceChildren();
-          status.textContent = await events.erase() ? copy.done : copy.failed;
-          paint();
-        }), button(t('common.back'), () => dialog.close()));
-      }));
     }
     actions.append(events.choice === 'ask' ? button(copy.no, () => void choose(false)) : button(t('common.back'), () => dialog.close()));
   }
@@ -135,7 +123,7 @@ export function betaSettings(app: App, fresh: boolean, config: BetaConfig) {
       });
     },
     settings(scene: Phaser.Scene, dialog: HTMLDialogElement) {
-      if (scene.scene.key === 'main-menu' || events.hasHistory) {
+      if (scene.scene.key === 'main-menu' || events.choice === 'on') {
         dialog.append(button(messages[getLocale()].title, () => open(scene, app, events, dialog)));
       }
     },
