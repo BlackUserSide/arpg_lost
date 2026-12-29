@@ -146,6 +146,8 @@ One synthetic session in emission order. The array is the `events` field in the 
 
 ## Reports
 
+Owner confirmed these counting rules for [Dashboard reports](../../supabase/README.md#dashboard-reports) in #120. Launch remains a separate decision.
+
 Use a half-open UTC window [from, to) and state the data cutoff. Attribute a run to its start even if the result arrives in a later window. Join across the available history before filtering. Missing data can change on late delivery. Show provisional counts, coverage gaps, orphan ends and excluded rows. Never impute a loss or a return. Print numerator/denominator, distinct installations and run count alongside percentages. A zero denominator gives N/A. Twenty friends can suggest playtest questions, not establish class balance.
 
 Use clean events for the primary view. Report QA-affected and unknown history separately. Keep the original cohort denominator if later play uses QA and flag those transitions. Split run reports by start build, class, actual map level and mission (plus target where applicable). For installation metrics assign the cohort once to its entry build. Allow later builds for follow-up and show build changes separately.
@@ -178,7 +180,6 @@ The mock exercises UI and local state only. Before launch, implement and verify 
 
 ## Open Questions
 
-- [ ] Confirm report definitions with the owner before implementing reports.
 - [ ] Resolve #115, set the beta end date, select an EU hosting location and verify consent, opt-out, erasure and expiry before launch.
 
 Follow-up work belongs to #117–#120 (storage, ingestion, client integration, reports and shutdown checks).
