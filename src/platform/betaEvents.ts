@@ -7,17 +7,16 @@ export interface BetaConfig {
   policy: Policy;
   build: string;
   endpoint: string;
-  erase: (id: string, proof: string) => Promise<boolean>;
 }
 
-type Choice = 'ask' | 'on' | 'off' | 'deleting';
+type Choice = 'ask' | 'on' | 'off';
 type Hero = Pick<CharacterRecord, 'id' | 'classId' | 'level'>;
 type Run = Pick<RunState, 'mapLevel' | 'mission' | 'chapterTarget'>;
 type Result = Pick<RunState, 'status' | 'failReason' | 'elapsed'>;
 
 interface State {
   choice: Choice;
-  identity?: { id: string; proof: string };
+  identity?: { id: string };
   heroes: Record<string, string>;
   qa: 'clean' | 'used' | 'unknown';
   signature: string | null;
@@ -34,7 +33,6 @@ const validId = (value: unknown) => typeof value === 'string' &&
 export class BetaEvents {
   readonly stats: DeliveryStats = { conflicts: 0, rejected: {} };
   choice: Choice | 'unavailable' = 'unavailable';
-  hasHistory = false;
   private session: string | undefined;
   private run: string | undefined;
   private installation: string | undefined;
@@ -52,6 +50,7 @@ export class BetaEvents {
     clearTimeout(this.expiry);
     this.timer = undefined;
     this.request?.abort();
+    this.request = undefined;
   }
 
   private async update(change: (s: State) => void, initialize = false): Promise<boolean> {
@@ -63,8 +62,13 @@ export class BetaEvents {
         const s: State = raw ? JSON.parse(raw) : {
           choice: 'ask', heroes: {}, qa: 'unknown', signature: null, queue: emptyQueue(),
         };
-        if (s.identity && (!validId(s.identity.id) || !validId(s.identity.proof) || s.identity.id === s.identity.proof)) throw Error();
-        if ((s.choice === 'on' || s.choice === 'deleting') && !s.identity) throw Error();
+        // Treat obsolete or unknown consent states as withdrawn.
+        if (!['ask', 'on', 'off'].includes(s.choice)) s.choice = 'off';
+        if (s.identity) {
+          if (!validId(s.identity.id)) throw Error();
+          s.identity = { id: s.identity.id };
+        }
+        if (s.choice === 'on' && !s.identity) throw Error();
         if (!initialize && this.installation !== s.identity?.id) this.stop();
         if (s.choice !== 'on') this.stop();
         const now = Date.now();
@@ -84,7 +88,6 @@ export class BetaEvents {
           if (localStorage.getItem(KEY) !== next) throw Error();
         }
         this.installation = s.identity?.id;
-        this.hasHistory = !!s.identity;
         this.choice = s.choice;
         if (this.session) {
           clearTimeout(this.expiry);
@@ -132,34 +135,13 @@ export class BetaEvents {
   async consent(on: boolean, hasCharacter: boolean): Promise<void> {
     this.stop();
     await this.update(s => {
-      if (s.choice === 'deleting') return;
       s.choice = on ? 'on' : 'off';
       if (on) {
-        s.identity ??= { id: uuid(), proof: uuid() };
+        s.identity ??= { id: uuid() };
         this.start(s, hasCharacter);
       }
     });
     this.schedule();
-  }
-
-  async erase(): Promise<boolean> {
-    this.stop();
-    let identity: State['identity'];
-    if (!await this.update(s => {
-      identity = s.identity;
-      if (identity) s.choice = 'deleting';
-    }) || !identity) return false;
-    try {
-      if (!await this.config.erase(identity.id, identity.proof)) return false;
-    } catch {
-      return false;
-    }
-    return this.update(s => {
-      if (s.choice !== 'deleting' || s.identity?.id !== identity?.id) return;
-      delete s.identity;
-      s.heroes = {};
-      s.choice = 'off';
-    });
   }
 
   private start(s: State, hasCharacter: boolean): void {
@@ -240,8 +222,10 @@ export class BetaEvents {
         delay = s.queue.events.length ? Math.max(1000, s.queue.retryAt - Date.now()) : 0;
       });
     } finally {
-      this.request = undefined;
-      if (delay > 0) this.schedule(delay);
+      if (this.request === controller) {
+        this.request = undefined;
+        if (delay > 0) this.schedule(delay);
+      }
     }
   }
 
