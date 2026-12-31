@@ -76,6 +76,9 @@ values (1,'run_ended',gen_random_uuid(),pg_temp.ident(3),pg_temp.ident(38),'page
         '2026-12-08','2026-12-08',pg_temp.ident(399),'death',1,20);
 
 \ir ../reports/dashboard.sql
+\if :{?check_dashboard}
+\ir dashboard.sql
+\endif
 do $$
 begin
   assert not exists (table beta_retention) and not exists (table beta_onboarding);
@@ -116,6 +119,9 @@ update telemetry.events set build_id='pages-2-1' where session_id=pg_temp.ident(
 update telemetry.events set qa='used' where session_id=pg_temp.ident(18);
 update telemetry.events set mission='defend', target=4 where run_id=pg_temp.ident(305)
   and event='run_started';
+\if :{?check_dashboard}
+\ir dashboard.sql
+\endif
 do $$
 begin
   assert (select returned=1 and changed_build=1 from beta_retention where n=1 and qa='clean');

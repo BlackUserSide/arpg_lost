@@ -60,6 +60,8 @@ Discard the disposable cluster after testing.
 
 ## Dashboard reports
 
+The optional [local administrator dashboard](../tools/dashboard/README.md) uses these same reports. Its separate reporting function and role require explicit setup and removal before storage rollback.
+
 Save [dashboard.sql](reports/dashboard.sql) as a private SQL Editor snippet. Run it as a trusted administrator in one submission, including all temporary views. It makes no persistent schema changes. Edit the example UTC bounds so `lo < hi <= cutoff`. Events received through the cutoff contribute to the full history. The window includes lo and excludes hi. Keep the parameters with every result. Treat all figures as provisional.
 
 Start with the final quality query. Check unmatched ends by end time, missing menus, tied first starts and clock anomalies. Events dated after receipt are flagged even outside the window. Invalid starts are excluded and incompatible ends leave missing results. Review ingestion conflicts, rejected submissions and outages separately because rejected data never enters the table. Leave `complete_history` false after truncation or any unknown coverage gap. Set it true only with continuous coverage since launch.

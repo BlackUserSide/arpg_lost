@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta statistics · Ashes of Tialon</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/dashboard.js"></script>
+<header>
+  <div class="brand"><span class="seal" aria-hidden="true">✦</span>Ashes of Tialon</div>
+  <button hidden id="logout">Sign out</button>
+</header>
+<main>
+  <form id="login">
+    <small>Closed beta · Administrator</small>
+    <h1>Beta statistics</h1>
+    <label>One-time code from the server terminal
+      <input type="password" required autocomplete="off" name="code" maxlength="32">
+    </label>
+    <button>Sign in</button>
+  </form>
+  <section hidden id="panel">
+    <small>Closed beta · Read only</small>
+    <h1>Gameplay statistics</h1>
+    <form id="filters">
+      <label>From · UTC<input type="date" name="from"></label>
+      <label>Through · UTC<input type="date" name="to"></label>
+      <label>Build<select name="build"><option value="">All builds</option></select></label>
+      <label>QA history<select name="qa"><option value="clean">Clean</option><option value="used">QA used</option><option value="unknown">Unknown</option></select></label>
+      <button>Refresh</button>
+    </form>
+  </section>
+  <p id="status" role="status"></p>
+  <div id="results"></div>
+</main>
+</html>
