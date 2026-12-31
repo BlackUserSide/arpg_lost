@@ -6,6 +6,7 @@ dist/
 art_src/*
 !art_src/Barrow*.blend
 !art_src/EclipseGuard.blend
+!art_src/MonkConcepts.blend
 !art_src/Moonweaver.blend
 !art_src/ThornWarden.blend
 !art_src/rigged/
