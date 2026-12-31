@@ -10,7 +10,8 @@ declare
   client text;
 begin
   foreach client in array array['anon','authenticated','telemetry_writer'] loop
-    if has_table_privilege(client, 'telemetry.ingest_budget', 'SELECT,INSERT,UPDATE,DELETE')
+    if has_table_privilege(client, 'telemetry.events', 'DELETE,TRUNCATE')
+      or has_table_privilege(client, 'telemetry.ingest_budget', 'SELECT,INSERT,UPDATE,DELETE')
       or has_function_privilege(client, 'telemetry.accept_event(jsonb)', 'EXECUTE')
       or has_function_privilege(client, 'telemetry.accept_batch(jsonb,timestamptz)', 'EXECUTE')
         <> (client = 'telemetry_writer') then
@@ -33,7 +34,25 @@ declare
     'at', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
   );
   deadline timestamptz := now() + interval '1 hour';
+  failed_constraint text;
 begin
+  -- Reject even a fresh event at beta close, and a stale one during collection.
+  begin
+    perform telemetry.accept_batch(jsonb_build_array(e), clock_timestamp());
+    raise exception 'write accepted after beta close';
+  exception when invalid_parameter_value then
+    if sqlerrm <> 'closed beta' then raise; end if;
+  end;
+  begin
+    perform telemetry.accept_batch(jsonb_build_array(e || jsonb_build_object(
+      'at', to_char((now() - interval '720 hours') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+    )), deadline);
+    raise exception 'stale upload accepted';
+  exception when check_violation then
+    get stacked diagnostics failed_constraint = constraint_name;
+    if failed_constraint <> 'unexpired' then raise; end if;
+  end;
+  assert not exists (table telemetry.events);
   if telemetry.accept_batch(jsonb_build_array(e), deadline) <> '{"results":["accepted"]}'::jsonb then
     raise exception 'last minute slot denied';
   end if;

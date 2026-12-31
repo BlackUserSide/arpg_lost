@@ -74,7 +74,7 @@ Replace the last SELECT with one of the commented queries and rerun the whole sn
 | beta_progress | Null map level gives the class total per build, QA and creation group. Other rows split by map and mission. Filter to a level or build for large results. Never sum distinct heroes across maps or levels. |
 | beta_retention | Entry build per QA state. Follow-up includes other builds. Changes reflect observed runs through the target UTC day. Immature entries stay outside the eligible denominator. |
 
-Run [reports.sql](tests/reports.sql) after both local SQL checks above using the same psql connection settings and an absolute script path from a new private working directory. Enable PL/pgSQL assertions (default). The script writes `beta-synthetic.csv` there, compares all restored rows, checks [expected counts](../docs/design/beta-telemetry.md#synthetic-acceptance-checks) and rolls back. Discard the directory and cluster afterwards. Follow the [launch, recovery and shutdown checklist](reports/operations.md) before any hosted use.
+Run [reports.sql](tests/reports.sql) after both local SQL checks above using the same psql connection settings and an absolute script path from a new private working directory. Enable PL/pgSQL assertions (default). The script writes `beta-synthetic.csv` there and checks [expected counts](../docs/design/beta-telemetry.md#synthetic-acceptance-checks). At a simulated cutoff over 720 hours after beta close it counts 11 runs, then 5 after administrator deletion. It reapplies that deletion to an isolated restore and compares every remaining row before rolling back. Discard the directory and cluster afterwards. Follow the [launch, recovery and shutdown checklist](reports/operations.md) before any hosted use.
 
 ## Database interface
 
@@ -87,7 +87,13 @@ Apply the [storage migration](migrations/20261229000000_beta_telemetry.sql) foll
 | `conflict` | ID reused with different content, or another ID for an existing logical event. Count separately. Never overwrite or acknowledge as a retry. |
 | SQL error | Roll back the failed transaction. Distinguish invalid data from transient failures. Never forward SQL details or payloads to clients or logs. |
 
-One primary key and three partial unique indexes enforce the contract. No additional reporting indexes are needed for this sample. A run end can arrive first. Apply the contract's pairing and clock checks in reports. The database rejects events already 30 days old at receipt. This check does not delete existing rows.
+One primary key and three partial unique indexes enforce the contract. No additional reporting indexes are needed for this sample. A run end can arrive first. Apply the contract's pairing and clock checks in reports.
+
+### Storage lifetime
+
+Accepted rows remain reportable until an authorized administrator deletes them. Neither migration installs a cleanup job or trigger. The repository contains no scheduled purge in the Edge Function or CI. No schema change is needed for #127. Verify externally configured jobs separately using the [operations checklist](reports/operations.md).
+
+The `unexpired` constraint compares occurrence with the recorded receipt time. A new event must be less than 720 hours old. The handler checks the beta window and the batch function rechecks closing time after acquiring the budget lock. The [client queue](../src/platform/betaEvents.ts) drops pending events at expiry or beta close. None of these checks age stored rows out of reports.
 
 The [handler](functions/beta-events/handler.ts) validates input before JSONB normalization and waits for commit. Never accept deletion requests based solely on installation ID.
 
@@ -96,7 +102,7 @@ The [handler](functions/beta-events/handler.ts) validates input before JSONB nor
 1. Confirm the owner's approval to provision and check remaining Free quotas. Select a specific [EU region](https://supabase.com/docs/guides/platform/regions), for example Central EU (Frankfurt, `eu-central-1`), and verify the actual region before writing the notice. Keep paid features off.
 2. For a dedicated project [disable the Data API](https://supabase.com/docs/guides/api/securing-your-api). Keep `telemetry` out of exposed schemas and Realtime publications. Apply both migrations in order with a trusted administrator able to create roles and schemas. Supabase supplies the two client roles. Verify denials with synthetic data on the target before launch.
 3. Give a dedicated non-owner [database login](https://supabase.com/docs/guides/database/postgres/roles) membership in `telemetry_writer` only. Use a [TLS connection](https://supabase.com/docs/guides/database/connecting-to-postgres) with certificate verification. Store the connection string in the server's secret store. Keep administrator credentials separate. Never put secrets in migrations, Vite variables, Pages artifacts, client storage or logs. Rotate exposed credentials immediately.
-4. Test consent withdrawal, [administrator deletion](../docs/design/beta-telemetry.md#administrator-deletion-requests), log redaction and backup handling. No expiry job is installed. Keep collection off pending retention review and operational verification in #127.
+4. Test consent withdrawal, [administrator deletion](../docs/design/beta-telemetry.md#administrator-deletion-requests), log redaction and backup handling. Keep collection off until privacy review, localized notice updates and operational checks are complete.
 
 ## Capacity
 

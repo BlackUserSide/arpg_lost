@@ -75,7 +75,6 @@ insert into telemetry.events
 values (1,'run_ended',gen_random_uuid(),pg_temp.ident(3),pg_temp.ident(38),'pages-1-1','clean',
         '2026-12-08','2026-12-08',pg_temp.ident(399),'death',1,20);
 
-\ir recovery.sql
 \ir ../reports/dashboard.sql
 do $$
 begin
@@ -107,6 +106,12 @@ do $$
 begin
   assert (select win_rate=.25 and missing=0 from beta_outcomes where map_level=3);
 end $$;
+
+-- Rehearse shutdown and recovery without changing later report fixtures.
+savepoint before_recovery;
+\ir recovery.sql
+rollback to before_recovery;
+
 update telemetry.events set build_id='pages-2-1' where session_id=pg_temp.ident(12);
 update telemetry.events set qa='used' where session_id=pg_temp.ident(18);
 update telemetry.events set mission='defend', target=4 where run_id=pg_temp.ident(305)

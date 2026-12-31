@@ -1,7 +1,7 @@
 # Closed-beta gameplay metrics and event contract
 
 **Status:** v1 event contract approved by the owner for [storage in #117](../../supabase/README.md). Collection remains off.
-**Stage:** Closed beta · #116 · client controls #126 · retention review #127
+**Stage:** Closed beta · #116 · client controls #126 · storage policy #127
 
 ## Goal
 
@@ -13,14 +13,15 @@ Find out whether up to 20 friends start playing, try again, struggle on particul
 
 ## Rules
 
-### Privacy and proposed retention policy
+### Privacy and retention policy
 
 | Decision | Policy |
 |---|---|
 | Notice | Before collection, explain the purpose, data collected, hosting region, retention period and how to opt out and request administrator assistance. |
 | Consent | Require a separate affirmative opt-in. Collection is off by default. Declining leaves the game fully playable. |
 | Region | Host in the EU. |
-| Retention | The draft notice follows #127. Uploaded events remain until an administrator deletes them. Verify this policy before launch. The 720-hour incoming-event and local queue limits and the beta collection window still apply. |
+| Stored history | Keep accepted events until an authorized administrator explicitly deletes them. There is no automatic deletion at 720 hours or at beta end. Reports can still query earlier beta windows. |
+| Collection and delivery | Collect and upload only within the approved beta window (start inclusive, end exclusive). Reject events aged 720 hours or more at receipt. Discard queued events at that age or at beta end, whichever comes first. |
 | Opt-out | Turning collection off in settings stops capture and transmission, including retries, and clears the local queue. Uploaded history and game saves are unchanged. |
 | Deletion | Only an authorized administrator can delete history. The game has no deletion control or endpoint for this. |
 
@@ -39,7 +40,9 @@ Show the notice in the player's language and store the choice locally. Verify th
 3. Block delayed writes for the affected scope, drain pending writes and use separate administrator access to remove verified records and derived exports. Never grant deletion privileges to the game or ingestion role.
 4. Verify absence in storage and reports, enforce deletion on backup restoration and communicate the result and any backup limitations privately. Keep payloads and identifiers out of logs.
 
-**Launch blockers.** Approve and publish a contact route and verification procedure, review retention and withdrawal obligations, reconcile #127 with the operations checklist and localized notices, and test deletion, late arrivals, restore behavior and access controls. Keep collection disabled until these checks pass.
+**Privacy review required before launch.** Keep collection disabled until the privacy owner reviews the need for storage without a fixed end date, withdrawal and erasure handling, hosting region, logs and backup limits. Record the decision and approve a private contact route and verification procedure. Rehearse [shutdown, deletion and recovery](../../supabase/reports/operations.md) on the target with synthetic data.
+
+The [English, Ukrainian, German and Polish notices](../../src/render/betaSettings.ts) already describe administrator deletion. Before collecting real data, add the approved request route in every language, clarify that stopping sharing or ending the beta leaves uploads intact, and disclose applicable provider and backup limitations. Verify the actual region and published text before asking for consent.
 
 Never send names, beta codes or their hashes, save contents, platform/account IDs, free text, seeds, URLs or device fingerprints. Do not store IPs or user agents as gameplay data. Review incidental infrastructure logs separately. Treat even random IDs as pseudonymous.
 
@@ -167,7 +170,7 @@ Use clean events for the primary view. Report QA-affected and unknown history se
 | Which maps are difficult? | S = distinct starts in the window. W, D, T, A = matched wins, deaths, timeouts and confirmed abandons. C = W + D + T. Report W/C, D/C, T/C, A/S and missing (S − C − A)/S. Report median elapsed seconds for each observed outcome over its matched pairs. |
 | How do classes progress? | Per class, count distinct characters with starts in the window. For each level L = 1…40, divide characters observed at ≥L at start or matched end by that character count. Separate characters created in the window from those created earlier and those with no known creation. For matched runs starting below cap, report sum of (level_after − level_before) / number of those runs. Include zero gains and all observed outcomes. |
 
-Only label a cohort as first observed when history covers the beta from launch or an uninterrupted enrollment record is available. Once retention truncates that history, suppress affected first-entry and retention metrics. Do not retain identifiers longer to reconstruct them.
+Only label a cohort as first observed when history covers the beta from launch or an uninterrupted enrollment record is available. If deletion or a coverage gap makes that history incomplete, suppress affected first-entry and retention metrics. Never restore erased identifiers to reconstruct them.
 
 ### Synthetic acceptance checks
 
