@@ -29,6 +29,7 @@ import { mobActionSpeedMultiplier } from './eliteModifiers';
 import { timeStopped } from './cheatDeath';
 import { alliesInside, damageAlly } from './allies';
 import { clampToArena, getMob, isBoss, type Ctx, type HostileZone, type MobState, type WorldState } from './state';
+import { clearShot, travelDistance } from './terrain';
 import type { MobTarget } from './zones';
 
 /** Seconds below this count as zero (float rounding of fixed steps); structural, not balance. */
@@ -162,6 +163,7 @@ export function updateMobAbilities(ctx: Ctx, mob: MobState, def: MobDef, target:
   for (const a of set.list) {
     if ((a.minPhase ?? 1) > phase || (timers[a.id] ?? Infinity) > 0) continue;
     if (a.range !== undefined && gap > a.range) continue;
+    if ((a.kind === 'charge' || a.kind === 'projectileFan') && !clearShot(ctx.world, mob.pos, target.pos)) continue;
     if (a.kind === 'summon' && minionCount(ctx.world, mob.id) >= a.maxAlive) continue;
     if (a.kind === 'heal' && !ctx.world.mobs.some(m => canHeal(ctx.content, mob, m, a.radius))) continue;
     startCast(ctx, mob, set, a, target);
@@ -176,27 +178,6 @@ export function canHeal(content: Ctx['content'], caster: MobState, ally: MobStat
     && distance(caster.pos, ally.pos) <= radius && !isBoss(content, ally);
 }
 
-/** Distance along a locked ray until the mob's body touches the boundary or a round obstacle. */
-function chargeDistance(world: WorldState, mob: MobState, dir: Vec2, range: number): number {
-  const { pos, radius } = mob;
-  let limit = range;
-  for (const axis of ['x', 'y'] as const) {
-    if (!dir[axis]) continue;
-    const end = axis === 'x' ? world.bounds.width : world.bounds.height;
-    const wall = dir[axis] > 0 ? end - radius : radius;
-    limit = Math.min(limit, (wall - pos[axis]) / dir[axis]);
-  }
-  for (const obstacle of world.obstacles) {
-    const offset = sub(obstacle.pos, pos);
-    const along = dot(offset, dir);
-    if (along <= 0) continue;
-    const across = offset.x * dir.y - offset.y * dir.x;
-    const chordSq = (obstacle.radius + radius) ** 2 - across ** 2;
-    if (chordSq > 0) limit = Math.min(limit, along - Math.sqrt(chordSq));
-  }
-  return Math.max(0, limit);
-}
-
 function startCast(ctx: Ctx, mob: MobState, set: MobAbilitiesDef, a: MobAbilityDef, target: MobTarget): void {
   const toTarget = normalize(sub(target.pos, mob.pos));
   const dir = toTarget.x !== 0 || toTarget.y !== 0 ? toTarget : mob.facing;
@@ -208,7 +189,7 @@ function startCast(ctx: Ctx, mob: MobState, set: MobAbilitiesDef, a: MobAbilityD
     kind: a.kind,
     remaining: a.windUp,
     total: a.windUp,
-    ...(a.kind === 'charge' ? { chargeDistance: chargeDistance(ctx.world, mob, dir, a.range) } : {}),
+    ...(a.kind === 'charge' ? { chargeDistance: travelDistance(ctx.world, mob.pos, mob.radius, dir, a.range) } : {}),
     dir,
     ...(radius !== undefined ? { radius } : {}),
   };

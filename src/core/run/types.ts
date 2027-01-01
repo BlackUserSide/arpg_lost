@@ -214,7 +214,30 @@ export type RunStatus = 'active' | 'won' | 'failed';
 /** 'abandoned': the player left the run (abandonRun). */
 export type RunFailReason = 'death' | 'timeout' | 'abandoned';
 
+export interface TempleLayout {
+  readonly template: BossRoomTemplate;
+  readonly eliteSites: readonly Vec2[];
+  readonly sideSites: readonly Vec2[];
+  readonly offsets: readonly Vec2[];
+  readonly alertRadius: number;
+  readonly markCounts: readonly number[];
+  readonly shardCap: number;
+  readonly shardsPerPopulation: number;
+  readonly speedReferenceSeconds: number;
+}
+
+export interface TempleState {
+  readonly layout: TempleLayout;
+  readonly groups: { centre: Vec2; ids: number[]; active: boolean }[];
+  readonly population: number;
+  /** Original slots still eligible for their first death. */
+  remainingIds: number[];
+  markedIds: number[];
+  ticks: number;
+}
+
 export interface RunState {
+  temple?: TempleState;
   mission?: import('./chapters').Mission;
   chapterTarget?: number;
   readonly mapLevel: number;

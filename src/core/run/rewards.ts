@@ -8,7 +8,7 @@ import type { Item, ItemsData, WeaponType } from '../items/types';
 import { addCurrency, type Profile } from '../progression/profile';
 import type { Rng } from '../rng';
 import { timeLeft } from './run';
-import type { MapsData, RunRewardRules, RunState, SpeedTier } from './types';
+import type { MapsData, RunRewardRules, RunState, SpeedTier, TempleState } from './types';
 
 /** What the rewards depend on, taken from a finished run (runOutcome). */
 export interface RunOutcome {
@@ -17,19 +17,28 @@ export interface RunOutcome {
   /** Fraction of the time limit left at the end (0..1). */
   readonly timeLeftFraction: number;
   readonly roomsCleared: number;
+  readonly killShards?: number;
   readonly reachedBossRoom: boolean;
   readonly elitesKilled: number;
   readonly bossKilled: boolean;
 }
 
+export function templeProgress(temple: TempleState) {
+  const { population, remainingIds, layout, markedIds } = temple;
+  const kills = population - remainingIds.length;
+  const shards = Math.min(layout.shardCap, Math.floor(layout.shardsPerPopulation * kills / population));
+  return { population, kills, shards, remainingMarks: markedIds.length };
+}
+
 export function runOutcome(run: RunState, maps: MapsData): RunOutcome {
-  const limit = maps.rules.timeLimit;
+  const limit = run.temple?.layout.speedReferenceSeconds ?? maps.rules.timeLimit;
   return {
     won: run.status === 'won',
     mapLevel: run.mapLevel,
     timeLeftFraction: limit > 0 ? Math.min(1, Math.max(0, timeLeft(run, maps) / limit)) : 0,
     roomsCleared: run.roomsCleared,
-    reachedBossRoom: run.rooms[run.room]?.kind === 'boss',
+    ...(run.temple ? { killShards: templeProgress(run.temple).shards } : {}),
+    reachedBossRoom: run.temple ? run.phase === 'summoning' || run.phase === 'boss' : run.rooms[run.room]?.kind === 'boss',
     elitesKilled: run.elitesKilled,
     bossKilled: run.bossKilled,
   };
@@ -85,7 +94,7 @@ export interface RewardPlan {
  * level (no bonus, no luck); essence for the elites only.
  */
 export function planRunRewards(outcome: RunOutcome, rules: RunRewardRules): RewardPlan {
-  const shards = Math.max(0, outcome.roomsCleared) * rules.shardsPerRoom;
+  const shards = outcome.killShards ?? Math.max(0, outcome.roomsCleared) * rules.shardsPerRoom;
   if (outcome.won) {
     const tier = speedTier(outcome.timeLeftFraction, rules);
     const count = rules.chest.items + (tier?.extraItems ?? 0);

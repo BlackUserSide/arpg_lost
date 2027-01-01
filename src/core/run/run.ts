@@ -1,4 +1,5 @@
 import { ward, type Mission } from './chapters';
+import { clearShot } from '../world/terrain';
 // The map run state machine (docs/design/maps.md): K combat rooms with waves, then a boss room with an altar.
 // Fixed timestep, seeded: the same seed, data and inputs give the same run. Wraps one WorldState; each room is its
 // own space (the world's bounds / obstacles are swapped when the hero walks through an open door).
@@ -24,6 +25,7 @@ import type {
   RunRules,
   RunState,
   RunStepEvent,
+  TempleState,
 } from './types';
 
 export { levelCurveMultiplier, mobLevelScaling } from './mobScaling';
@@ -44,14 +46,15 @@ export function getTemplate(maps: MapsData, id: string): RoomTemplate {
 
 /** Template of the room the hero is in. */
 export function currentTemplate(run: RunState, maps: MapsData): RoomTemplate {
+  if (run.temple) return run.temple.layout.template;
   const plan = run.rooms[run.room];
   if (!plan) throw new Error(`Run has no room ${run.room}`);
   return getTemplate(maps, plan.templateId);
 }
 
-/** Seconds left on the run timer (never below 0). */
+/** Seconds remaining on the campaign timer or the temple's chest reference scale. */
 export function timeLeft(run: RunState, maps: MapsData): number {
-  return Math.max(0, maps.rules.timeLimit - run.elapsed);
+  return Math.max(0, (run.temple?.layout.speedReferenceSeconds ?? maps.rules.timeLimit) - run.elapsed);
 }
 
 /** The open door of the current room (render: draw it open, walk-in target), or null while it is closed / absent. */
@@ -64,6 +67,7 @@ export function openDoor(run: RunState, maps: MapsData): Vec2 | null {
 export function canActivateAltar(run: RunState, maps: MapsData): boolean {
   const t = currentTemplate(run, maps);
   if (run.status !== 'active' || run.phase !== 'altar' || t.kind !== 'boss' || run.world.player.dead) return false;
+  if (run.temple?.markedIds.length) return false;
   return distance(run.world.player.pos, t.altar) <= maps.rules.altarRadius;
 }
 
@@ -98,7 +102,7 @@ export function mobPoolAt(rules: RunRules, mapLevel: number): MobPoolEntry[] {
   return rules.waves.mobPool.filter((e) => e.weight > 0 && (e.minMapLevel ?? 1) <= mapLevel && (!e.mapLevels || e.mapLevels.includes(mapLevel)));
 }
 
-function ranked(defId: string, rank: 'elite' | 'boss', scaling: RankScaling): MobSpawn {
+export function ranked(defId: string, rank: 'elite' | 'boss', scaling: RankScaling): MobSpawn {
   return { defId, rank, lifeScale: scaling.life, damageScale: scaling.damage, xpScale: scaling.xp, radiusScale: scaling.radius };
 }
 
@@ -276,12 +280,33 @@ export function abandonRun(run: RunState): RunEvent[] {
   return [fail(run, 'abandoned')];
 }
 
-/** Counts elite / boss deaths among this step's world events. Returns true when the boss died. */
-function countRankedKills(run: RunState, events: RunStepEvent[]): boolean {
+/** Keep the original membership after death so a lethal opener still wakes survivors. */
+function alertGroups(world: RunState['world'], temple: TempleState, events: RunStepEvent[]): void {
+  for (const group of temple.groups) {
+    if (group.active) continue;
+    const near = distance(world.player.pos, group.centre) <= temple.layout.alertRadius &&
+      clearShot(world, world.player.pos, group.centre);
+    if (!near && !events.some(e => e.type === 'hit' && group.ids.includes(e.targetId))) continue;
+    group.active = true;
+    for (const mob of world.mobs) if (group.ids.includes(mob.id)) mob.sleeping = false;
+  }
+}
+
+/** Credit original temple slots and ranked kills before resolving simultaneous deaths. */
+function countKills(run: RunState, events: RunStepEvent[]): boolean {
   let bossDied = false;
   const out: RunEvent[] = [];
   for (const e of events) {
     if (e.type !== 'death') continue;
+    if (run.temple) {
+      const { remainingIds, markedIds } = run.temple;
+      const slot = remainingIds.indexOf(e.id);
+      if (slot >= 0) {
+        remainingIds.splice(slot, 1);
+        const mark = markedIds.indexOf(e.id);
+        if (mark >= 0) markedIds.splice(mark, 1);
+      }
+    }
     const elite = run.eliteIds.indexOf(e.id);
     if (elite >= 0) {
       run.eliteIds.splice(elite, 1);
@@ -323,26 +348,36 @@ function win(run: RunState, content: Content, maps: MapsData, events: RunStepEve
  */
 export function stepRun(run: RunState, input: RunInput, content: Content, maps: MapsData, dt: number): RunStepEvent[] {
   if (run.status !== 'active') return [];
+  const { temple } = run;
+  const locked = temple && temple.markedIds.length > 0;
+  if (temple) alertGroups(run.world, temple, []);
   const events: RunStepEvent[] = step(run.world, input, content, dt);
-  const bossDied = countRankedKills(run, events);
+  if (temple) {
+    alertGroups(run.world, temple, events);
+    // Fixed steps avoid accumulated floating-point drift at inclusive chest boundaries.
+    run.elapsed = ++temple.ticks * dt;
+  }
+  const bossDied = countKills(run, events);
   if (run.world.player.dead) {
     events.push(fail(run, 'death'));
     return events;
   }
-  run.elapsed += dt;
+  if (!temple) run.elapsed += dt;
   const mission = run.mission;
   if (mission?.duration && run.elapsed <= mission.duration + TIME_EPSILON &&
       distance(run.world.player.pos, ward(mission, run.elapsed)) <= 300) mission.guarded += dt;
-  fireTimeWarnings(run, maps, events);
+  if (!temple) fireTimeWarnings(run, maps, events);
   if (bossDied) {
     win(run, content, maps, events);
     return events;
   }
-  if (timeLeft(run, maps) <= TIME_EPSILON) {
+  if (!temple && timeLeft(run, maps) <= TIME_EPSILON) {
     events.push(fail(run, 'timeout'));
     return events;
   }
 
+  // An interaction submitted while locked cannot summon on the last kill.
+  if (locked) return events;
   const rng = createRng(run.rngState);
   updateRoom(run, input, content, maps, rng, dt, events);
   run.rngState = rng.getState();

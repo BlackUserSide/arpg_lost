@@ -1,4 +1,5 @@
 import { add, distance, rotate, scale } from '../math';
+import { clearShot } from './terrain';
 import type { Modifier, Tag } from '../stats/types';
 import type { ActionDef, ProjectileSplit } from './content';
 import { damageMob, explode, releaseChain } from './actions';
@@ -35,7 +36,9 @@ function stepProjectile(ctx: Ctx, p: Projectile, dt: number): boolean {
   // this step already holds the rest.
   if (p.owner === 'mob' && timeStopped(world)) return true;
   const stepLen = Math.min(p.speed * dt, p.remaining);
-  p.pos = add(p.pos, scale(p.dir, stepLen));
+  const next = add(p.pos, scale(p.dir, stepLen));
+  if (!clearShot(world, p.pos, next)) return false;
+  p.pos = next;
   p.remaining -= stepLen;
   p.travelled += stepLen;
 

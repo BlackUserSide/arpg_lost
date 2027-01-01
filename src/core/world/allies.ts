@@ -27,6 +27,7 @@ import { eliteModifierDef } from './eliteModifiers';
 import { findMechanic, type MechanicOf } from './passiveEffects';
 import { maxResource, recoverResource } from './resource';
 import { clampToArena, getMob, isImmune, MELEE_APPROACH, mobDefences, mobRank, type Ally, type Ctx, type MobState, type PlayerState, type WorldState } from './state';
+import { detour } from './terrain';
 
 /** Seconds below this count as zero (float rounding of fixed steps); structural, not balance. */
 const TIME_EPSILON = 1e-9;
@@ -123,7 +124,7 @@ export function allyTarget(world: Pick<WorldState, 'mobs' | 'player'>, ally: All
   let best: MobState | undefined;
   let bestDist = Infinity;
   for (const mob of world.mobs) {
-    if (mob.life <= 0 || distance(mob.pos, world.player.pos) > ally.leashRadius) continue;
+    if (mob.sleeping || mob.life <= 0 || distance(mob.pos, world.player.pos) > ally.leashRadius) continue;
     const d = distance(mob.pos, ally.pos);
     if (d < bestDist) {
       best = mob;
@@ -139,6 +140,13 @@ function actAlly(ctx: Ctx, ally: Ally, dt: number): void {
   ally.attackTimer = ally.attackTimer - dt > TIME_EPSILON ? ally.attackTimer - dt : 0;
   const maxStep = ally.moveSpeed * dt;
   const target = allyTarget(world, ally);
+  const goal = target ?? world.player;
+  const around = detour(world, ally, goal.pos, distance(ally.pos, goal.pos) - ally.radius - goal.radius);
+  if (around) {
+    ally.facing = around;
+    ally.pos = clampToArena(add(ally.pos, scale(around, maxStep)), ally.radius, world);
+    return;
+  }
   if (!target) {
     // Follow the hero, stopping followDistance away (centre to centre).
     const player = world.player;

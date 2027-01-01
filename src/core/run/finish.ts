@@ -79,7 +79,7 @@ export function finishRun(profile: Profile, characterId: string, run: RunState, 
   const chapterBoss = run.chapterTarget !== undefined;
   const eligible = !chapterBoss || (run.bossKilled && run.mapLevel === character.maps.unlocked &&
     run.chapterTarget === run.mapLevel && (!progress || progress.wins >= requiredWins(run.mapLevel)));
-  const unlocked = won && !m && eligible ? unlockNextMap(character, run.mapLevel, data.maps.rules.maxLinearMap) : null;
+  const unlocked = won && !m && !run.temple && eligible ? unlockNextMap(character, run.mapLevel, data.maps.rules.maxLinearMap) : null;
 
   if (chapterBoss && eligible && won) {
     character.maps.chapter = { target: character.maps.unlocked, wins: unlocked ? 0 : requiredWins(run.mapLevel),
