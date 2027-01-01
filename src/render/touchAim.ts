@@ -1,6 +1,8 @@
 import { normalize, vec, type Vec2 } from '../core/math';
 import type { Delivery } from '../core/world/content';
 import { ISO_K } from './iso';
+import { templeAimTarget, type TempleRun } from '../core/run/temple';
+import type { RunState } from '../core/run/types';
 
 // Pure aiming rules of the mobile touch controls (docs/design/controls.md). No Phaser: unit-tested in touchAim.test.ts.
 // They only choose the aim point sent as RunInput.aim; what a skill does with it (range caps, facing) stays core's.
@@ -145,13 +147,16 @@ export function autoAimRange(delivery: Delivery, tuning: AimTuning): number {
  * while the hero moves, undefined while standing. Forward aims go to the action's full reach (Teleport and traps use
  * the distance; the rest only the direction).
  */
-export function tapAim(delivery: Delivery, hero: AimHero, mobs: readonly AimTarget[], moveDir: Vec2 | undefined, tuning: AimTuning, filter?: AimFilter): Vec2 {
+export function tapAim(delivery: Delivery, hero: AimHero, mobs: readonly AimTarget[], moveDir: Vec2 | undefined, tuning: AimTuning, filter?: AimFilter, run?: RunState): Vec2 {
   const style = tapStyle(delivery);
   const reach = deliveryReach(delivery);
   const moving = moveDir !== undefined && (moveDir.x !== 0 || moveDir.y !== 0);
   if (style === 'none') return idleAim(hero, moveDir);
   if (style === 'forward' || (style === 'charge' && moving)) return ahead(hero, forwardDir(hero, moveDir), reach);
-  const target = nearestEnemy(mobs, hero.pos, autoAimRange(delivery, tuning), filter);
+  const range = autoAimRange(delivery, tuning);
+  const target = run?.temple
+    ? templeAimTarget(run as TempleRun, mob => (!filter || filter(mob)) && Math.hypot(mob.pos.x - hero.pos.x, mob.pos.y - hero.pos.y) - mob.radius <= range)
+    : nearestEnemy(mobs, hero.pos, range, filter);
   if (target) return vec(target.pos.x, target.pos.y);
   return ahead(hero, forwardDir(hero, moveDir), reach);
 }

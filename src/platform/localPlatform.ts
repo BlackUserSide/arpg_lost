@@ -8,7 +8,7 @@ const DEV_USER_KEY = 'dev.platformUser';
  */
 export class LocalPlatform implements Platform {
   readonly name = 'local';
-  readonly storage: KeyValueStorage = createSafeStorage();
+  constructor(readonly storage: KeyValueStorage = createSafeStorage()) {}
   private listeners: Array<(user: PlatformUser | null) => void> = [];
 
   async init(): Promise<void> {

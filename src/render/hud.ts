@@ -256,6 +256,7 @@ export class Hud {
   /** Touch layout: the slots as buttons, and the top edge of the button cluster (screen px). */
   private buttons: TouchButton[] = [];
   private clusterTop = 0;
+  private clusterLeft = 0;
   /** Centre of the first buff icon (more run rightwards from it). */
   private buffAnchor = { x: 0, y: 0 };
   /** Touch layout: badges stack downwards from here (top edge, px) under the buffs. */
@@ -448,6 +449,7 @@ export class Hud {
     const arc = z.attack / 2 + z.skill / 2 + z.arcGap;
     this.buttons = [];
     let clusterTop = ay - z.attack / 2;
+    this.clusterLeft = ax - z.attack / 2 - z.hit;
     this.slots.forEach((slot, i) => {
       const size = i === 0 ? z.attack : z.skill;
       const angle = ((TOUCH_ARC[i - 1] ?? 0) * Math.PI) / 180;
@@ -456,6 +458,7 @@ export class Hud {
       this.placeSlot(slot, x, y, size);
       this.buttons.push({ slot: i, x, y, r: size / 2 + z.hit });
       clusterTop = Math.min(clusterTop, y - size / 2);
+      this.clusterLeft = Math.min(this.clusterLeft, x - size / 2 - z.hit);
     });
     if (this.potion) {
       const skill1 = this.slots[1];
@@ -464,6 +467,7 @@ export class Hud {
       const px = landscape && skill1 ? skill1.x - z.skill / 2 - z.gap - z.potion / 2 : (skill3?.x ?? ax);
       const py = landscape ? ay + z.attack / 2 - z.potion / 2 : (skill3?.y ?? ay) - z.skill / 2 - strip - z.gap - z.potion / 2;
       this.potion.layout(px, py, z.potion, compact);
+      this.clusterLeft = Math.min(this.clusterLeft, px - z.potion / 2 - z.hit);
       clusterTop = Math.min(clusterTop, py - z.potion / 2);
     }
     this.clusterTop = clusterTop;
@@ -476,6 +480,11 @@ export class Hud {
 
   actionBounds(index: number): Pick<Slot, 'x' | 'y' | 'size'> | undefined {
     return this.slots[index];
+  }
+
+  /** Leftmost touch hit area, including the potion. */
+  touchClusterLeft(): number {
+    return this.clusterLeft;
   }
 
   /** Touch layout: top edge of the button cluster (screen px), so other controls stay clear of it. */
