@@ -9,7 +9,7 @@ A 3–5 minute run with a clear rhythm: sprint through rooms, preparation, battl
 ## Rules
 
 ### Run Structure
-The rules below describe the current run. For [the open temple prototype](temple-route.md) in #139, see the owner decisions on free movement, encounters without waves, altar access, kill rewards and timing. The prototype is in design review.
+The rules below describe the current run. The [open temple prototype](temple-route.md) has a separate core entry point for testing free movement, encounters without waves, altar access, kill rewards and timing.
 
 - The run consists of **several small rooms in sequence**; the last one is the boss room.
 - **The number of rooms depends on the dungeon's difficulty.** Currently static.

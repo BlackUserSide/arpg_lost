@@ -10,6 +10,7 @@ import { applyStatus, conditionTarget, fillStunBar, updateAuraSlows } from './st
 import { ownResourceGainsBlocked, recoverResource, resourceOnHeroHit, startResourceUse } from './resource';
 import { soulEchoDelay, spendSouls } from './souls';
 import { spawnDecoy, spawnZone } from './zones';
+import { clearShot, movementEnd } from './terrain';
 import type { DamageType, Modifier } from '../stats/types';
 import {
   allModifiers,
@@ -237,7 +238,7 @@ function deliver(ctx: Ctx, action: ActionDef, use: ActionUse): void {
       const offset = sub(use.aim, player.pos);
       const dist = Math.min(delivery.range, distance(use.aim, player.pos));
       const from = player.pos;
-      movePlayer(player, clampToArena(add(player.pos, scale(normalize(offset), dist)), player.radius, ctx.world));
+      movePlayer(player, movementEnd(world, from, player.radius, normalize(offset), dist));
       events.push({ type: 'teleport', from, to: player.pos });
       break;
     }
@@ -339,7 +340,7 @@ export function updateMotion(ctx: Ctx, dt: number): boolean {
 
   const stepLen = Math.min(motion.speed * dt, motion.remaining);
   const target = add(player.pos, scale(motion.dir, stepLen));
-  const clamped = clampToArena(target, player.radius, ctx.world);
+  const clamped = movementEnd(world, player.pos, player.radius, motion.dir, stepLen);
   const blocked = clamped.x !== target.x || clamped.y !== target.y;
   movePlayer(player, clamped);
   motion.remaining -= stepLen;
@@ -435,7 +436,7 @@ export function releaseChain(ctx: Ctx, action: ActionDef, from: MobState, exclud
     for (const mob of world.mobs) {
       if (mob.life <= 0 || hit.has(mob.id)) continue;
       const dist = distance(current, mob.pos);
-      if (dist > chain.range + mob.radius) continue;
+      if (dist > chain.range + mob.radius || !clearShot(world, current, mob.pos)) continue;
       if (!best || dist < best.dist || (dist === best.dist && mob.id < best.mob.id)) best = { mob, dist };
     }
     if (!best) break;

@@ -19,6 +19,7 @@ import { gainPotionPoints } from './potion';
 import { killHero, timeStopped } from './cheatDeath';
 import { mobTarget, targetAlly, targetDecoy } from './zones';
 import { damageAlly, onMobDeath } from './allies';
+import { detour } from './terrain';
 import { allModifiers, clampToArena, getMob, MELEE_APPROACH, mobRank, playerStat, type Ctx, type MobState, type WorldEvent, type WorldState } from './state';
 
 /**
@@ -35,7 +36,7 @@ export function updateMobs(ctx: Ctx, dt: number): void {
     if (timeStopped(world)) return;
     const mob = world.mobs[i]!;
     // Mobs killed earlier this step neither act nor tick: their statuses at death stay as they were.
-    if (mob.life <= 0) continue;
+    if (mob.life <= 0 || mob.sleeping) continue;
     tickIgnite(ctx, mob, dt);
     if (mob.life <= 0) continue;
     tickBleed(ctx, mob, dt);
@@ -77,6 +78,12 @@ export function updateMobs(ctx: Ctx, dt: number): void {
     const gap = distance(target.pos, mob.pos) - target.radius - mob.radius;
     const maxStep = mobMoveSpeed(content, def, mob) * speedFactor * dt;
 
+    const around = detour(world, mob, target.pos, gap);
+    if (around) {
+      mob.facing = around;
+      mob.pos = add(mob.pos, scale(around, maxStep));
+      continue;
+    }
     if (def.preferredRange !== undefined) {
       // Ranged: close in to preferred range, back off if the player gets too close.
       if (gap > def.preferredRange) mob.pos = add(mob.pos, scale(toTarget, Math.min(maxStep, gap - def.preferredRange)));
@@ -213,11 +220,11 @@ function separateMobs(world: WorldState): void {
   for (let i = 0; i < mobs.length; i++) {
     const a = mobs[i]!;
     // Separation must not move a telegraphed lane or deflect a charging mob.
-    if (a.charge || a.casting?.kind === 'charge') continue;
+    if (a.sleeping || a.charge || a.casting?.kind === 'charge') continue;
     const ra = a.radius;
     for (let j = i + 1; j < mobs.length; j++) {
       const b = mobs[j]!;
-      if (b.charge || b.casting?.kind === 'charge') continue;
+      if (b.sleeping || b.charge || b.casting?.kind === 'charge') continue;
       const rb = b.radius;
       const d = distance(a.pos, b.pos);
       const overlap = ra + rb - d;

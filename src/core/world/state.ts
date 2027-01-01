@@ -207,6 +207,8 @@ export interface PotionState {
 }
 
 export interface MobState {
+  /** An unalerted member of a preplaced group. Summons start active. */
+  sleeping?: boolean;
   readonly id: number;
   readonly defId: string;
   pos: Vec2;
@@ -508,7 +510,7 @@ export interface Bounds {
   readonly height: number;
 }
 
-/** A round obstacle (pillar, rock): the hero and mobs cannot stand inside it. Projectiles fly over it. */
+/** A round obstacle blocks bodies. Projectiles pass over it unless solidTerrain is enabled. */
 export interface Obstacle {
   readonly pos: Vec2;
   readonly radius: number;
@@ -522,6 +524,8 @@ export interface MobScale {
 }
 
 export interface WorldState {
+  /** Enable sight blocking, swept movement skills and pursuit around solid ruins. */
+  solidTerrain?: boolean;
   time: number;
   /**
    * Current walkable area: the arena (Content.arena) or the current room of a map run (core/run), which swaps it

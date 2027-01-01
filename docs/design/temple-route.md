@@ -127,6 +127,12 @@ The [warrior's 230-unit charge, ranger's 200-unit roll and mage's 350-unit telep
 
 ## Validation and dependencies
 
+The isolated core entry point is [createTempleRun](../../src/core/run/temple.ts) with [templeLayout](../../src/data/temple.ts). It uses one permanent boss space and the regular fixed-step `stepRun`. Coordinates in the table are relative to `template.entry`. The prototype supports one circular solid ruin with clearance on every side. Its layout check relies on that geometry.
+
+Use `templeProgress(run.temple)` for kills, shards and remaining marks. Match `run.temple.markedIds` to live mobs for positions. For touch attacks, pass screen and range eligibility to `templeAimTarget`. The caller still gates interaction on boss asset readiness. Use `run.elapsed` for the clock and `speedTier(runOutcome(run, maps).timeLeftFraction, maps.rewards)` for the current bonus. Settle with `finishRun` on a disposable prototype profile. This grants progress and rewards once without unlocking a campaign map.
+
+Run `npm test -- src/core/run/temple.test.ts` for the deterministic scenarios.
+
 - [#140](https://github.com/BlackUserSide/arpg_lost/issues/140) tests the rules in isolation. Exercise ground paths both ways, including a marked ranged enemy behind the shrine and a crowd at the eastern crossing. Check that sleeping groups, moving targets and effects reproduce with the same seed and inputs.
 - [#141](https://github.com/BlackUserSide/arpg_lost/issues/141) checks camera and touch guidance in the development build. Keep combat, target tracking and reward calculations in core.
 - [#142](https://github.com/BlackUserSide/arpg_lost/issues/142) compares rushing marks, stopping at 53 kills and full clears across all three classes. Separate runs by mark count. Measure speed tiers, altar and boss times, deaths, shard income, missed marks, stuck enemies, peak active enemies and frame times on desktop and mobile. Stress all seven groups awake together (70 originals), then the boss with surviving enemies and summons. These are separate scenarios because at least two originals must die before activation.
