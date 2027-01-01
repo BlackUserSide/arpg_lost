@@ -145,6 +145,8 @@ Run `npm test -- src/core/run/temple.test.ts src/render/huntMarkers.test.ts` for
 - [#141](https://github.com/BlackUserSide/arpg_lost/issues/141) checks camera and touch guidance in the development build. Keep combat, target tracking and reward calculations in core.
 - [#142](https://github.com/BlackUserSide/arpg_lost/issues/142) compares rushing marks, stopping at 53 kills and full clears across all three classes. Separate runs by mark count. Measure speed tiers, altar and boss times, deaths, shard income, missed marks, stuck enemies, peak active enemies and frame times on desktop and mobile. Stress all seven groups awake together (70 originals), then the boss with surviving enemies and summons. These are separate scenarios because at least two originals must die before activation.
 
+- [#149](https://github.com/BlackUserSide/arpg_lost/issues/149) covers first-time players. Use the [observer guide and run sheet](temple-playtest.md) before showing participants any route material.
+
 ## Open Questions
 
 No design decisions block #140. The remaining questions for #142 are whether players can track converging groups, whether the extra shards justify the time spent fighting and whether unlimited pursuit is affordable on mobile. No rollout decision is implied.
