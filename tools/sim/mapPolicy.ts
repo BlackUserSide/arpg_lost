@@ -4,7 +4,7 @@ import { distance, dot, normalize, rotate, sub, vec } from '../../src/core/math'
 import { createRun, currentTemplate, openDoor, stepRun } from '../../src/core/run/run';
 import { actionReady, playerStat, type Loadout } from '../../src/core/world/world';
 import type { Content } from '../../src/core/world/content';
-import type { MapsData } from '../../src/core/run/types';
+import type { MapsData, RunInput, RunState, RunStepEvent } from '../../src/core/run/types';
 import { itemModifiers } from '../../src/core/items/generate';
 import type { Item, ItemsData } from '../../src/core/items/types';
 
@@ -59,9 +59,14 @@ export function gearPriority(item: Item, data: ItemsData, classId: string) {
 /** Deterministic input policy shared with the original class comparison. */
 export function playMap(game: Content, layout: MapsData, id: string, level: number, spec: string,
   seed: number, loadout: Loadout, close: boolean, mobility: boolean, orbit: boolean, adaptive = false,
-  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean; trackedMob?: string; sidestep?: boolean }) {
+  experiment?: { field: boolean; retreat: boolean; normalHits?: number[]; basicOnly?: boolean; trackedMob?: string; sidestep?: boolean },
+  trial?: {
+    run: RunState;
+    targets: () => RunState['world']['mobs'];
+    step: (input: RunInput, goal: RunInput['aim']) => RunStepEvent[];
+  }) {
   const cls = game.classes[id]!;
-  const run = createRun(game, layout, id, seed, loadout, level);
+  const run = trial?.run ?? createRun(game, layout, id, seed, loadout, level);
   const w = run.world;
   const p = w.player;
   const melee = id === 'warrior';
@@ -85,7 +90,8 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
   let fieldCleared = false;
   const normal = new Map<number, number>();
   for (let i = 0; run.status === 'active'; i++) {
-    if (i > 19000) throw Error('timer');
+    if (run.temple && i === 36000) break; // Censored bot trial, never settle as a game timeout.
+    if (!run.temple && i > 19000) throw Error('timer');
     const t = currentTemplate(run, layout);
     if (experiment?.normalHits) for (const m of w.mobs) {
       if (!normal.has(m.id) && mobRank(game.mobs[m.defId]!, m) === 'normal') normal.set(m.id, 0);
@@ -94,7 +100,7 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
       if (mob.defId === experiment?.trackedMob && !mob.rank && !spawned.has(mob.id)) spawned.set(mob.id, run.elapsed);
     }
     const dist = (m: { pos: typeof p.pos }) => distance(p.pos, m.pos);
-    const enemy = [...w.mobs].sort((a, b) => dist(a) - dist(b))[0];
+    const enemy = [...(trial?.targets() ?? w.mobs)].sort((a, b) => dist(a) - dist(b))[0];
     const aim = enemy?.pos ?? openDoor(run, layout) ?? (t.kind === 'boss' ? t.altar : p.pos);
     const d = distance(aim, p.pos);
     const reach = melee ? 55 : close ? 60 : 290;
@@ -118,9 +124,10 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const attack = !!enemy && d < (melee ? (extended ? radius : 70) + enemy.radius : 490);
     const trap = ranger && actionReady(p, p.actions.skills[1]!) && d <= 295 && (spec === 'tr' || d > 155) && p.resource >= 14;
     const cry = !experiment?.basicOnly && melee && actionReady(p, p.actions.skills[2]!) && p.resource >= 15 && !p.buffs.some(b => b.id === 'battle_cry');
-    const nova = id === 'mage' && actionReady(p, p.actions.skills[1]!) && d < 135 && w.mobs.length >= 3;
+    const enemies = run.temple ? w.mobs.filter(m => !m.sleeping || m === enemy) : w.mobs;
+    const nova = id === 'mage' && actionReady(p, p.actions.skills[1]!) && d < 135 && enemies.length >= 3;
     const primary = melee ? w.mobs.filter(m => dist(m) < (adaptive ? radius + m.radius : 105)).length >= 2 || level >= 10 :
-      !ranger || d < 140 || w.mobs.length >= 3;
+      !ranger || d < 140 || enemies.length >= 3;
 
     const charge = mobility && melee && !!enemy && d > 100 && d < 235 && !danger && !fan && p.resource >= 10 && actionReady(p, p.actions.skills[1]!);
     const evade = mobility && !melee && (!!danger || !!fan || d < 85 && !!enemy)
@@ -128,10 +135,11 @@ export function playMap(game: Content, layout: MapsData, id: string, level: numb
     const escape = rotate(sub(vec(w.bounds.width / 2, w.bounds.height / 2), p.pos), 0.4);
     if (experiment?.retreat && trap && enemy && attack && !evade) retreatUntil = i + 30;
     if (i < retreatUntil && enemy && d < 190 && !danger && !fan) move = sub(p.pos, enemy.pos);
-    const events = stepRun(run, {
+    const input: RunInput = {
       move, aim: evade ? vec(p.pos.x + escape.x, p.pos.y + escape.y) : aim, interact: true, potion: i % 60 === 0 && p.life + p.energyShield < 0.62 * pool(),
       basicAttack: attack, skills: experiment?.basicOnly ? [false, false, false] : evade ? [false, false, true] : charge ? [false, true, false] : [attack && primary && !trap && !cry && !nova, attack && (trap || nova), attack && cry],
-    }, game, layout, dt);
+    };
+    const events = trial ? trial.step(input, aim) : stepRun(run, input, game, layout, dt);
     for (const e of events) {
       if ((e.type === 'hit' || e.type === 'dot') && e.targetId === p.id) incoming += e.amount;
       if (e.type === 'death' && spawned.has(e.id)) {
