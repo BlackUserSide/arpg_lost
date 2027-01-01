@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { vec, type Vec2 } from '../core/math';
-import type { RoomTemplate } from '../core/run/types';
+import type { RoomTemplate, TempleLayout } from '../core/run/types';
+import { UI } from './ui';
 import type { EnvironmentLook, SlabLook } from '../data/environments';
 import { softDotTexture } from './fxTextures';
 import { css, decorRandom, makeCanvas, prefersReducedMotion } from './proceduralArt';
@@ -70,7 +71,7 @@ const NORMAL_GLOW_ALPHA = 0.6;
 const SLAB_VARIANTS = 16;
 const GOLD_VARIANT = SLAB_VARIANTS - 1;
 
-export type AltarLook = 'ready' | 'summoning' | 'spent';
+export type AltarLook = 'locked' | 'ready' | 'summoning' | 'spent';
 
 export interface RoomFrame {
   /** Hero position on screen (feet). */
@@ -413,7 +414,8 @@ export class RoomView {
   private pillars: Pillar[] = [];
   private flames: Phaser.GameObjects.Image[] = [];
   private door: { sprite: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; x: number; y: number; open: boolean } | undefined;
-  private altar: { crystal: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; x: number; y: number } | undefined;
+  private altar: { stone: Phaser.GameObjects.Image; crystal: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; x: number; y: number } | undefined;
+  private hunt = false;
   private bossSpawn: Vec2 | undefined;
   /** Rings on the floor (door pass zone, altar reach); drawn above the darkness so they read from afar. */
   private readonly rings: Phaser.GameObjects.Graphics;
@@ -440,14 +442,16 @@ export class RoomView {
   }
 
   /** Replaces whatever room was shown with template `t`, in the look of environment `env`. */
-  build(t: RoomTemplate, doorRadius: number, altarRadius: number, env: EnvironmentLook): void {
+  build(t: RoomTemplate, doorRadius: number, altarRadius: number, env: EnvironmentLook, temple?: TempleLayout): void {
     this.clear();
     this.env = env;
+    this.hunt = !!temple;
     this.doorRadius = doorRadius;
     this.altarRadius = altarRadius;
     const blend = env.light.glowBlend === 'add' ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL;
     this.glowAlpha = env.light.glowBlend === 'add' ? 1 : NORMAL_GLOW_ALPHA;
     this.buildFloor(t.width, t.height);
+    if (import.meta.env.DEV && temple) this.buildHuntPaths(temple);
     this.buildOutskirts(t.width, t.height);
     this.buildWalls(t.width, t.height);
     this.decor.build(t, env);
@@ -476,7 +480,7 @@ export class RoomView {
       const crystal = this.scene.add.image(s.x, s.y - 70, crystalTexture(this.scene)).setDepth(s.y + 1);
       const glow = this.scene.add.image(s.x, s.y - 66, softDotTexture(this.scene)).setTint(ALTAR_READY).setBlendMode(blend).setScale(2.4).setDepth(GLOW_DEPTH);
       this.objects.push(stone, crystal, glow);
-      this.altar = { crystal, glow, x: s.x, y: s.y };
+      this.altar = { stone, crystal, glow, x: s.x, y: s.y };
       this.bossSpawn = toScreen(t.bossSpawn);
     }
     const left = toScreen(vec(0, t.height)).x;
@@ -552,8 +556,21 @@ export class RoomView {
     }
     const altar = this.altar;
     if (altar) {
+      if (this.hunt) {
+        const behind = Math.abs(f.hero.x - altar.x) < 58 && f.hero.y <= altar.y + 1 && f.hero.y > altar.y - 110;
+        altar.stone.setAlpha(behind ? 0.35 : 1);
+        altar.crystal.setAlpha(behind ? 0.5 : 1);
+      }
       const ready = f.altar === 'ready';
-      const color = f.altar === 'summoning' ? ALTAR_SUMMON : ALTAR_READY;
+      const color = f.altar === 'locked' ? UI.ember : f.altar === 'summoning' ? ALTAR_SUMMON : ALTAR_READY;
+      if (f.altar === 'locked') {
+        const x = altar.x, y = altar.y - 116;
+        rings.lineStyle(5, UI.bg).strokeCircle(x, y, 7);
+        rings.lineStyle(2, UI.gold).strokeCircle(x, y, 7);
+        rings.fillStyle(UI.bg).fillRect(x - 11, y, 22, 16);
+        rings.lineStyle(2, UI.gold).strokeRect(x - 11, y, 22, 16);
+        rings.fillStyle(UI.ember).fillCircle(x, y + 7, 3);
+      }
       const pulse = 0.5 + 0.5 * Math.sin(this.time * (f.altar === 'summoning' ? 12 : 3));
       altar.crystal.setTint(f.altar === 'spent' ? this.env.altar.spent : color).setY(altar.y - 72 - (f.altar === 'spent' ? 0 : 4 * Math.sin(this.time * 2)));
       altar.glow.setTint(color).setAlpha(f.altar === 'spent' ? 0 : ((f.altarInRange ? 0.7 : 0.4) + 0.3 * pulse) * this.glowAlpha);
@@ -593,6 +610,45 @@ export class RoomView {
     for (let i = 0; i < 6; i++) {
       const a = spin + (i * Math.PI) / 3;
       g.lineBetween(at.x + Math.cos(a) * r * 0.7, at.y + Math.sin(a) * r * 0.35, at.x + Math.cos(a) * r, at.y + Math.sin(a) * r * 0.5);
+    }
+  }
+
+  /** Inlaid routes and distinct, walkable landmark floors. Only the central ruin is solid. */
+  private buildHuntPaths({ template, eliteSites, sideSites }: TempleLayout): void {
+    const [court, columns, pool] = eliteSites;
+    const [nw, ne, sw, se] = sideSites;
+    const ruin = template.obstacles?.[0];
+    if (!court || !columns || !pool || !nw || !ne || !sw || !se || !ruin) return;
+    const fork = vec(template.entry.x + 950, template.entry.y);
+    const join = vec(template.entry.x + 2000, template.entry.y);
+    const g = this.scene.add.graphics().setDepth(FLOOR_DEPTH + 1);
+    this.objects.push(g);
+    for (const route of [[template.entry, court, fork], [fork, nw, columns, ne, join], [fork, sw, pool, se, join], [join, template.altar]]) {
+      const path = pts(route.map(toScreen));
+      g.lineStyle(46, UI.bg, 0.22).strokePoints(path, false);
+      g.lineStyle(34, this.env.floor.mortar, 0.46).strokePoints(path, false);
+      g.lineStyle(28, UI.gold, 0.32).strokePoints(path, false);
+      g.lineStyle(21, UI.bg, 0.45).strokePoints(path, false);
+      g.lineStyle(2, UI.gold, 0.68).strokePoints(path, false);
+    }
+    for (const site of [court, fork, join, pool, ruin.pos]) {
+      const { x, y } = toScreen(site);
+      const r = site === pool ? 175 : site === ruin.pos ? ruin.radius : site === court ? 125 : 55;
+      g.fillStyle(site === pool ? this.env.masonry.ledge : UI.bg, 0.55).fillEllipse(x, y, r * 2, r);
+      for (const size of [r, r - 16]) {
+        g.lineStyle(7, UI.bg, 0.8).strokeEllipse(x, y, size * 2, size);
+        g.lineStyle(2, UI.gold, 0.9).strokeEllipse(x, y, size * 2, size);
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 8;
+        g.fillStyle(UI.gold).fillEllipse(x + (r - 8) * Math.cos(a), y + (r - 8) * Math.sin(a) / 2, 6, 3);
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (const dx of [-180, 0, 180]) {
+        const { x, y } = toScreen(vec(columns.x + dx, columns.y + side * 175));
+        this.objects.push(this.scenery(x, y, STUMP).setScale(ART_SCALE * 0.55).setDepth(GROUND_DEPTH));
+      }
     }
   }
 

@@ -1,4 +1,8 @@
 import * as Phaser from 'phaser';
+import { templeClass } from './experiment';
+import { createCharacter } from './core/progression/profile';
+import { profileRules } from './data/profile';
+import { content } from './data';
 import { EventGuardPlatform } from './platform/eventGuard';
 import { CrazyGamesPlatform } from './platform/crazyGames';
 import { LocalPlatform } from './platform/localPlatform';
@@ -19,7 +23,10 @@ async function boot(): Promise<void> {
   const keepViewportFit = fitViewport();
   // Portal state events go out only on a change (eventGuard.ts).
   const portal = import.meta.env.MODE === 'crazygames' && __BETA_CODE_HASH__ === '';
-  const platform = new EventGuardPlatform(portal ? new CrazyGamesPlatform() : new LocalPlatform());
+  // A prototype reload discards even the backup, settings and tutorial state.
+  const platform = new EventGuardPlatform(import.meta.env.DEV && templeClass
+    ? templePlatform()
+    : portal ? new CrazyGamesPlatform() : new LocalPlatform());
   // The inline preloader (index.html) is up since the first paint; render/preloader.ts moves it through the stages.
   preloaderBundleReady();
   // Closed-beta test build only (GitHub Pages): the access window. Empty hash = no gate, and the module is not bundled.
@@ -29,6 +36,15 @@ async function boot(): Promise<void> {
   }
   // Resolves the language and loads its fonts before the first scene draws text.
   const app = await createApp(platform);
+  const scenes = [MainMenuScene, CreateCharacterScene, InventoryScene, RunScene, PassiveTreeScene, SupportsScene];
+  if (import.meta.env.DEV && templeClass) {
+    const hero = createCharacter(app.profile, { name: 'Ash', classId: templeClass }, profileRules, Object.keys(content.classes));
+    if (!hero.ok) throw new Error(hero.error);
+    app.selectedCharacterId = hero.character.id;
+    app.settings.tutorial = 'done';
+    scenes.splice(scenes.indexOf(RunScene), 1);
+    scenes.unshift(RunScene);
+  }
   preloaderAppReady();
 
   app.audio.install();
@@ -41,7 +57,7 @@ async function boot(): Promise<void> {
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%', fullscreenTarget: 'shell' },
     // Touch pointers: pinch zoom on the passive tree; in a run the stick, the attack button and a skill / the potion at once.
     input: { activePointers: 4 },
-    scene: [MainMenuScene, CreateCharacterScene, InventoryScene, RunScene, PassiveTreeScene, SupportsScene],
+    scene: scenes,
     callbacks: { preBoot: (g) => g.registry.set(APP_KEY, app) },
   });
 
@@ -56,6 +72,15 @@ async function boot(): Promise<void> {
   platform.onAuthChange((user) => {
     app.user = user;
     game.events.emit('auth-changed');
+  });
+}
+
+function templePlatform(): LocalPlatform {
+  const sandbox = new Map<string, string>();
+  return new LocalPlatform({
+    getItem: key => sandbox.get(key) ?? null,
+    setItem: (key, value) => sandbox.set(key, value),
+    removeItem: key => sandbox.delete(key),
   });
 }
 

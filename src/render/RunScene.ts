@@ -1,4 +1,7 @@
-import { chaptersEnabled, objectiveTime } from '../experiment';
+import { chaptersEnabled, objectiveTime, templeClass } from '../experiment';
+import { createTempleRun } from '../core/run/temple';
+import { templeLayout } from '../data/temple';
+import { finishPreloader } from './preloader';
 import { mapCopy, missionLabel } from './runText';
 import { missionFor, ward, requiredWins } from '../core/run/chapters';
 import * as Phaser from 'phaser';
@@ -45,6 +48,7 @@ import { RoomView, type AltarLook } from './roomView';
 import { environmentAt } from './environment';
 import type { EnvironmentLook } from '../data/environments';
 import { RunHud } from './runHud';
+import { HuntMarkers } from './huntMarkers';
 import { formatCountdown, formatElapsed } from './runText';
 import { HeroFx } from './heroFx';
 import { StrikeFx } from './strikeFx';
@@ -392,6 +396,7 @@ export class RunScene extends Phaser.Scene {
   private fxTop!: Phaser.GameObjects.Graphics;
   /** Screen-edge arrow towards an open door out of view. */
   private pointer!: Phaser.GameObjects.Graphics;
+  private readonly huntMarkers = new HuntMarkers();
   private light!: Phaser.GameObjects.Container;
   private room!: RoomView;
   /** Look of this run's zone (floor, walls, light), from the map level. */
@@ -533,6 +538,7 @@ export class RunScene extends Phaser.Scene {
 
   init(data: RunSceneData): void {
     if (data.characterId) this.characterId = data.characterId;
+    else if (import.meta.env.DEV && templeClass) this.characterId = getApp(this).selectedCharacterId!;
     this.mode = data.mode ?? SOLO_MODE;
     this.requestedMap = data.mapLevel;
     this.classId = findCharacter(getApp(this).profile, this.characterId)?.classId ?? 'warrior';
@@ -651,7 +657,10 @@ export class RunScene extends Phaser.Scene {
       : {};
     const target = this.resolveMapLevel(character);
     const mission = chaptersEnabled && character ? missionFor(character.maps, target, objectiveTime) : undefined;
-    this.run = createRun(this.content, mapsData, this.classId, (Math.random() * 2 ** 32) >>> 0, loadout, target, mission);
+    const seed = (Math.random() * 2 ** 32) >>> 0;
+    this.run = import.meta.env.DEV && templeClass
+      ? createTempleRun(this.content, mapsData, templeLayout, this.classId, seed, loadout, target)
+      : createRun(this.content, mapsData, this.classId, seed, loadout, target, mission);
     if (chaptersEnabled && !mission) this.run.chapterTarget = target;
     this.beacon = mission?.duration ? this.add.graphics().setDepth(1) : undefined;
     this.desktopLock = undefined;
@@ -781,7 +790,8 @@ export class RunScene extends Phaser.Scene {
     };
     this.game.events.on(ORIENTATION_BLOCKED, turned);
 
-    const copy = mapCopy(this.run.mapLevel);
+    if (import.meta.env.DEV && this.run.temple) finishPreloader();
+    const copy = this.runCopy();
     this.announce(copy.title, copy.description, 32, true);
     this.setGameplay(!this.lesson);
     // Started while the cover is up (it went up during the scene switch): begin paused.
@@ -810,7 +820,7 @@ export class RunScene extends Phaser.Scene {
   /** Draws the room the hero is in and fits the camera to it. */
   private buildRoom(): void {
     const t = currentTemplate(this.run, mapsData);
-    this.room.build(t, mapsData.rules.doorRadius, mapsData.rules.altarRadius, this.env);
+    this.room.build(t, mapsData.rules.doorRadius, mapsData.rules.altarRadius, this.env, this.run.temple?.layout);
     const b = this.room.cameraBounds();
     this.cameras.main.setBounds(b.x, b.y, b.width, b.height);
     this.hero.display = this.world.player.pos;
@@ -898,7 +908,10 @@ export class RunScene extends Phaser.Scene {
     const headerTop = (insets?.top ?? 0) + (crowded ? buttonY + h / 2 + 2 : 0);
     // Under the buttons the centre column only keeps clear of the touch layout's orbs in the top left.
     const sideReserved = !hasHero ? (insets?.right ?? 0) : crowded ? (this.touch ? this.hud.touchOrbsRight() + 8 : 0) : reserved;
-    this.runHud.layout(width, height, sideReserved, this.touch ? this.hud.touchClusterTop() : undefined, headerTop, this.hud.usesBars ? (insets?.left ?? 0) : undefined);
+    const huntLeft = this.run.temple ? (this.touch ? this.hud.touchOrbsRight() + 8 : 10) : undefined;
+    this.runHud.layout(width, height, sideReserved, this.touch ? this.hud.touchClusterTop() : undefined, headerTop, this.hud.usesBars ? (insets?.left ?? 0) : undefined, huntLeft);
+    if (this.run.temple) this.huntMarkers.layout(width, height, this.runHud.bottom() + 12,
+      this.touch ? this.hud.touchClusterTop() : undefined, this.touch ? this.hud.touchClusterLeft() : width);
     if (!hasHero) return;
     // Key names only with the keyboard layout.
     const keyCaptions = !compact && !this.touch;
@@ -1041,7 +1054,7 @@ export class RunScene extends Phaser.Scene {
     const footerH = (phone ? 58 : compact ? 68 : 88) + (keyHints ? 26 : 0);
     const lines: Line[] = [];
     if (kind === 'pause') {
-      const copy = mapCopy(this.run.mapLevel);
+      const copy = this.runCopy();
       lines.push({ text: copy.title, size: UI.size.heading, color: UI.goldBrightText, bold: true });
       lines.push({ text: copy.description, size: phone ? UI.size.small : UI.size.body, color: UI.text });
     }
@@ -1119,8 +1132,13 @@ export class RunScene extends Phaser.Scene {
     return burst;
   }
 
+  private runCopy() {
+    return this.run.temple ? { title: t('hunt.title'), description: t('hunt.guide') } : mapCopy(this.run.mapLevel);
+  }
+
   private overlayTitle(kind: OverlayKind): string {
     if (kind === 'pause') return t('arena.titlePause');
+    if (this.run.status === 'won' && this.run.temple) return '✓ ' + t('hunt.title');
     if (this.run.status === 'won' && this.run.mission) return '✓ ' + missionLabel(this.run.mission);
     if (this.run.status === 'won') return t('run.titleWon', { map: this.run.mapLevel }) + ' · ' + mapCopy(this.run.mapLevel).name;
     if (this.run.failReason === 'death') return t('arena.titleDeath');
@@ -1334,6 +1352,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   private altarLook(): AltarLook {
+    if (this.run.temple?.markedIds.length) return 'locked';
     if (this.run.phase === 'summoning') return 'summoning';
     return this.run.phase === 'altar' && this.run.status === 'active' ? 'ready' : 'spent';
   }
@@ -1341,6 +1360,18 @@ export class RunScene extends Phaser.Scene {
   /** An arrow at the screen edge towards the open door while it is out of view. */
   private drawDoorPointer(): void {
     const g = this.pointer.clear();
+    if (import.meta.env.DEV && this.run.temple) {
+      this.huntMarkers.reset();
+      const { markedIds, layout } = this.run.temple;
+      for (const id of markedIds) {
+        const actor = this.mobs.get(id);
+        if (actor) this.drawHuntMarker(actor.sprite, 92 * actor.scale * this.cameras.main.zoom + (actor.elite ? 36 : 16), false);
+      }
+      if (!markedIds.length && this.run.phase === 'altar' && !canActivateAltar(this.run, mapsData)) {
+        this.drawHuntMarker(toScreen(layout.template.altar), 100 * this.cameras.main.zoom + 12, true);
+      }
+      return;
+    }
     const door = openDoor(this.run, mapsData) && this.room.doorScreen();
     if (!door) return;
     const cam = this.cameras.main;
@@ -1387,6 +1418,28 @@ export class RunScene extends Phaser.Scene {
     g.fillTriangle(tipX, tipY, notchX, notchY, rx, ry);
     g.lineStyle(2, 0x1a1006, 0.9);
     g.lineBetween(tipX, tipY, lx, ly).lineBetween(lx, ly, notchX, notchY).lineBetween(notchX, notchY, rx, ry).lineBetween(rx, ry, tipX, tipY);
+  }
+
+  private drawHuntMarker(point: Vec2, lift: number, altar: boolean): void {
+    const cam = this.cameras.main;
+    const { width, height } = this.scale;
+    const cx = width / 2, cy = height / 2;
+    const hero = vec(cx + (this.hero.sprite.x - cam.scrollX - cx) * cam.zoom, cy + (this.hero.sprite.y - cam.scrollY - cy) * cam.zoom);
+    const { x, y, angle } = this.huntMarkers.place(
+      cx + (point.x - cam.scrollX - cx) * cam.zoom, cy + (point.y - cam.scrollY - cy) * cam.zoom,
+      lift, hero,
+    );
+    const g = this.pointer;
+    const color = altar ? UI.gold : UI.ember;
+    g.fillStyle(UI.bg).fillCircle(x, y, 11).lineStyle(2, color).strokeCircle(x, y, 10);
+    if (altar) g.fillStyle(color).fillCircle(x, y, 5);
+    else g.lineStyle(3, color).lineBetween(x - 4, y - 4, x + 4, y + 4).lineBetween(x - 4, y + 4, x + 4, y - 4);
+    const a = angle ?? Math.PI / 2;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const bx = x + dx * 11, by = y + dy * 11;
+    g.fillStyle(color).lineStyle(2, UI.bg);
+    g.fillTriangle(x + dx * 21, y + dy * 21, bx - dy * 7, by + dx * 7, bx + dy * 7, by - dx * 7);
+    g.strokeTriangle(x + dx * 21, y + dy * 21, bx - dy * 7, by + dx * 7, bx + dy * 7, by - dx * 7);
   }
 
   private readInput(): RunInput {
@@ -1477,9 +1530,9 @@ export class RunScene extends Phaser.Scene {
     const castAim = first >= 0 ? this.touchAims[first] : undefined;
     let aim: Vec2;
     if (castAction && castAim) {
-      aim = castAim.manual ? manualAim(castAction.delivery, player, castAim.dir, castAim.fraction) : tapAim(castAction.delivery, player, this.world.mobs, moveDir, this.aimTuning, this.aimFilter);
+      aim = castAim.manual ? manualAim(castAction.delivery, player, castAim.dir, castAim.fraction) : tapAim(castAction.delivery, player, this.world.mobs, moveDir, this.aimTuning, this.aimFilter, this.run);
     } else {
-      aim = attack ? tapAim(player.actions.basicAttack.delivery, player, this.world.mobs, moveDir, this.aimTuning, this.aimFilter) : idleAim(player, moveDir);
+      aim = attack ? tapAim(player.actions.basicAttack.delivery, player, this.world.mobs, moveDir, this.aimTuning, this.aimFilter, this.run) : idleAim(player, moveDir);
     }
     // The altar waits for the boss's sheets (bossReady), as with the keyboard.
     const interact = (k.F.isDown || this.interactQueued) && this.bossReady();

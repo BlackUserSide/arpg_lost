@@ -5,7 +5,8 @@ import type { Content } from '../core/world/content';
 import { getMob, type MobState } from '../core/world/world';
 import { t } from '../i18n';
 import { mobName } from './contentText';
-import { formatCountdown, runInfoLine, urgentFrom } from './runText';
+import { formatCountdown, formatElapsed, phaseLabel, runInfoLine, urgentFrom } from './runText';
+import { runOutcome, speedTier, templeProgress } from '../core/run/rewards';
 import { touchControlsOn } from './touchMode';
 import { frameTexture, densityOf, fitText, label, makeButton, pinToScreen, UI } from './ui';
 
@@ -46,6 +47,8 @@ export class RunHud {
   private shownRoom = -1;
   private shownPhase = '';
   private shownWaves = -1;
+  private shownAlive = -1;
+  private shownBonus = -1;
   /** Seconds left from which the timer is urgent (computed once). */
   private readonly urgentAt: number;
   private shownUrgent = false;
@@ -81,7 +84,7 @@ export class RunHud {
    * above it); absent in the desktop layout. `top`: px the HUD starts below the screen top (safe area, or under the
    * corner buttons on narrow screens).
    */
-  layout(width: number, height: number, rightReserved: number, touchClusterTop?: number, top = 0, barLeft?: number): void {
+  layout(width: number, height: number, rightReserved: number, touchClusterTop?: number, top = 0, barLeft?: number, huntLeft?: number): void {
     this.width = width;
     this.height = height;
     this.touchClusterTop = touchClusterTop;
@@ -98,9 +101,9 @@ export class RunHud {
     const infoY = margin + (phone ? (touch ? 30 : 27) : compact ? 34 : 48);
     this.info.setOrigin(0.5, 0).setPosition(width / 2, infoY);
     const right = width - rightReserved - 10;
-    const left = barLeft === undefined ? 10 : barLeft + (compact ? 231 : 275);
+    const left = barLeft === undefined ? huntLeft ?? 10 : barLeft + (compact ? 231 : 275);
     const stripW = Math.min(410, right - left);
-    const horizontal = stripW >= 250 && (barLeft !== undefined || touchClusterTop === undefined);
+    const horizontal = stripW >= 250 && (barLeft !== undefined || touchClusterTop === undefined || huntLeft !== undefined);
     this.strip.setVisible(horizontal);
     this.sun.clear();
     if (horizontal) {
@@ -113,7 +116,7 @@ export class RunHud {
       const infoLeft = short ? 78 : 112;
       this.infoMaxW = stripW - infoLeft - 13;
       this.info.setPosition(x + infoLeft + this.infoMaxW / 2, cy - (compact ? 10 : 11));
-      if (touch) this.info.setOrigin(0.5).setY(cy);
+      if (touch || huntLeft !== undefined) this.info.setOrigin(0.5).setY(cy);
       this.sun.setPosition(x + 23, cy).setVisible(!short).lineStyle(1, UI.gold).strokeCircle(0, 0, 7);
       this.sun.fillStyle(UI.gold).fillCircle(0, 0, 4);
       for (let i = 0; i < 12; i++) {
@@ -128,9 +131,9 @@ export class RunHud {
     this.shownRoom = -1;
     const barW = Math.min(compact ? 300 : 460, this.infoMaxW);
     const barH = compact && !touch ? 14 : 18;
-    const barCenter = horizontal && touch ? this.strip.x : width / 2;
+    const barCenter = horizontal && (touch || huntLeft !== undefined) ? this.strip.x : width / 2;
     const infoGap = phone ? (touch ? 23 : 18) : compact ? 22 : 26;
-    const barY = horizontal ? top + (compact ? 57 : 65) : infoY + infoGap;
+    const barY = horizontal ? top + (compact ? 57 : 65) : infoY + (huntLeft !== undefined ? 42 : infoGap);
     this.bossRect = { x: barCenter - barW / 2, y: barY, w: barW, h: barH };
     this.bossName.setPosition(barCenter, this.bossRect.y + barH / 2).setFontSize(touch ? UI.size.small : compact ? 11 : 12);
     this.placeAwaken();
@@ -149,6 +152,37 @@ export class RunHud {
   /** `bossReady`: the boss can appear (its sprites are loaded); until then the awaken button shows dimmed. */
   update(run: RunState, dt: number, bossReady = true): void {
     this.time += dt;
+    if (run.temple) {
+      const second = Math.floor(run.elapsed + 1e-6);
+      if (second !== this.shownSecond) this.timer.setText(formatElapsed(run.elapsed));
+      this.shownSecond = second;
+      const alive = run.temple.remainingIds.length;
+      const bonus = speedTier(runOutcome(run, this.maps).timeLeftFraction, this.maps.rewards)?.extraItems ?? 0;
+      if (this.shownRoom < 0 || alive !== this.shownAlive || bonus !== this.shownBonus || run.phase !== this.shownPhase) {
+        this.shownRoom = run.room;
+        this.shownAlive = alive;
+        this.shownBonus = bonus;
+        this.shownPhase = run.phase;
+        const { remainingMarks, shards } = templeProgress(run.temple);
+        const goal = remainingMarks ? t('hunt.locked', { marks: remainingMarks }) : run.phase === 'boss' ? t('hunt.boss') : phaseLabel(run);
+        const loot = t('hunt.loot', { shards, cap: run.temple.layout.shardCap, bonus });
+        this.info.setText([goal, loot]).setAlign('center').setFontSize(UI.size.small);
+      }
+    } else this.updateCountdown(run, dt);
+    this.drawBossBar(run, dt);
+
+    const showAwaken = canActivateAltar(run, this.maps);
+    if (showAwaken !== (this.awaken !== undefined)) {
+      if (showAwaken) this.createAwaken();
+      else {
+        this.awaken?.destroy();
+        this.awaken = undefined;
+      }
+    }
+    if (this.awaken) this.awaken.setAlpha(bossReady ? 0.85 + 0.15 * Math.sin(this.time * 5) : 0.4);
+  }
+
+  private updateCountdown(run: RunState, dt: number): void {
     const left = timeLeft(run, this.maps);
     const second = Math.ceil(left - 1e-6);
     const urgent = left <= this.urgentAt + 1e-6;
@@ -172,17 +206,6 @@ export class RunHud {
       this.info.setText(runInfoLine(run)).setFontSize(this.compact ? 14 : 16);
       if (this.touchClusterTop === undefined) fitText(this.info, this.infoMaxW);
     }
-    this.drawBossBar(run, dt);
-
-    const showAwaken = canActivateAltar(run, this.maps);
-    if (showAwaken !== (this.awaken !== undefined)) {
-      if (showAwaken) this.createAwaken();
-      else {
-        this.awaken?.destroy();
-        this.awaken = undefined;
-      }
-    }
-    if (this.awaken) this.awaken.setAlpha(bossReady ? 0.85 + 0.15 * Math.sin(this.time * 5) : 0.4);
   }
 
   private boss(run: RunState): MobState | undefined {

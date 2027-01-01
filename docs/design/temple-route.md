@@ -75,12 +75,12 @@ Use a fork around a collapsed shrine. At the fork, frame the upper colonnade and
  Arrows show sightlines. All paths allow travel both ways.
 ```
 
-Distances below use world units along screen-right and screen-down ground axes, with H as origin. The [isometric camera](../../src/render/iso.ts) halves the vertical component before zoom. The drawing shows connections, not distances.
+Distances below use world units relative to H. East and south refer to the sketch. The [isometric camera](../../src/render/iso.ts) maps those axes to down-right and down-left, halving the vertical component after rotation and before zoom. The drawing shows connections, not distances.
 
 | Landmark | Spawn or interaction point | Sightline and route |
 |---|---|---|
 | Courtyard A | Elite at (550, 0) | Look east from H to the broken arch. Skirt it on either side. |
-| Fork | No spawns at (950, 0) | B and C lie 500 right and 275 up or down in projected units. Use edge cues for marks outside the view. |
+| Fork | No spawns at (950, 0) | B and C lie 500 east and 550 north or south in world units. Use edge cues for marks outside the view. |
 | Colonnade B | Elite at (1450, −550), packs at (1050, −650) and (1900, −600) | Gaps in the columns reveal the path south to C. |
 | Dry pool C | Elite at (1450, 550), packs at (1050, 650) and (1900, 600) | The low bank leaves the east path visible. |
 | Altar | T at (2550, 0), K at (2770, 0) after activation | From the junction at (2000, 0) look east between low plinths. |
@@ -107,7 +107,7 @@ The [warrior's 230-unit charge, ranger's 200-unit roll and mage's 350-unit telep
 
 ## Edge Cases
 
-> PROPOSAL (agent): Use the following acceptance tests when the prototype is playable. Check the route with desktop and touch controls. No playtest results are available yet.
+Use the following acceptance scenarios with desktop and touch controls. The prototype still needs a player study in #142.
 
 | Case | Action | Expected result |
 |---|---|---|
@@ -131,7 +131,15 @@ The isolated core entry point is [createTempleRun](../../src/core/run/temple.ts)
 
 Use `templeProgress(run.temple)` for kills, shards and remaining marks. Match `run.temple.markedIds` to live mobs for positions. For touch attacks, pass screen and range eligibility to `templeAimTarget`. The caller still gates interaction on boss asset readiness. Use `run.elapsed` for the clock and `speedTier(runOutcome(run, maps).timeLeftFraction, maps.rewards)` for the current bonus. Settle with `finishRun` on a disposable prototype profile. This grants progress and rewards once without unlocking a campaign map.
 
-Run `npm test -- src/core/run/temple.test.ts` for the deterministic scenarios.
+### Playing the development prototype
+
+Start `npm run dev` and add `?temple=warrior`, `?temple=ranger` or `?temple=mage` to the local URL. Bare `?temple` starts a warrior. The prototype starts on map 1 with a disposable hero. Reloading discards the entire session. The chapters experiment takes precedence if both modes are requested. Production has no temple launch option.
+
+Follow the inlaid paths or cut across open ground. Orange crosses mark required kills. Arrows follow the live targets, including enemies pursuing the hero away from their starting positions. The chest number shows extra items at the current speed tier. Once the last mark falls, follow the gold cue to the altar and press F or tap the action inside the ring.
+
+Use `&touch=1` for touch controls. Emulate a mobile device to check phone zoom as well. Reference captures show the [desktop fork](../screenshots/temple-hunt.jpg), [touch fork](../screenshots/temple-touch.jpg), [locked altar](../screenshots/temple-locked.jpg) and [manual activation](../screenshots/temple-altar.jpg). Touch captures use Chrome emulation at 568×264 with German text. Debug fixtures set up positions, deaths and elapsed time.
+
+Run `npm test -- src/core/run/temple.test.ts src/render/huntMarkers.test.ts` for the deterministic scenarios and guidance checks.
 
 - [#140](https://github.com/BlackUserSide/arpg_lost/issues/140) tests the rules in isolation. Exercise ground paths both ways, including a marked ranged enemy behind the shrine and a crowd at the eastern crossing. Check that sleeping groups, moving targets and effects reproduce with the same seed and inputs.
 - [#141](https://github.com/BlackUserSide/arpg_lost/issues/141) checks camera and touch guidance in the development build. Keep combat, target tracking and reward calculations in core.
