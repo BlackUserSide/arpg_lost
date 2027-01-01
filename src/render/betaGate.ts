@@ -15,7 +15,7 @@ const GATE_ID = 'beta-gate';
 
 const STYLE = `
 #${GATE_ID} {
-  position: absolute; inset: 0; z-index: 950; display: flex; align-items: center; justify-content: center;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 950; display: flex; align-items: flex-start;
   overflow-y: auto; box-sizing: border-box;
   padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
     max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
@@ -116,10 +116,26 @@ export function runBetaGate(platform: Platform, expectedHash: string): Promise<v
   gate.appendChild(form);
   (document.getElementById('shell') ?? document.body).appendChild(gate);
 
+  // The keyboard can shrink and pan the visible area without resizing the page or refocusing the input.
+  const viewport = window.visualViewport;
+  const fitGate = (): void => {
+    if (viewport) {
+      gate.style.top = `${viewport.offsetTop}px`;
+      gate.style.left = `${viewport.offsetLeft}px`;
+      gate.style.width = `${viewport.width}px`;
+      gate.style.height = `${viewport.height}px`;
+    }
+    // Keep the controls and validation message together, with the notices scrollable above.
+    if (form.matches(':focus-within')) gate.scrollTop = row.offsetTop - 4; // Leave room for the focus glow.
+  };
+  fitGate();
+  window.addEventListener('resize', fitGate);
+  viewport?.addEventListener('resize', fitGate);
+  viewport?.addEventListener('scroll', fitGate);
+  input.addEventListener('focus', fitGate);
+
   // Touch devices: no auto focus, the keyboard would cover the notice before it is read.
   if (!matchMedia('(pointer: coarse)').matches) input.focus();
-  // Phones: keep the field in view above the on-screen keyboard.
-  input.addEventListener('focus', () => window.setTimeout(() => input.scrollIntoView({ block: 'center' }), 300));
   input.addEventListener('input', () => {
     error.textContent = '';
   });
@@ -138,6 +154,9 @@ export function runBetaGate(platform: Platform, expectedHash: string): Promise<v
           button.disabled = false;
           if (ok) {
             rememberBetaAccess(platform.storage, expectedHash);
+            window.removeEventListener('resize', fitGate);
+            viewport?.removeEventListener('resize', fitGate);
+            viewport?.removeEventListener('scroll', fitGate);
             input.blur();
             gate.remove();
             style.remove();
