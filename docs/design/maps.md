@@ -9,6 +9,8 @@ A 3–5 minute run with a clear rhythm: sprint through rooms, preparation, battl
 ## Rules
 
 ### Run Structure
+See the [continuous temple prototype](temple-route.md) for the draft travel layout and boundary tests in #139.
+
 - The run consists of **several small rooms in sequence**; the last one is the boss room.
 - **The number of rooms depends on the dungeon's difficulty.** Currently static.
 > PROPOSAL (agent): currently 3 rooms + boss room (~40–60 seconds per room). Number in data.
